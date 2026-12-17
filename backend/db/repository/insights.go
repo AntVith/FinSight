@@ -17,6 +17,8 @@ type Insight struct {
 	TopCategories   []CategorySummary
 	Anomalies       []Anomaly
 	Recommendations []string
+	PeriodStart     time.Time
+	PeriodEnd       time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
 }
@@ -34,48 +36,111 @@ type Anomaly struct {
 	Reason        string  `json:"reason"`
 }
 
-func UpsertInsight(ctx context.Context, insight Insight) error {
+// InsightRetention is how many insights are kept per user; older rows are
+// deleted after each successful insert.
+const InsightRetention = 12
+
+// InsertInsight appends one insight run for the user, then trims the user's
+// history to the InsightRetention most recent rows in the same transaction.
+func InsertInsight(ctx context.Context, insight Insight) error {
 	topCategories, err := json.Marshal(insight.TopCategories)
 	if err != nil {
-		return fmt.Errorf("error marshaling top categories: %w", err)
+		return fmt.Errorf("repository: insert insight: marshal top categories: %w", err)
 	}
 
 	anomalies, err := json.Marshal(insight.Anomalies)
 	if err != nil {
-		return fmt.Errorf("error marshaling anomalies: %w", err)
+		return fmt.Errorf("repository: insert insight: marshal anomalies: %w", err)
 	}
 
 	recommendations, err := json.Marshal(insight.Recommendations)
 	if err != nil {
-		return fmt.Errorf("error marshaling recommendations: %w", err)
+		return fmt.Errorf("repository: insert insight: marshal recommendations: %w", err)
 	}
 
-	_, err = db.DB.ExecContext(ctx, `
-		INSERT INTO finsight.insights (user_id, summary, top_categories, anomalies, recommendations)
-		VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (user_id) DO UPDATE SET
-			summary         = EXCLUDED.summary,
-			top_categories  = EXCLUDED.top_categories,
-			anomalies       = EXCLUDED.anomalies,
-			recommendations = EXCLUDED.recommendations,
-			updated_at      = NOW()
-	`, insight.UserID, insight.Summary, topCategories, anomalies, recommendations)
-
+	tx, err := db.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("error upserting insight: %w", err)
+		return fmt.Errorf("repository: insert insight: begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO finsight.insights
+			(user_id, summary, top_categories, anomalies, recommendations, period_start, period_end)
+		VALUES ($1, $2, $3, $4, $5, $6::date, $7::date)
+	`, insight.UserID, insight.Summary, topCategories, anomalies, recommendations,
+		insight.PeriodStart, insight.PeriodEnd); err != nil {
+		return fmt.Errorf("repository: insert insight: insert: %w", err)
 	}
 
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM finsight.insights
+		WHERE user_id = $1
+		  AND id NOT IN (
+			SELECT id FROM finsight.insights
+			WHERE user_id = $1
+			ORDER BY created_at DESC, id DESC
+			LIMIT $2
+		  )
+	`, insight.UserID, InsightRetention); err != nil {
+		return fmt.Errorf("repository: insert insight: trim history: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("repository: insert insight: commit: %w", err)
+	}
 	return nil
 }
 
+// InsightHistoryEntry is one past insight in the history list.
+type InsightHistoryEntry struct {
+	ID          int
+	PeriodStart time.Time
+	PeriodEnd   time.Time
+	Summary     string
+	CreatedAt   time.Time
+}
+
+// ListInsightHistory returns the user's latest insight per calendar month,
+// newest month first, capped at limit. Only the given user's rows are read.
+func ListInsightHistory(ctx context.Context, userID int, limit int) ([]InsightHistoryEntry, error) {
+	rows, err := db.DB.QueryContext(ctx, `
+		SELECT DISTINCT ON (period_start) id, period_start, period_end, COALESCE(summary, ''), created_at
+		FROM finsight.insights
+		WHERE user_id = $1
+		ORDER BY period_start DESC, created_at DESC, id DESC
+		LIMIT $2
+	`, userID, limit)
+	if err != nil {
+		return nil, fmt.Errorf("repository: list insight history: %w", err)
+	}
+	defer rows.Close()
+
+	var history []InsightHistoryEntry
+	for rows.Next() {
+		var entry InsightHistoryEntry
+		if err := rows.Scan(&entry.ID, &entry.PeriodStart, &entry.PeriodEnd, &entry.Summary, &entry.CreatedAt); err != nil {
+			return nil, fmt.Errorf("repository: list insight history: scan: %w", err)
+		}
+		history = append(history, entry)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("repository: list insight history: rows: %w", err)
+	}
+	return history, nil
+}
+
+// GetInsightByUserID returns the user's most recent insight, or nil if none.
 func GetInsightByUserID(ctx context.Context, userID int) (*Insight, error) {
 	var insight Insight
 	var topCategoriesJSON, anomaliesJSON, recommendationsJSON []byte
 
 	err := db.DB.QueryRowContext(ctx, `
-		SELECT id, user_id, summary, top_categories, anomalies, recommendations, created_at, updated_at
+		SELECT id, user_id, summary, top_categories, anomalies, recommendations, period_start, period_end, created_at, updated_at
 		FROM finsight.insights
 		WHERE user_id = $1
+		ORDER BY created_at DESC, id DESC
+		LIMIT 1
 	`, userID).Scan(
 		&insight.ID,
 		&insight.UserID,
@@ -83,6 +148,8 @@ func GetInsightByUserID(ctx context.Context, userID int) (*Insight, error) {
 		&topCategoriesJSON,
 		&anomaliesJSON,
 		&recommendationsJSON,
+		&insight.PeriodStart,
+		&insight.PeriodEnd,
 		&insight.CreatedAt,
 		&insight.UpdatedAt,
 	)

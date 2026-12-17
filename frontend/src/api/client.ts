@@ -22,7 +22,9 @@ import type {
   AuthenticatedUserSnippet,
   BudgetLimit,
   BudgetSummary,
+  InsightHistoryItem,
   InsightResponse,
+  InsightTrends,
   LinkedItem,
   LinkTokenResponse,
   SyncResponse,
@@ -215,6 +217,20 @@ export const fetchTransactions = async (): Promise<Transaction[]> => {
 
 export const fetchInsights = async (): Promise<InsightResponse> => {
   const response = await api.get<InsightResponse>('/api/insights')
+  return response.data
+}
+
+export const fetchInsightHistory = async (limit?: number): Promise<InsightHistoryItem[]> => {
+  const response = await api.get<InsightHistoryItem[] | null>('/api/insights/history', {
+    params: limit ? { limit } : undefined,
+  })
+  return Array.isArray(response.data) ? response.data : []
+}
+
+export const fetchInsightTrends = async (months?: number): Promise<InsightTrends> => {
+  const response = await api.get<InsightTrends>('/api/insights/trends', {
+    params: months ? { months } : undefined,
+  })
   return response.data
 }
 
