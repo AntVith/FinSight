@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -124,6 +125,23 @@ func TestGetInsightByUserIDFailureModes(t *testing.T) {
 			_, err := GetInsightByUserID(context.Background(), 2)
 			if err == nil || !strings.Contains(err.Error(), testCase.want) {
 				t.Fatalf("expected error containing %q, got %v", testCase.want, err)
+			}
+		})
+	}
+}
+
+func TestUpsertInsightRejectsUnserializableColumns(t *testing.T) {
+	nan := math.NaN()
+	cases := map[string]Insight{
+		"top categories": {UserID: 2, TopCategories: []CategorySummary{{Category: "FAKE", TotalAmount: nan}}},
+		"anomalies":      {UserID: 2, Anomalies: []Anomaly{{TransactionID: "fake-txn", Amount: nan}}},
+	}
+	for name, insight := range cases {
+		t.Run(name, func(t *testing.T) {
+			// No Exec is expected: marshaling must fail before the database is touched.
+			useMockDB(t)
+			if err := UpsertInsight(context.Background(), insight); err == nil || !strings.Contains(err.Error(), "marshaling") {
+				t.Fatalf("expected marshaling error, got %v", err)
 			}
 		})
 	}

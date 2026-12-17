@@ -149,3 +149,33 @@ func TestBearerMiddleware(t *testing.T) {
 		})
 	}
 }
+
+// failingResponseWriter simulates a client that hung up before the error body was written.
+type failingResponseWriter struct {
+	header http.Header
+	status int
+}
+
+func (writer *failingResponseWriter) Header() http.Header { return writer.header }
+
+func (writer *failingResponseWriter) WriteHeader(status int) { writer.status = status }
+
+func (writer *failingResponseWriter) Write([]byte) (int, error) {
+	return 0, errors.New("client disconnected")
+}
+
+func TestBearerMiddlewareToleratesWriteFailure(t *testing.T) {
+	service := newTestService(t)
+	called := false
+	protected := service.BearerMiddleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		called = true
+	}))
+	writer := &failingResponseWriter{header: http.Header{}}
+	protected.ServeHTTP(writer, httptest.NewRequest(http.MethodGet, "/", nil))
+	if writer.status != http.StatusUnauthorized {
+		t.Fatalf("expected 401, got %d", writer.status)
+	}
+	if called {
+		t.Fatal("next handler must not run for an unauthenticated request")
+	}
+}

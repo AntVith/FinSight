@@ -1,7 +1,9 @@
 package crypto
 
 import (
+	"encoding/base64"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -138,5 +140,28 @@ func TestDecryptTamperedCiphertext(t *testing.T) {
 	_, err = Decrypt(tampered)
 	if err == nil {
 		t.Fatal("expected error when decrypting tampered ciphertext but got nil")
+	}
+}
+
+func TestDecryptMissingKey(t *testing.T) {
+	os.Unsetenv("ENCRYPTION_KEY")
+	if _, err := Decrypt("AAAA"); err == nil {
+		t.Fatal("expected error when ENCRYPTION_KEY is unset")
+	}
+}
+
+func TestDecryptInvalidKeyLength(t *testing.T) {
+	t.Setenv("ENCRYPTION_KEY", "too-short")
+	if _, err := Decrypt("AAAA"); err == nil {
+		t.Fatal("expected error for a key that is not 32 characters")
+	}
+}
+
+func TestDecryptCiphertextShorterThanNonce(t *testing.T) {
+	setupTestKey(t)
+	// 4 bytes of valid base64 payload is far below the 12-byte GCM nonce.
+	_, err := Decrypt(base64.StdEncoding.EncodeToString([]byte{1, 2, 3, 4}))
+	if err == nil || !strings.Contains(err.Error(), "too short") {
+		t.Fatalf("expected ciphertext too short error, got %v", err)
 	}
 }
