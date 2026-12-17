@@ -258,19 +258,30 @@ describe('api client', () => {
     it('shares a single refresh across concurrent 401s', async () => {
       signIn('stale-access', 'refresh-1')
       let refreshCalls = 0
+      let unauthorizedCount = 0
+      let releaseRefresh: () => void = () => {}
+      const allRequestsRejected = new Promise<void>((resolve) => {
+        releaseRefresh = resolve
+      })
       const guarded = (path: string) =>
-        http.get(`${API}${path}`, ({ request }) =>
-          request.headers.get('Authorization') === 'Bearer fresh-access'
-            ? HttpResponse.json([])
-            : HttpResponse.json({ error: 'expired' }, { status: 401 })
-        )
+        http.get(`${API}${path}`, ({ request }) => {
+          if (request.headers.get('Authorization') === 'Bearer fresh-access') {
+            return HttpResponse.json([])
+          }
+          unauthorizedCount += 1
+          if (unauthorizedCount === 3) {
+            releaseRefresh()
+          }
+          return HttpResponse.json({ error: 'expired' }, { status: 401 })
+        })
       server.use(
         guarded('/api/items'),
         guarded('/api/accounts'),
         guarded('/api/transactions'),
         http.post(`${API}/api/auth/refresh`, async () => {
           refreshCalls += 1
-          await new Promise((resolve) => setTimeout(resolve, 20))
+          // Hold the refresh until every concurrent request has been rejected, so the test is deterministic.
+          await allRequestsRejected
           return HttpResponse.json({ access_token: 'fresh-access', refresh_token: 'refresh-2', token_type: 'Bearer', expires_in: 900 })
         })
       )

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { makeAccount, makeTransaction } from '../../test/fixtures'
 import { TransactionTable } from './TransactionTable'
@@ -97,11 +97,13 @@ describe('TransactionTable', () => {
     const many = Array.from({ length: 45 }, (_, index) =>
       makeTransaction({ ID: index + 1, Name: `Row ${index + 1}`, MerchantName: `M${index}` })
     )
+    // The mount effects normalise the slider range on a zero-delay timer; flush it deterministically.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     render(<TransactionTable transactions={many} />)
-    // The mount effects normalise the slider range on a zero-delay timer; let them settle first.
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20))
+      await vi.advanceTimersByTimeAsync(0)
     })
+    vi.useRealTimers()
     expect(bodyRows()).toHaveLength(20)
     expect(screen.getByText('Showing 20 of 45 transactions')).toBeInTheDocument()
 
