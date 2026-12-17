@@ -9,6 +9,8 @@ export default defineConfig({
   ],
   test: {
     environment: 'jsdom',
+    // Same origin as VITE_API_URL so jsdom's XHR does not apply CORS to MSW responses.
+    environmentOptions: { jsdom: { url: 'http://api.test' } },
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     env: {
