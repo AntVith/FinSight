@@ -2,7 +2,9 @@ import { lazy, Suspense, useMemo } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 
 import { FinancialSummary } from '../components/FinancialSummary/FinancialSummary'
+import { InsightHistoryList } from '../components/InsightHistoryList/InsightHistoryList'
 import { InsightRegionalSkeletonFence } from '../components/InsightSkeleton/InsightSkeleton'
+import { InsightTrendChart } from '../components/InsightTrendChart/InsightTrendChart'
 import { MoneyFlowSparkRibbon } from '../components/MoneyFlowSparkRibbon/MoneyFlowSparkRibbon'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
 import { SpendingChart } from '../components/SpendingChart/SpendingChart'
@@ -148,6 +150,11 @@ export const DashboardOverview = () => {
           </section>
         </div>
       )}
+
+      <div className="grid gap-6 sm:gap-10 lg:grid-cols-2 items-start">
+        <InsightTrendChart refreshKey={insightRendered?.ID ?? null} />
+        <InsightHistoryList refreshKey={insightRendered?.ID ?? null} />
+      </div>
     </div>
   )
 }

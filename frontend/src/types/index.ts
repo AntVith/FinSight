@@ -140,3 +140,26 @@ export interface BudgetLimit {
   category_primary: string
   monthly_limit: number
 }
+
+export interface InsightHistoryItem {
+  id: number
+  period_start: string
+  period_end: string
+  summary: string
+  created_at: string
+}
+
+export interface InsightTrendCategory {
+  category_primary: string
+  total: number
+}
+
+export interface InsightTrendMonth {
+  month: string
+  categories: InsightTrendCategory[]
+  total: number
+}
+
+export interface InsightTrends {
+  months: InsightTrendMonth[]
+}
