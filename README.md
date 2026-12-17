@@ -2,6 +2,8 @@
 
 > Personal finance, decoded by AI. Plaid-linked transactions, Claude-powered insights, and a beautiful dashboard.
 
+Built with a multi-agent workflow.
+
 <p align="center">
   <img src="frontend/public/og-cover.svg" alt="FinSight cover" width="720" />
 </p>
