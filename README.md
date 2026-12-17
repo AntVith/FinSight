@@ -88,6 +88,16 @@ go run ./cmd/seeddemo --force-relink
 
 `ENCRYPTION_KEY` must be exactly 32 characters (`openssl rand -base64 24`). Changing it without `--force-relink` leaves encrypted Plaid tokens unreadable.
 
+#### Budgets
+
+`GET /api/budgets?month=YYYY-MM`, `PUT /api/budgets/{category_primary}` and `DELETE /api/budgets/{category_primary}` (all Bearer-protected, see `backend/openapi.yaml`) manage monthly category limits. Spend comes from one shared repository aggregation, `MonthlyCategorySpend`: outflows only, UTC month boundaries, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT` and `LOAN_PAYMENTS` always excluded, pending included only when the caller asks (budgets do; later history views should not). Migration `004_budgets.sql` creates `finsight.budgets`.
+
+#### Insight history and trends
+
+Each insight run now appends a row to `finsight.insights` instead of overwriting one per user (migration `005_insight_history.sql` drops the per-user UNIQUE and adds `period_start` and `period_end`; existing rows are backfilled from their `created_at` month). The 12 most recent runs per user are kept. `GET /api/insights/history?limit=` (default 12, max 24; out of range returns 400) lists the latest insight per calendar month, and `GET /api/insights/trends?months=` (default 6, max 12; out of range returns 400) returns zero-filled monthly spend by category, oldest first. Both are Bearer-protected and use `MonthlyCategorySpend` with pending excluded. `top_categories` in a stored insight comes from that SQL, never from the model; the model output is parsed tolerantly (code fences, surrounding prose), retried once on a parse failure, and a run that still fails stores nothing. Logs carry only user id, run id, outcome, attempts and duration.
+
+Database-backed tests skip unless `TEST_DATABASE_URL` points at a throwaway Postgres; run them with `TEST_DATABASE_URL=… go test -p 1 ./...` (the first run on an empty database applies migrations, so keep packages sequential).
+
 ### Frontend
 
 ```bash
@@ -146,6 +156,7 @@ FinSight/
 │   │   └── repository/   # query layer
 │   └── internal/
 │       ├── auth/         # JWT, bcrypt, refresh, BearerMiddleware
+│       ├── budgets/      # budget status, pace projection, month parsing
 │       ├── plaid/        # Plaid client + sandbox helpers
 │       ├── transactions/ # sync orchestration
 │       └── insights/     # Claude prompt + parsing

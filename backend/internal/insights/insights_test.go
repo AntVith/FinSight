@@ -1,156 +1,221 @@
 package insights
 
 import (
+	"bytes"
 	"context"
 	"errors"
-	"io"
-	"net/http"
+	"fmt"
+	"log"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/AntVith/FinSight/backend/db"
 	"github.com/AntVith/FinSight/backend/db/repository"
+	"github.com/AntVith/FinSight/backend/internal/testdb"
 )
 
-type roundTripFunc func(*http.Request) (*http.Response, error)
+const validModelJSON = `{"summary":"Spending is up.","top_categories":[{"category":"WRONG","total_amount":999,"count":9}],"anomalies":[],"recommendations":["Cook more"]}`
 
-func (fn roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) {
-	return fn(request)
-}
+func fixedNow() time.Time { return time.Date(2026, time.December, 17, 12, 0, 0, 0, time.UTC) }
 
-// stubClaude swaps the default transport (used by callClaude's zero-value
-// client) for the duration of one test and records the outgoing request.
-func stubClaude(t *testing.T, handler roundTripFunc) {
-	t.Helper()
-	original := http.DefaultTransport
-	http.DefaultTransport = handler
-	t.Cleanup(func() { http.DefaultTransport = original })
-}
-
-func jsonResponse(status int, body string) *http.Response {
-	return &http.Response{
-		StatusCode: status,
-		Header:     http.Header{"Content-Type": []string{"application/json"}},
-		Body:       io.NopCloser(strings.NewReader(body)),
+func fakeSpendLoader(_ context.Context, _ int, month time.Time) ([]repository.CategorySpend, error) {
+	if month.Month() == time.December {
+		return []repository.CategorySpend{
+			{CategoryPrimary: "TRAVEL", Total: 80, Count: 1},
+			{CategoryPrimary: "FOOD_AND_DRINK", Total: 120.5, Count: 4},
+		}, nil
 	}
+	return []repository.CategorySpend{{CategoryPrimary: "FOOD_AND_DRINK", Total: 90, Count: 3}}, nil
 }
 
-func TestBuildPromptListsEveryTransaction(t *testing.T) {
-	transactions := []repository.Transaction{
-		{Date: time.Date(2025, 3, 4, 0, 0, 0, 0, time.UTC), Name: "Coffee Shop", Amount: 4.5, CategoryPrimary: "FOOD_AND_DRINK", Pending: false},
-		{Date: time.Date(2025, 3, 5, 0, 0, 0, 0, time.UTC), Name: "Transit", Amount: 12, CategoryPrimary: "TRANSPORTATION", Pending: true},
-	}
-	prompt := buildPrompt(transactions)
+func fakeTransactions() []repository.Transaction {
+	return []repository.Transaction{{
+		PlaidTransactionID: "fake-1",
+		Name:               "Zebra Secret Merchant",
+		Amount:             12.34,
+		Date:               time.Date(2026, time.December, 3, 0, 0, 0, 0, time.UTC),
+		CategoryPrimary:    "FOOD_AND_DRINK",
+	}}
+}
 
-	for _, want := range []string{
-		"Start your response with { and end with }.",
-		"- 2025-03-04 | Coffee Shop | $4.50 | FOOD_AND_DRINK | pending: false",
-		"- 2025-03-05 | Transit | $12.00 | TRANSPORTATION | pending: true",
+func TestParseInsightOutput(t *testing.T) {
+	cases := map[string]string{
+		"valid":  validModelJSON,
+		"fenced": "```json\n" + validModelJSON + "\n```",
+		"prose":  "Here is your analysis:\n" + validModelJSON + "\nHope that helps.",
+	}
+	for name, text := range cases {
+		output, err := parseInsightOutput(text)
+		if err != nil || output.Summary != "Spending is up." || len(*output.Recommendations) != 1 {
+			t.Errorf("%s: output=%+v err=%v", name, output, err)
+		}
+	}
+	for name, text := range map[string]string{
+		"truncated":          validModelJSON[:60],
+		"missing summary":    `{"recommendations":[]}`,
+		"missing recs":       `{"summary":"x"}`,
+		"no object":          "sorry",
+		"empty summary text": `{"summary":"  ","recommendations":[]}`,
 	} {
-		if !strings.Contains(prompt, want) {
-			t.Fatalf("prompt missing %q", want)
+		if _, err := parseInsightOutput(text); err == nil {
+			t.Errorf("%s: expected error", name)
 		}
 	}
 }
 
-func TestGenerateInsightSkipsEmptyLedger(t *testing.T) {
-	stubClaude(t, func(*http.Request) (*http.Response, error) {
-		t.Fatal("no request expected for an empty ledger")
-		return nil, nil
-	})
-	if err := GenerateInsight(context.Background(), 1, nil); err != nil {
-		t.Fatalf("expected nil, got %v", err)
+func TestGenerateRetriesOnceThenFailsWithoutPanic(t *testing.T) {
+	calls := 0
+	saved := 0
+	deps := runDeps{
+		complete: func(context.Context, string) (string, error) {
+			calls++
+			return validModelJSON[:60], nil
+		},
+		loadSpend: fakeSpendLoader,
+		save:      func(context.Context, repository.Insight) error { saved++; return nil },
+		now:       fixedNow,
+	}
+	err := generate(context.Background(), deps, 1, fakeTransactions())
+	if !errors.Is(err, ErrRunFailed) {
+		t.Fatalf("err = %v, want ErrRunFailed", err)
+	}
+	if calls != 2 || saved != 0 {
+		t.Fatalf("calls=%d saved=%d, want 2 and 0", calls, saved)
 	}
 }
 
-func TestGenerateInsightWrapsClaudeFailure(t *testing.T) {
-	t.Setenv("CLAUDE_API_KEY", "")
-	err := GenerateInsight(context.Background(), 1, []repository.Transaction{{Name: "x"}})
-	if err == nil || !strings.Contains(err.Error(), "error calling Claude") {
-		t.Fatalf("expected wrapped Claude error, got %v", err)
-	}
-}
-
-func TestCallClaudeRequiresAPIKey(t *testing.T) {
-	t.Setenv("CLAUDE_API_KEY", "")
-	if _, err := callClaude(context.Background(), "prompt"); err == nil {
-		t.Fatal("expected error when CLAUDE_API_KEY is unset")
-	}
-}
-
-func TestCallClaudeParsesSuccessfulResponse(t *testing.T) {
-	t.Setenv("CLAUDE_API_KEY", "test-key-not-real")
-	t.Setenv("CLAUDE_MODEL", "")
-	var sawModel, sawKey bool
-	stubClaude(t, func(request *http.Request) (*http.Response, error) {
-		body, _ := io.ReadAll(request.Body)
-		sawModel = strings.Contains(string(body), "claude-sonnet-4-20250514")
-		sawKey = request.Header.Get("x-api-key") == "test-key-not-real"
-		return jsonResponse(http.StatusOK, `{"content":[{"text":"{\"summary\":\"ok\",\"recommendations\":[\"save\"]}"}]}`), nil
-	})
-
-	output, err := callClaude(context.Background(), "prompt")
-	if err != nil {
-		t.Fatalf("callClaude: %v", err)
-	}
-	if output.Summary != "ok" || len(output.Recommendations) != 1 {
-		t.Fatalf("unexpected output: %+v", output)
-	}
-	if !sawModel || !sawKey {
-		t.Fatalf("expected default model and api key header, model=%v key=%v", sawModel, sawKey)
-	}
-}
-
-func TestCallClaudeHonoursModelOverride(t *testing.T) {
-	t.Setenv("CLAUDE_API_KEY", "test-key-not-real")
-	t.Setenv("CLAUDE_MODEL", "custom-model")
-	var sawOverride bool
-	stubClaude(t, func(request *http.Request) (*http.Response, error) {
-		body, _ := io.ReadAll(request.Body)
-		sawOverride = strings.Contains(string(body), "custom-model")
-		return jsonResponse(http.StatusOK, `{"content":[{"text":"{}"}]}`), nil
-	})
-	if _, err := callClaude(context.Background(), "prompt"); err != nil {
-		t.Fatalf("callClaude: %v", err)
-	}
-	if !sawOverride {
-		t.Fatal("expected CLAUDE_MODEL to be sent")
-	}
-}
-
-func TestCallClaudeFailureModes(t *testing.T) {
-	cases := map[string]roundTripFunc{
-		"transport error": func(*http.Request) (*http.Response, error) {
-			return nil, errors.New("network down")
-		},
-		"non-200 status": func(*http.Request) (*http.Response, error) {
-			return jsonResponse(http.StatusTooManyRequests, `{"error":"slow down"}`), nil
-		},
-		"undecodable body": func(*http.Request) (*http.Response, error) {
-			return jsonResponse(http.StatusOK, `not json`), nil
-		},
-		"empty content": func(*http.Request) (*http.Response, error) {
-			return jsonResponse(http.StatusOK, `{"content":[]}`), nil
-		},
-		"non-json model text": func(*http.Request) (*http.Response, error) {
-			return jsonResponse(http.StatusOK, `{"content":[{"text":"Sure, here you go"}]}`), nil
-		},
-	}
-	for name, handler := range cases {
-		t.Run(name, func(t *testing.T) {
-			t.Setenv("CLAUDE_API_KEY", "test-key-not-real")
-			stubClaude(t, handler)
-			if _, err := callClaude(context.Background(), "prompt"); err == nil {
-				t.Fatal("expected an error")
+func TestGenerateRetrySucceedsOnSecondAttempt(t *testing.T) {
+	calls := 0
+	var stored repository.Insight
+	deps := runDeps{
+		complete: func(context.Context, string) (string, error) {
+			calls++
+			if calls == 1 {
+				return "not json", nil
 			}
-		})
+			return "```json\n" + validModelJSON + "\n```", nil
+		},
+		loadSpend: fakeSpendLoader,
+		save:      func(_ context.Context, insight repository.Insight) error { stored = insight; return nil },
+		now:       fixedNow,
+	}
+	if err := generate(context.Background(), deps, 1, fakeTransactions()); err != nil {
+		t.Fatalf("generate: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("calls = %d, want 2", calls)
+	}
+	if stored.PeriodStart.Format("2006-01-02") != "2026-12-01" || stored.PeriodEnd.Format("2006-01-02") != "2026-12-31" {
+		t.Fatalf("period = %v to %v", stored.PeriodStart, stored.PeriodEnd)
 	}
 }
 
-// A nil context makes http.NewRequestWithContext fail, which is the only way to reach that branch.
-func TestCallClaudeRejectsInvalidContext(t *testing.T) {
-	t.Setenv("CLAUDE_API_KEY", "test-key-not-real")
-	if _, err := callClaude(nil, "prompt"); err == nil {
-		t.Fatal("expected request construction error")
+func TestStoredTopCategoriesComeFromSQLNotModel(t *testing.T) {
+	var stored repository.Insight
+	var promptSeen string
+	deps := runDeps{
+		complete: func(_ context.Context, prompt string) (string, error) {
+			promptSeen = prompt
+			return validModelJSON, nil
+		},
+		loadSpend: fakeSpendLoader,
+		save:      func(_ context.Context, insight repository.Insight) error { stored = insight; return nil },
+		now:       fixedNow,
+	}
+	if err := generate(context.Background(), deps, 1, fakeTransactions()); err != nil {
+		t.Fatalf("generate: %v", err)
+	}
+	want := []repository.CategorySummary{
+		{Category: "FOOD_AND_DRINK", TotalAmount: 120.5, Count: 4},
+		{Category: "TRAVEL", TotalAmount: 80, Count: 1},
+	}
+	if fmt.Sprint(stored.TopCategories) != fmt.Sprint(want) {
+		t.Fatalf("top categories = %+v, want %+v", stored.TopCategories, want)
+	}
+	for _, needle := range []string{"2026-12", "2026-11", "FOOD_AND_DRINK: $120.50", "FOOD_AND_DRINK: $90.00", "TRAVEL: $80.00"} {
+		if !strings.Contains(promptSeen, needle) {
+			t.Errorf("prompt missing %q", needle)
+		}
+	}
+}
+
+func TestLogsCarryNoPromptNamesOrModelOutput(t *testing.T) {
+	var buffer bytes.Buffer
+	originalWriter := log.Writer()
+	log.SetOutput(&buffer)
+	t.Cleanup(func() { log.SetOutput(originalWriter) })
+
+	leakyModelText := "Zebra Secret Merchant leaked in model text, not json"
+	deps := runDeps{
+		complete:  func(context.Context, string) (string, error) { return leakyModelText, nil },
+		loadSpend: fakeSpendLoader,
+		save:      func(context.Context, repository.Insight) error { return nil },
+		now:       fixedNow,
+	}
+	err := generate(context.Background(), deps, 7, fakeTransactions())
+	logged := buffer.String() + fmt.Sprint(err)
+	for _, forbidden := range []string{"Zebra", "Secret Merchant", "leaked", "Spending by category", "Transactions:"} {
+		if strings.Contains(logged, forbidden) {
+			t.Errorf("log or error contains %q: %s", forbidden, logged)
+		}
+	}
+	if !strings.Contains(buffer.String(), "user=7") || !strings.Contains(buffer.String(), "outcome=failed") ||
+		!strings.Contains(buffer.String(), "attempts=2") {
+		t.Errorf("log missing expected fields: %s", buffer.String())
+	}
+}
+
+func TestBuildTrendsZeroFillsAndOrdersAscending(t *testing.T) {
+	loader := func(_ context.Context, _ int, month time.Time) ([]repository.CategorySpend, error) {
+		if month.Month() == time.November {
+			return []repository.CategorySpend{
+				{CategoryPrimary: "TRAVEL", Total: 80},
+				{CategoryPrimary: "FOOD_AND_DRINK", Total: 120},
+			}, nil
+		}
+		return nil, nil
+	}
+	trends, err := buildTrends(context.Background(), 1, 3, fixedNow(), loader)
+	if err != nil {
+		t.Fatalf("buildTrends: %v", err)
+	}
+	if len(trends.Months) != 3 || trends.Months[0].Month != "2026-10" || trends.Months[2].Month != "2026-12" {
+		t.Fatalf("months = %+v", trends.Months)
+	}
+	if trends.Months[0].Total != 0 || len(trends.Months[0].Categories) != 0 {
+		t.Fatalf("october not zero-filled: %+v", trends.Months[0])
+	}
+	november := trends.Months[1]
+	if november.Total != 200 || november.Categories[0].CategoryPrimary != "FOOD_AND_DRINK" {
+		t.Fatalf("november = %+v", november)
+	}
+}
+
+func TestTwoRunsAppendTwoRowsInDatabase(t *testing.T) {
+	testdb.Open(t)
+	ctx := context.Background()
+	email := fmt.Sprintf("insight-run-%d@example.test", time.Now().UnixNano())
+	userID, err := repository.CreateUser(ctx, email, "fake-hash", "Fake", "User")
+	if err != nil {
+		t.Fatalf("create user: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.DB.ExecContext(context.Background(), `DELETE FROM finsight.users WHERE id = $1`, userID)
+	})
+
+	deps := defaultDeps()
+	deps.complete = func(context.Context, string) (string, error) { return validModelJSON, nil }
+	for run := 0; run < 2; run++ {
+		if err := generate(ctx, deps, userID, fakeTransactions()); err != nil {
+			t.Fatalf("run %d: %v", run, err)
+		}
+	}
+	var rowCount int
+	if err := db.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM finsight.insights WHERE user_id = $1`, userID).Scan(&rowCount); err != nil {
+		t.Fatalf("count: %v", err)
+	}
+	if rowCount != 2 {
+		t.Fatalf("rows = %d, want 2", rowCount)
 	}
 }

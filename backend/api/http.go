@@ -99,9 +99,14 @@ func NewRouter(authService *finsightAuth.Service) http.Handler {
 			)
 			r.Post("/transactions/sync", syncTransactionsHandler)
 			r.Get("/insights", getInsightsHandler)
+			r.Get("/insights/history", getInsightHistoryHandler)
+			r.Get("/insights/trends", getInsightTrendsHandler)
 			r.Get("/transactions", getTransactionsHandler)
 			r.Get("/items", getItemsHandler)
 			r.Get("/accounts", getAccountsHandler)
+			r.Get("/budgets", getBudgetsHandler)
+			r.Put("/budgets/{category_primary}", putBudgetHandler)
+			r.Delete("/budgets/{category_primary}", deleteBudgetHandler)
 		})
 	})
 
@@ -129,7 +134,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 			w.Header().Set("Vary", "Origin")
 		}
 
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
 		if r.Method == "OPTIONS" {

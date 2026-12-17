@@ -62,7 +62,9 @@ export const Dashboard = () => {
     ? 'Transactions'
     : pathname.startsWith('/dashboard/accounts')
       ? 'Accounts'
-      : 'Overview'
+      : pathname.startsWith('/dashboard/budgets')
+        ? 'Budgets'
+        : 'Overview'
 
   const [transactionsLedger, setTransactionsLedger] = useState<Transaction[]>([])
   const [accountsLedger, setAccountsLedger] = useState<Account[]>([])

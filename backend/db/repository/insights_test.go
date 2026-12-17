@@ -1,148 +1,133 @@
-package repository
+package repository_test
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"math"
-	"strings"
+	"os"
+	"strconv"
 	"testing"
 	"time"
 
-	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/AntVith/FinSight/backend/db"
+	"github.com/AntVith/FinSight/backend/db/repository"
+	"github.com/AntVith/FinSight/backend/internal/testdb"
 )
 
-func TestUpsertInsightSerializesJSONColumns(t *testing.T) {
-	mock := useMockDB(t)
-	insight := Insight{
-		UserID:          2,
-		Summary:         "Fake summary.",
-		TopCategories:   []CategorySummary{{Category: "FOOD_AND_DRINK", TotalAmount: 12.5, Count: 2}},
-		Anomalies:       []Anomaly{{TransactionID: "fake-txn-1", Name: "Test Merchant", Amount: 99, Reason: "large"}},
-		Recommendations: []string{"Cook at home"},
-	}
-	categories, _ := json.Marshal(insight.TopCategories)
-	anomalies, _ := json.Marshal(insight.Anomalies)
-	recommendations, _ := json.Marshal(insight.Recommendations)
-	mock.ExpectExec(`INSERT INTO finsight\.insights .* ON CONFLICT \(user_id\) DO UPDATE`).
-		WithArgs(2, "Fake summary.", categories, anomalies, recommendations).
-		WillReturnResult(sqlmock.NewResult(1, 1))
-
-	if err := UpsertInsight(context.Background(), insight); err != nil {
-		t.Fatalf("UpsertInsight: %v", err)
-	}
-}
-
-func TestUpsertInsightWrapsExecError(t *testing.T) {
-	mock := useMockDB(t)
-	boom := errors.New("boom")
-	mock.ExpectExec(`INSERT INTO finsight\.insights`).WillReturnError(boom)
-	if err := UpsertInsight(context.Background(), Insight{UserID: 2}); !errors.Is(err, boom) {
-		t.Fatalf("expected wrapped error, got %v", err)
-	}
-}
-
-var insightColumns = []string{"id", "user_id", "summary", "top_categories", "anomalies", "recommendations", "created_at", "updated_at"}
-
-func TestGetInsightByUserIDDecodesJSONColumns(t *testing.T) {
-	mock := useMockDB(t)
-	created := time.Date(2025, 3, 4, 0, 0, 0, 0, time.UTC)
-	mock.ExpectQuery(`FROM finsight\.insights\s+WHERE user_id`).
-		WithArgs(2).
-		WillReturnRows(sqlmock.NewRows(insightColumns).AddRow(
-			4, 2, "Fake summary.",
-			[]byte(`[{"category":"FOOD_AND_DRINK","total_amount":12.5,"count":2}]`),
-			[]byte(`[{"transaction_id":"fake-txn-1","name":"Test Merchant","amount":99,"reason":"large"}]`),
-			[]byte(`["Cook at home"]`),
-			created, created))
-
-	insight, err := GetInsightByUserID(context.Background(), 2)
+func insertFakeInsight(t *testing.T, userID int, summary string, month time.Time, createdAt time.Time) {
+	t.Helper()
+	_, err := db.DB.ExecContext(context.Background(), `
+		INSERT INTO finsight.insights
+			(user_id, summary, top_categories, anomalies, recommendations, period_start, period_end, created_at)
+		VALUES ($1, $2, '[]', '[]', '[]', $3::date, ($3::date + interval '1 month - 1 day')::date, $4)
+	`, userID, summary, month, createdAt)
 	if err != nil {
-		t.Fatalf("GetInsightByUserID: %v", err)
-	}
-	if insight == nil || insight.ID != 4 || insight.Summary != "Fake summary." {
-		t.Fatalf("unexpected insight: %+v", insight)
-	}
-	if len(insight.TopCategories) != 1 || insight.TopCategories[0].TotalAmount != 12.5 || insight.TopCategories[0].Count != 2 {
-		t.Fatalf("unexpected categories: %+v", insight.TopCategories)
-	}
-	if len(insight.Anomalies) != 1 || insight.Anomalies[0].TransactionID != "fake-txn-1" {
-		t.Fatalf("unexpected anomalies: %+v", insight.Anomalies)
-	}
-	if len(insight.Recommendations) != 1 || insight.Recommendations[0] != "Cook at home" {
-		t.Fatalf("unexpected recommendations: %+v", insight.Recommendations)
+		t.Fatalf("insert insight: %v", err)
 	}
 }
 
-func TestGetInsightByUserIDMissingReturnsNil(t *testing.T) {
-	mock := useMockDB(t)
-	mock.ExpectQuery(`FROM finsight\.insights`).WillReturnRows(sqlmock.NewRows(insightColumns))
-	insight, err := GetInsightByUserID(context.Background(), 2)
-	if err != nil || insight != nil {
-		t.Fatalf("expected nil, nil; got %+v, %v", insight, err)
+func insightCount(t *testing.T, userID int) int {
+	t.Helper()
+	var count int
+	if err := db.DB.QueryRowContext(context.Background(),
+		`SELECT COUNT(*) FROM finsight.insights WHERE user_id = $1`, userID).Scan(&count); err != nil {
+		t.Fatalf("count insights: %v", err)
+	}
+	return count
+}
+
+func TestInsertInsightAppendsAndTrimsToTwelve(t *testing.T) {
+	testdb.Open(t)
+	ctx := context.Background()
+	userID, _ := createFakeUserWithItem(t, "insight-retention")
+
+	base := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+	for index := 0; index < 12; index++ {
+		insertFakeInsight(t, userID, "old", base, base.Add(time.Duration(index)*time.Hour))
+	}
+	if err := repository.InsertInsight(ctx, repository.Insight{
+		UserID: userID, Summary: "newest", PeriodStart: base, PeriodEnd: base.AddDate(0, 1, -1),
+	}); err != nil {
+		t.Fatalf("insert: %v", err)
+	}
+	if got := insightCount(t, userID); got != 12 {
+		t.Fatalf("rows = %d, want 12", got)
+	}
+	var oldestSurvivor time.Time
+	if err := db.DB.QueryRowContext(ctx,
+		`SELECT MIN(created_at) FROM finsight.insights WHERE user_id = $1`, userID).Scan(&oldestSurvivor); err != nil {
+		t.Fatalf("min: %v", err)
+	}
+	if !oldestSurvivor.After(base) {
+		t.Fatalf("oldest row survived: %v", oldestSurvivor)
+	}
+	latest, err := repository.GetInsightByUserID(ctx, userID)
+	if err != nil || latest == nil || latest.Summary != "newest" {
+		t.Fatalf("latest = %+v, %v", latest, err)
 	}
 }
 
-func TestGetInsightByUserIDFailureModes(t *testing.T) {
-	now := time.Now()
-	valid := []byte(`[]`)
-	cases := map[string]struct {
-		arrange func(mock sqlmock.Sqlmock)
-		want    string
-	}{
-		"query fails": {
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.insights`).WillReturnError(errors.New("boom"))
-			},
-			want: "querying insight",
-		},
-		"bad categories": {
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.insights`).WillReturnRows(sqlmock.NewRows(insightColumns).
-					AddRow(1, 2, "s", []byte(`{`), valid, valid, now, now))
-			},
-			want: "top categories",
-		},
-		"bad anomalies": {
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.insights`).WillReturnRows(sqlmock.NewRows(insightColumns).
-					AddRow(1, 2, "s", valid, []byte(`{`), valid, now, now))
-			},
-			want: "anomalies",
-		},
-		"bad recommendations": {
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.insights`).WillReturnRows(sqlmock.NewRows(insightColumns).
-					AddRow(1, 2, "s", valid, valid, []byte(`{`), now, now))
-			},
-			want: "recommendations",
-		},
+func TestListInsightHistoryNewestFirstLatestPerMonthIsolatedAndLimited(t *testing.T) {
+	testdb.Open(t)
+	ctx := context.Background()
+	userID, _ := createFakeUserWithItem(t, "history-a")
+	otherUserID, _ := createFakeUserWithItem(t, "history-b")
+
+	november := time.Date(2026, time.November, 1, 0, 0, 0, 0, time.UTC)
+	december := time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC)
+	october := time.Date(2026, time.October, 1, 0, 0, 0, 0, time.UTC)
+	insertFakeInsight(t, userID, "october", october, october)
+	insertFakeInsight(t, userID, "november early", november, november.Add(time.Hour))
+	insertFakeInsight(t, userID, "november late", november, november.Add(48*time.Hour))
+	insertFakeInsight(t, userID, "december", december, december)
+	insertFakeInsight(t, otherUserID, "someone else", december, december)
+
+	history, err := repository.ListInsightHistory(ctx, userID, 24)
+	if err != nil {
+		t.Fatalf("history: %v", err)
 	}
-	for name, testCase := range cases {
-		t.Run(name, func(t *testing.T) {
-			mock := useMockDB(t)
-			testCase.arrange(mock)
-			_, err := GetInsightByUserID(context.Background(), 2)
-			if err == nil || !strings.Contains(err.Error(), testCase.want) {
-				t.Fatalf("expected error containing %q, got %v", testCase.want, err)
-			}
-		})
+	got := []string{}
+	for _, entry := range history {
+		got = append(got, entry.Summary)
+	}
+	want := []string{"december", "november late", "october"}
+	if len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+		t.Fatalf("history = %v, want %v", got, want)
+	}
+
+	limited, err := repository.ListInsightHistory(ctx, userID, 2)
+	if err != nil || len(limited) != 2 {
+		t.Fatalf("limited = %d, %v", len(limited), err)
 	}
 }
 
-func TestUpsertInsightRejectsUnserializableColumns(t *testing.T) {
-	nan := math.NaN()
-	cases := map[string]Insight{
-		"top categories": {UserID: 2, TopCategories: []CategorySummary{{Category: "FAKE", TotalAmount: nan}}},
-		"anomalies":      {UserID: 2, Anomalies: []Anomaly{{TransactionID: "fake-txn", Amount: nan}}},
+func TestInsightMigrationIsIdempotentAndBackfills(t *testing.T) {
+	testdb.Open(t)
+	ctx := context.Background()
+	userID, _ := createFakeUserWithItem(t, "migration")
+	insertFakeInsight(t, userID, "legacy", time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(2026, time.March, 14, 9, 0, 0, 0, time.UTC))
+
+	migrationSQL, err := os.ReadFile("../migrations/005_insight_history.sql")
+	if err != nil {
+		t.Fatalf("read migration: %v", err)
 	}
-	for name, insight := range cases {
-		t.Run(name, func(t *testing.T) {
-			// No Exec is expected: marshaling must fail before the database is touched.
-			useMockDB(t)
-			if err := UpsertInsight(context.Background(), insight); err == nil || !strings.Contains(err.Error(), "marshaling") {
-				t.Fatalf("expected marshaling error, got %v", err)
-			}
-		})
+	if _, err := db.DB.ExecContext(ctx, `
+		ALTER TABLE finsight.insights ALTER COLUMN period_start DROP NOT NULL;
+		ALTER TABLE finsight.insights ALTER COLUMN period_end DROP NOT NULL;
+		UPDATE finsight.insights SET period_start = NULL, period_end = NULL WHERE user_id = `+strconv.Itoa(userID)); err != nil {
+		t.Fatalf("simulate legacy row: %v", err)
+	}
+	for run := 0; run < 2; run++ {
+		if _, err := db.DB.ExecContext(ctx, string(migrationSQL)); err != nil {
+			t.Fatalf("migration run %d: %v", run, err)
+		}
+	}
+	var periodStart, periodEnd string
+	if err := db.DB.QueryRowContext(ctx, `
+		SELECT period_start::text, period_end::text FROM finsight.insights WHERE user_id = $1
+	`, userID).Scan(&periodStart, &periodEnd); err != nil {
+		t.Fatalf("backfilled row: %v", err)
+	}
+	if periodStart != "2026-03-01" || periodEnd != "2026-03-31" {
+		t.Fatalf("period = %s to %s", periodStart, periodEnd)
 	}
 }
