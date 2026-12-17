@@ -58,3 +58,10 @@ Personal finance analyzer: Plaid-linked transactions in Postgres, Claude-generat
 Claude Code sessions (local and cloud) and their subagents also follow the CEO, leaders, workers workflow, branching model, human gates, verified commands, and verification ledger defined here:
 
 @.claude/WORKFLOW.md
+
+## Financial data and Plaid gates
+- Any change to the Plaid integration, bank-linking flows, token handling, or code that reads or stores financial data requires the human's explicit approval before implementation.
+- Agents never use production Plaid keys, access tokens, or real financial data. Use Plaid sandbox credentials only.
+- Ledger entries, PR descriptions, and commit messages must never contain account data, tokens, transaction details, or real user information.
+- Tests and fixtures use fake data only.
+- Never read, print, or commit `.env` files.
