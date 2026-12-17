@@ -6,9 +6,11 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -36,6 +38,15 @@ func newTestRouter(t *testing.T) http.Handler {
 }
 
 // send issues a request from a caller-chosen IP so per-IP limiters do not leak between tests.
+var uniqueTestIPCounter atomic.Uint32
+
+// uniqueTestIP returns an address never handed out before in this process, so
+// tests that exhaust the package-level limiters stay repeatable under -count.
+func uniqueTestIP() string {
+	n := uniqueTestIPCounter.Add(1)
+	return fmt.Sprintf("10.3.%d.%d", (n-1)/250, (n-1)%250+1)
+}
+
 func send(handler http.Handler, method, path, body, ip string, headers map[string]string) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(method, path, strings.NewReader(body))
 	request.Header.Set("X-Real-IP", ip)
@@ -174,16 +185,17 @@ func TestRegisterDisabledReturnsForbidden(t *testing.T) {
 func TestRegisterIsRateLimitedPerIP(t *testing.T) {
 	t.Setenv("REGISTRATION_ENABLED", "false")
 	router := newTestRouter(t)
+	limitedIP, otherIP := uniqueTestIP(), uniqueTestIP()
 	for attempt := 1; attempt <= 5; attempt++ {
-		if recorder := send(router, http.MethodPost, "/api/auth/register", `{}`, "10.3.0.1", nil); recorder.Code != http.StatusForbidden {
+		if recorder := send(router, http.MethodPost, "/api/auth/register", `{}`, limitedIP, nil); recorder.Code != http.StatusForbidden {
 			t.Fatalf("attempt %d: expected 403, got %d", attempt, recorder.Code)
 		}
 	}
-	blocked := send(router, http.MethodPost, "/api/auth/register", `{}`, "10.3.0.1", nil)
+	blocked := send(router, http.MethodPost, "/api/auth/register", `{}`, limitedIP, nil)
 	if blocked.Code != http.StatusTooManyRequests {
 		t.Fatalf("expected 429 on the sixth attempt, got %d", blocked.Code)
 	}
-	other := send(router, http.MethodPost, "/api/auth/register", `{}`, "10.3.0.2", nil)
+	other := send(router, http.MethodPost, "/api/auth/register", `{}`, otherIP, nil)
 	if other.Code != http.StatusForbidden {
 		t.Fatalf("a different IP must not be limited, got %d", other.Code)
 	}
