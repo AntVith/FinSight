@@ -20,6 +20,8 @@ import type {
   AuthRegisterPayload,
   AuthTokenEnvelopeResponse,
   AuthenticatedUserSnippet,
+  BudgetLimit,
+  BudgetSummary,
   InsightResponse,
   LinkedItem,
   LinkTokenResponse,
@@ -224,6 +226,25 @@ export const fetchItems = async (): Promise<LinkedItem[]> => {
 export const fetchAccounts = async (): Promise<Account[]> => {
   const response = await api.get<Account[] | null>('/api/accounts')
   return Array.isArray(response.data) ? response.data : []
+}
+
+export const fetchBudgets = async (month?: string): Promise<BudgetSummary> => {
+  const response = await api.get<BudgetSummary>('/api/budgets', {
+    params: month ? { month } : undefined,
+  })
+  return response.data
+}
+
+export const saveBudget = async (categoryPrimary: string, monthlyLimit: number): Promise<BudgetLimit> => {
+  const response = await api.put<BudgetLimit>(
+    `/api/budgets/${encodeURIComponent(categoryPrimary)}`,
+    { monthly_limit: monthlyLimit }
+  )
+  return response.data
+}
+
+export const removeBudget = async (categoryPrimary: string): Promise<void> => {
+  await api.delete(`/api/budgets/${encodeURIComponent(categoryPrimary)}`)
 }
 
 /** Hydrates React auth state; tokens live in storage. */

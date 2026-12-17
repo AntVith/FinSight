@@ -4,6 +4,7 @@ const tabs = [
   { label: 'Overview', to: '/dashboard', end: true },
   { label: 'Transactions', to: '/dashboard/transactions', end: false },
   { label: 'Accounts', to: '/dashboard/accounts', end: false },
+  { label: 'Budgets', to: '/dashboard/budgets', end: false },
 ] as const
 
 export const DashboardSubNav = () => (

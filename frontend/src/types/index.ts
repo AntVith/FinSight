@@ -117,3 +117,26 @@ export interface AuthRefreshRequestPayload {
 export interface AuthLogoutRequestPayload {
   refresh_token: string
 }
+
+export type BudgetStatus = 'ok' | 'warning' | 'over'
+
+export interface BudgetLine {
+  category_primary: string
+  monthly_limit: number
+  spent: number
+  remaining: number
+  percent_used: number
+  projected_spend: number
+  status: BudgetStatus
+}
+
+export interface BudgetSummary {
+  month: string
+  unbudgeted_spent: number
+  budgets: BudgetLine[]
+}
+
+export interface BudgetLimit {
+  category_primary: string
+  monthly_limit: number
+}

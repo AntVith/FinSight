@@ -32,6 +32,8 @@ tags:
     description: Transaction sync and retrieval
   - name: insights
     description: AI-generated financial insights
+  - name: budgets
+    description: Monthly category budgets and spend pace
   - name: auth
     description: Registration, login, and token rotation
 
@@ -395,6 +397,108 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/budgets:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [budgets]
+      summary: List budgets with spend for a month
+      description: |
+        Returns the authenticated user's budgets with spend for the given UTC
+        calendar month (default: current month). Spend is the sum of outflows
+        (positive Plaid amounts) per primary category, including pending
+        transactions and excluding `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT` and
+        `LOAN_PAYMENTS`. Uncategorized outflows count under `OTHER`.
+        `projected_spend` is `spent / days_elapsed * days_in_month` for the
+        current month and equals `spent` for other months. `status` is `over`
+        when spent exceeds the limit, `warning` when the projection exceeds the
+        limit (current month, after day 3), otherwise `ok`.
+        `unbudgeted_spent` totals spend in categories without a budget.
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}$'
+            example: '2026-11'
+      responses:
+        '200':
+          description: Budgets with spend figures
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/budgets/{category_primary}:
+    parameters:
+      - name: category_primary
+        in: path
+        required: true
+        description: Uppercase Plaid primary category such as FOOD_AND_DRINK. Income and transfer categories are not budgetable.
+        schema:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{0,63}$'
+    put:
+      security:
+        - BearerAuth: []
+      tags: [budgets]
+      summary: Create or update a category budget
+      description: One budget per user and category; repeating the call updates the limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [monthly_limit]
+              properties:
+                monthly_limit:
+                  type: number
+                  exclusiveMinimum: true
+                  minimum: 0
+                  maximum: 1000000000
+                  example: 400
+      responses:
+        '200':
+          description: The saved budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Budget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      security:
+        - BearerAuth: []
+      tags: [budgets]
+      summary: Remove a category budget
+      responses:
+        '204':
+          description: Budget removed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No budget for that category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /api/insights:
     get:
       security:
@@ -431,6 +535,49 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Budget:
+      type: object
+      required: [category_primary, monthly_limit]
+      properties:
+        category_primary:
+          type: string
+          example: FOOD_AND_DRINK
+        monthly_limit:
+          type: number
+          example: 400
+    BudgetLine:
+      type: object
+      required: [category_primary, monthly_limit, spent, remaining, percent_used, projected_spend, status]
+      properties:
+        category_primary:
+          type: string
+        monthly_limit:
+          type: number
+        spent:
+          type: number
+        remaining:
+          type: number
+          description: Limit minus spent; negative when over.
+        percent_used:
+          type: number
+        projected_spend:
+          type: number
+        status:
+          type: string
+          enum: [ok, warning, over]
+    BudgetSummary:
+      type: object
+      required: [month, unbudgeted_spent, budgets]
+      properties:
+        month:
+          type: string
+          example: '2026-11'
+        unbudgeted_spent:
+          type: number
+        budgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/BudgetLine'
     AuthTokenEnvelope:
       type: object
       required: [access_token, refresh_token, token_type, expires_in, user]

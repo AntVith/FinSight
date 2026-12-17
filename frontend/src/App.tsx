@@ -10,6 +10,7 @@ import { AuthProvider, useAuthenticatedSession } from './context/AuthContext'
 import { Connect } from './views/Connect'
 import { Dashboard } from './views/Dashboard'
 import { DashboardAccounts } from './views/DashboardAccounts'
+import { DashboardBudgets } from './views/DashboardBudgets'
 import { DashboardOverview } from './views/DashboardOverview'
 import { DashboardTransactions } from './views/DashboardTransactions'
 import { Landing } from './views/Landing'
@@ -103,6 +104,7 @@ export const AppRoutesTree = () => {
             <Route index element={<DashboardOverview />} />
             <Route path="transactions" element={<DashboardTransactions />} />
             <Route path="accounts" element={<DashboardAccounts />} />
+            <Route path="budgets" element={<DashboardBudgets />} />
           </Route>
         </Routes>
       </RouteErrorBoundary>
