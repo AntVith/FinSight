@@ -224,3 +224,23 @@ func TestDeleteItemsByUserIDFailureModes(t *testing.T) {
 		}
 	})
 }
+
+func TestGetItemsByUserIDSurfacesRowIterationError(t *testing.T) {
+	mock := useMockDB(t)
+	cause := errors.New("row boom")
+	rows := sqlmock.NewRows([]string{"id", "user_id", "plaid_item_id", "plaid_access_token", "cursor", "institution_name", "created_at"}).
+		AddRow(1, 2, "fake-item-1", "fake-cipher", "", "Test Bank", time.Now()).
+		RowError(0, cause)
+	mock.ExpectQuery(`SELECT .* FROM finsight\.items`).WithArgs(2).WillReturnRows(rows)
+
+	items, err := GetItemsByUserID(context.Background(), 2)
+	if !errors.Is(err, cause) {
+		t.Fatalf("expected error wrapping row cause, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "repository: iterate items") {
+		t.Errorf("expected iterate context, got %q", err.Error())
+	}
+	if items != nil {
+		t.Errorf("expected nil items, got %v", items)
+	}
+}

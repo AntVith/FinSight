@@ -114,6 +114,9 @@ func GetItemsByUserID(ctx context.Context, userID int) ([]Item, error) {
 
 		items = append(items, item)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("repository: iterate items: %w", err)
+	}
 
 	return items, nil
 }

@@ -181,3 +181,24 @@ func TestGetTransactionsByUserIDFailureModes(t *testing.T) {
 		}
 	})
 }
+
+func TestGetTransactionsByUserIDSurfacesRowIterationError(t *testing.T) {
+	mock := useMockDB(t)
+	cause := errors.New("row boom")
+	day := time.Date(2025, 3, 4, 0, 0, 0, 0, time.UTC)
+	rows := sqlmock.NewRows([]string{"id", "item_id", "user_id", "plaid_transaction_id", "amount", "date", "name", "merchant_name", "category_primary", "category_detailed", "pending", "account_id"}).
+		AddRow(1, 2, 3, "fake-txn-1", 12.5, day, "Test Merchant", "", "", "", false, nil).
+		RowError(0, cause)
+	mock.ExpectQuery(`SELECT .* FROM finsight\.transactions`).WithArgs(3).WillReturnRows(rows)
+
+	transactions, err := GetTransactionsByUserID(context.Background(), 3)
+	if !errors.Is(err, cause) {
+		t.Fatalf("expected error wrapping row cause, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "repository: iterate transactions") {
+		t.Errorf("expected iterate context, got %q", err.Error())
+	}
+	if transactions != nil {
+		t.Errorf("expected nil transactions, got %v", transactions)
+	}
+}
