@@ -507,7 +507,8 @@ paths:
       summary: Get financial insights
       description: |
         Returns the most recently generated AI financial insight
-        for the user. Insights are generated automatically after
+        for the user (each run appends a row; see /api/insights/history).
+        TopCategories are computed from the database, not by the model. Insights are generated automatically after
         each transaction sync. Returns a status message if no
         insights have been generated yet.
       responses:
@@ -523,6 +524,83 @@ paths:
                       status:
                         type: string
                         example: no insights yet
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/insights/history:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [insights]
+      summary: List past insights
+      description: |
+        Returns the caller's past insights, newest month first, keeping only
+        the latest insight per calendar month. The server retains the 12 most
+        recent insight runs per user. Out-of-range `limit` is rejected, not clamped.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 24
+            default: 12
+      responses:
+        '200':
+          description: Past insights, possibly empty
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InsightHistoryItem'
+        '400':
+          description: limit is not an integer from 1 to 24
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/insights/trends:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [insights]
+      summary: Month-over-month spend by category
+      description: |
+        Returns spend per primary category for the last N calendar months (UTC),
+        oldest first, zero-filled for months with no spend. Settled outflows only:
+        pending transactions, income, transfers and loan payments are excluded.
+        The final month is month to date. Out-of-range `months` is rejected, not clamped.
+      parameters:
+        - name: months
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            default: 6
+      responses:
+        '200':
+          description: Monthly spend series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsightTrends'
+        '400':
+          description: months is not an integer from 1 to 12
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
@@ -787,6 +865,14 @@ components:
             - Review your recurring subscriptions
             - Build a 3-month emergency fund
             - Reduce dining out by 20%
+        PeriodStart:
+          type: string
+          format: date-time
+          description: First day of the month this insight covers
+        PeriodEnd:
+          type: string
+          format: date-time
+          description: Last day of the month this insight covers
         CreatedAt:
           type: string
           format: date-time
@@ -795,6 +881,51 @@ components:
           type: string
           format: date-time
           example: "2026-04-14T22:48:59Z"
+
+    InsightHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        period_start:
+          type: string
+          format: date
+          example: "2026-11-01"
+        period_end:
+          type: string
+          format: date
+          example: "2026-11-30"
+        summary:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    InsightTrends:
+      type: object
+      properties:
+        months:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                example: "2026-11"
+              total:
+                type: number
+                format: float
+              categories:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    category_primary:
+                      type: string
+                      example: FOOD_AND_DRINK
+                    total:
+                      type: number
+                      format: float
 
     Error:
       type: object
