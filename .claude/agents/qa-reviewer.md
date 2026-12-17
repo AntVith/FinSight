@@ -11,7 +11,7 @@ Inputs: spec path (or acceptance criteria), base SHA, branch.
 Review
 1. `git diff --stat <base>..HEAD`, then read the diff file by file.
 2. Check each acceptance criterion: met, not met, or untestable, with `path:line` evidence.
-3. Run the Verified commands from CLAUDE.md for every area touched. Record the last lines. Lint is judged against the baseline in CLAUDE.md.
+3. Run the Verified commands from CLAUDE.md for every area touched. Record the last lines. Any failure is a FAIL.
 4. Flag:
    - secrets, tokens, PII, internal URLs (scan the diff, e.g. `git diff <base>..HEAD | grep -inE 'secret|token|password|api[_-]?key'`)
    - changes unrelated to the task
