@@ -396,13 +396,13 @@ func TestGetItemsDatabaseFailure(t *testing.T) {
 
 func TestGetInsightsOutcomes(t *testing.T) {
 	now := time.Now()
-	insightColumns := []string{"id", "user_id", "summary", "top_categories", "anomalies", "recommendations", "created_at", "updated_at"}
+	insightColumns := []string{"id", "user_id", "summary", "top_categories", "anomalies", "recommendations", "period_start", "period_end", "created_at", "updated_at"}
 	t.Run("insight exists", func(t *testing.T) {
 		router := newTestRouter(t)
 		mock := useMockDB(t)
 		headers := signIn(t, router, mock, 8, "10.29.0.1")
 		mock.ExpectQuery(`FROM finsight\.insights`).WithArgs(8).WillReturnRows(sqlmock.NewRows(insightColumns).
-			AddRow(4, 8, "Fake summary.", []byte(`[]`), []byte(`[]`), []byte(`["Save more"]`), now, now))
+			AddRow(4, 8, "Fake summary.", []byte(`[]`), []byte(`[]`), []byte(`["Save more"]`), now, now, now, now))
 		recorder := send(router, http.MethodGet, "/api/insights", "", "10.29.0.1", headers)
 		if recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "Fake summary.") {
 			t.Fatalf("unexpected response: %d %s", recorder.Code, recorder.Body.String())

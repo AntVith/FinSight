@@ -344,6 +344,11 @@ func TestSyncTransactionsHandlerSuccess(t *testing.T) {
 	mock.ExpectExec(`UPDATE finsight\.items`).WithArgs("cur-2", 5).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectQuery(`FROM finsight\.transactions`).WithArgs(userID).WillReturnRows(
 		sqlmock.NewRows(txnRowColumns).AddRow(1, 5, userID, "txn-fake-1", 12.5, time.Now(), "Fake Coffee", "Fake Cafe", "FOOD_AND_DRINK", "FOOD_AND_DRINK_COFFEE", false, 7))
+	// The insight run loads current and prior month spend before calling the model.
+	for range 2 {
+		mock.ExpectQuery(`FROM finsight\.transactions`).
+			WillReturnRows(sqlmock.NewRows([]string{"category", "sum", "count"}))
+	}
 
 	recorder := callAs(syncTransactionsHandler, userID, "")
 	var payload map[string]string
