@@ -118,6 +118,9 @@ func GetTransactionsByUserID(ctx context.Context, userID int) ([]Transaction, er
 		}
 		transactions = append(transactions, t)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("repository: iterate transactions: %w", err)
+	}
 
 	return transactions, nil
 }

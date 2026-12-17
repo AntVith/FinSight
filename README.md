@@ -2,6 +2,8 @@
 
 > Personal finance, decoded by AI. Plaid-linked transactions, Claude-powered insights, and a beautiful dashboard.
 
+Built with a multi-agent workflow.
+
 <p align="center">
   <img src="frontend/public/og-cover.svg" alt="FinSight cover" width="720" />
 </p>
@@ -86,6 +88,16 @@ go run ./cmd/seeddemo --force-relink
 
 `ENCRYPTION_KEY` must be exactly 32 characters (`openssl rand -base64 24`). Changing it without `--force-relink` leaves encrypted Plaid tokens unreadable.
 
+#### Budgets
+
+`GET /api/budgets?month=YYYY-MM`, `PUT /api/budgets/{category_primary}` and `DELETE /api/budgets/{category_primary}` (all Bearer-protected, see `backend/openapi.yaml`) manage monthly category limits. Spend comes from one shared repository aggregation, `MonthlyCategorySpend`: outflows only, UTC month boundaries, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT` and `LOAN_PAYMENTS` always excluded, pending included only when the caller asks (budgets do; later history views should not). Migration `004_budgets.sql` creates `finsight.budgets`.
+
+#### Insight history and trends
+
+Each insight run now appends a row to `finsight.insights` instead of overwriting one per user (migration `005_insight_history.sql` drops the per-user UNIQUE and adds `period_start` and `period_end`; existing rows are backfilled from their `created_at` month). The 12 most recent runs per user are kept. `GET /api/insights/history?limit=` (default 12, max 24; out of range returns 400) lists the latest insight per calendar month, and `GET /api/insights/trends?months=` (default 6, max 12; out of range returns 400) returns zero-filled monthly spend by category, oldest first. Both are Bearer-protected and use `MonthlyCategorySpend` with pending excluded. `top_categories` in a stored insight comes from that SQL, never from the model; the model output is parsed tolerantly (code fences, surrounding prose), retried once on a parse failure, and a run that still fails stores nothing. Logs carry only user id, run id, outcome, attempts and duration.
+
+Database-backed tests skip unless `TEST_DATABASE_URL` points at a throwaway Postgres; run them with `TEST_DATABASE_URL=… go test -p 1 ./...` (the first run on an empty database applies migrations, so keep packages sequential).
+
 ### Frontend
 
 ```bash
@@ -95,6 +107,22 @@ cp .env.example .env
 npm install
 npm run dev           # http://localhost:5173
 ```
+
+## Testing
+
+```bash
+# Backend (no database needed; repository and handler tests use go-sqlmock)
+cd backend
+go test ./...
+go test ./... -coverpkg=./... -coverprofile=coverage.out && go tool cover -func=coverage.out | tail -1
+
+# Frontend (Vitest + React Testing Library + MSW, needs Node 22.22.2+)
+cd frontend
+npm test                  # run once
+npm run test:coverage     # run once with a v8 coverage report (frontend/coverage)
+```
+
+Tests use fake data only. Database-backed code is tested against `go-sqlmock`, never a live database. Code that calls the Plaid client (`internal/plaid`, `internal/accounts`, `internal/transactions`, and the link and sync handlers) is not covered.
 
 ## Deployment
 
@@ -128,6 +156,7 @@ FinSight/
 │   │   └── repository/   # query layer
 │   └── internal/
 │       ├── auth/         # JWT, bcrypt, refresh, BearerMiddleware
+│       ├── budgets/      # budget status, pace projection, month parsing
 │       ├── plaid/        # Plaid client + sandbox helpers
 │       ├── transactions/ # sync orchestration
 │       └── insights/     # Claude prompt + parsing
