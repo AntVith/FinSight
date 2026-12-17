@@ -21,7 +21,9 @@ Run from repo root. Trim output with `tail`.
 - Frontend lint: `cd frontend && npm run lint 2>&1 | tail -20`
 - Frontend typecheck: `cd frontend && npx tsc -b`
 - Frontend build (includes typecheck): `cd frontend && npm run build 2>&1 | tail -15`
-- Frontend test: TODO (no test runner configured)
+- Frontend test: `cd frontend && npm test 2>&1 | tail -20`
+- Backend coverage: `cd backend && go test ./... -coverpkg=./... -coverprofile=coverage.out 2>&1 | tail -20 && go tool cover -func=coverage.out | tail -1`
+- Frontend coverage: `cd frontend && npm run test:coverage 2>&1 | tail -30`
 
 All of these pass on a clean checkout and must stay green; any failure is a real failure.
 

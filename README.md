@@ -98,6 +98,22 @@ npm install
 npm run dev           # http://localhost:5173
 ```
 
+## Testing
+
+```bash
+# Backend (stdlib only, no database needed)
+cd backend
+go test ./...
+go test ./... -coverpkg=./... -coverprofile=coverage.out && go tool cover -func=coverage.out | tail -1
+
+# Frontend (Vitest + React Testing Library + MSW, needs Node 22.22.2+)
+cd frontend
+npm test                  # run once
+npm run test:coverage     # run once with a v8 coverage report (frontend/coverage)
+```
+
+Tests use fake data only. Backend packages that need a live database or the Plaid client (`db/repository`, parts of `internal/plaid`) are not covered.
+
 ## Deployment
 
 ### Backend (Railway)
