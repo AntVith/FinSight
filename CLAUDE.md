@@ -67,3 +67,10 @@ These refine the workflow above and apply in every Claude Code session.
 - Trivial changes: for a single-file docs or chore change, do not spawn leaders. Use the `implementer` directly, or make the change directly.
 - Questions: ask the human only at human gates or for real ambiguity. Decide cosmetic choices (wording, naming, formatting) yourself.
 - Discrepancies: that report field is only for mismatches between claims and evidence. Open questions go under "Needs your decision" and unconfirmed claims under "Claimed but unverified".
+
+## Financial data and Plaid gates
+- Any change to the Plaid integration, bank-linking flows, token handling, or code that reads or stores financial data requires the human's explicit approval before implementation.
+- Agents never use production Plaid keys, access tokens, or real financial data. Use Plaid sandbox credentials only.
+- Ledger entries, PR descriptions, and commit messages must never contain account data, tokens, transaction details, or real user information.
+- Tests and fixtures use fake data only.
+- Never read, print, or commit `.env` files.
