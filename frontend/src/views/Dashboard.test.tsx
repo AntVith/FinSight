@@ -1,0 +1,249 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { makeAccount, makeInsight, makeTransaction } from '../test/fixtures'
+import { server } from '../test/server'
+import { Dashboard } from './Dashboard'
+import { DashboardAccounts } from './DashboardAccounts'
+import { DashboardOverview } from './DashboardOverview'
+import { DashboardTransactions } from './DashboardTransactions'
+
+const API = 'http://api.test'
+
+const renderDashboard = (path = '/dashboard') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />}>
+          <Route index element={<DashboardOverview />} />
+          <Route path="transactions" element={<DashboardTransactions />} />
+          <Route path="accounts" element={<DashboardAccounts />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+
+// The button is disabled while the initial insight request is in flight, so enable-check and click
+// happen in one synchronous step that waitFor can retry.
+const clickUpdateData = async () => {
+  await waitFor(() => {
+    const updateButton = screen.getByRole('button', { name: 'Update data' })
+    expect(updateButton).toBeEnabled()
+    fireEvent.click(updateButton)
+  })
+}
+
+const useLedger = (transactions = [makeTransaction()], accounts = [makeAccount()]) => {
+  server.use(
+    http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
+    http.get(`${API}/api/accounts`, () => HttpResponse.json(accounts))
+  )
+}
+
+const useInsight = (insight: object | null) => {
+  server.use(
+    http.get(`${API}/api/insights`, () =>
+      insight ? HttpResponse.json(insight) : HttpResponse.json({ status: 'no insights yet' })
+    )
+  )
+}
+
+describe('Dashboard', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('shows a loading state, then the overview with insights', async () => {
+    useLedger()
+    useInsight(makeInsight())
+    renderDashboard()
+    expect(screen.getByText('Loading your dashboard…')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
+    expect(await screen.findByText('Fake summary of spending.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Update data' })).toBeEnabled()
+  })
+
+  it.each([
+    ['/dashboard/transactions', 'Transactions'],
+    ['/dashboard/accounts', 'Accounts'],
+  ])('titles %s as %s', async (path, title) => {
+    useLedger()
+    useInsight(null)
+    renderDashboard(path)
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+  })
+
+  it('shows an error when the ledger cannot load and dismisses it', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(`${API}/api/transactions`, () => HttpResponse.json({ error: 'x' }, { status: 500 })),
+      http.get(`${API}/api/accounts`, () => HttpResponse.json([]))
+    )
+    useInsight(null)
+    renderDashboard()
+    expect(await screen.findByText('Could not load your data.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByText('Could not load your data.')).not.toBeInTheDocument()
+  })
+
+  it('shows an insight error and retries', async () => {
+    const user = userEvent.setup()
+    useLedger()
+    let attempts = 0
+    server.use(
+      http.get(`${API}/api/insights`, () => {
+        attempts += 1
+        return attempts === 1 ? HttpResponse.json({ error: 'x' }, { status: 500 }) : HttpResponse.json(makeInsight())
+      })
+    )
+    renderDashboard()
+    expect(await screen.findByText('Insights temporarily unavailable.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('Fake summary of spending.')).toBeInTheDocument()
+  })
+
+  it('syncs, reloads, and waits for a fresher insight', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let syncCalls = 0
+    let insightCalls = 0
+    server.use(
+      http.get(`${API}/api/transactions`, () => HttpResponse.json([makeTransaction()])),
+      http.get(`${API}/api/accounts`, () => HttpResponse.json([makeAccount()])),
+      http.post(`${API}/api/transactions/sync`, () => {
+        syncCalls += 1
+        return HttpResponse.json({ status: 'accepted' }, { status: 202 })
+      }),
+      http.get(`${API}/api/insights`, () => {
+        insightCalls += 1
+        // Initial load and the first poll return the old insight; later polls return a fresh one.
+        return HttpResponse.json(
+          insightCalls <= 2
+            ? makeInsight({ UpdatedAt: '2025-03-04T00:00:00Z' })
+            : makeInsight({ Summary: 'Brand new summary.', UpdatedAt: '2025-03-05T00:00:00Z' })
+        )
+      })
+    )
+
+    renderDashboard()
+    expect(await screen.findByText('Fake summary of spending.')).toBeInTheDocument()
+
+    await clickUpdateData()
+    await waitFor(() => expect(syncCalls).toBe(1))
+    expect(await screen.findByText(/Pulling the latest transactions/)).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2600)
+    })
+    expect(await screen.findByText('Brand new summary.')).toBeInTheDocument()
+    expect(sessionStorage.getItem('finsight.last_synced_at')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /Next refresh window/ })).toBeDisabled()
+  })
+
+  it('stops polling when the insight request fails', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let insightCalls = 0
+    useLedger()
+    server.use(
+      http.post(`${API}/api/transactions/sync`, () => HttpResponse.json({ status: 'accepted' }, { status: 202 })),
+      http.get(`${API}/api/insights`, () => {
+        insightCalls += 1
+        return insightCalls === 1 ? HttpResponse.json(makeInsight()) : HttpResponse.json({ error: 'x' }, { status: 500 })
+      })
+    )
+    renderDashboard()
+    await screen.findByText('Fake summary of spending.')
+    await clickUpdateData()
+    expect(await screen.findByText('Insights temporarily unavailable.')).toBeInTheDocument()
+  })
+
+  it('gives up polling after the timeout', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    useLedger()
+    useInsight(makeInsight())
+    server.use(http.post(`${API}/api/transactions/sync`, () => HttpResponse.json({ status: 'accepted' }, { status: 202 })))
+    renderDashboard()
+    await screen.findByText('Fake summary of spending.')
+    await clickUpdateData()
+    await screen.findByText(/Pulling the latest transactions/)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(125_000)
+    })
+    await waitFor(() => expect(screen.queryByText(/Pulling the latest transactions/)).not.toBeInTheDocument())
+  })
+
+  it('explains the sync cooldown on 429', async () => {
+    useLedger()
+    useInsight(null)
+    server.use(http.post(`${API}/api/transactions/sync`, () => HttpResponse.json({ error: 'cooldown' }, { status: 429 })))
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Overview' })
+    await clickUpdateData()
+    expect(await screen.findByText('Sync cooldown is active. You can refresh about once per hour.')).toBeInTheDocument()
+  })
+
+  it('shows a generic message for other sync failures', async () => {
+    useLedger()
+    useInsight(null)
+    server.use(http.post(`${API}/api/transactions/sync`, () => HttpResponse.json({ error: 'x' }, { status: 409 })))
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Overview' })
+    await clickUpdateData()
+    expect(await screen.findByText('Update failed, try reconnecting via Connect bank.')).toBeInTheDocument()
+  })
+
+  it('treats network failures during sync as a generic failure', async () => {
+    useLedger()
+    useInsight(null)
+    server.use(http.post(`${API}/api/transactions/sync`, () => HttpResponse.error()))
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Overview' })
+    await clickUpdateData()
+    expect(await screen.findByText('Update failed, try reconnecting via Connect bank.')).toBeInTheDocument()
+  })
+
+  it('restores the last sync time from session storage, tolerating bad values', async () => {
+    sessionStorage.setItem('finsight.last_synced_at', '2025-03-04T15:30:00.000Z')
+    useLedger()
+    useInsight(null)
+    const { unmount } = renderDashboard()
+    expect(await screen.findByText(/As of/)).toBeInTheDocument()
+    unmount()
+
+    sessionStorage.setItem('finsight.last_synced_at', 'not-a-date')
+    renderDashboard()
+    await screen.findByRole('heading', { name: 'Overview' })
+    expect(screen.queryByText(/As of/)).not.toBeInTheDocument()
+  })
+
+  it('cancels an in-flight poll on unmount', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    useLedger()
+    useInsight(makeInsight())
+    server.use(http.post(`${API}/api/transactions/sync`, () => HttpResponse.json({ status: 'accepted' }, { status: 202 })))
+    const { unmount } = renderDashboard()
+    await screen.findByText('Fake summary of spending.')
+    await clickUpdateData()
+    await screen.findByText(/Pulling the latest transactions/)
+    unmount()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+  })
+
+  it('renders the transactions and accounts tabs from the shared ledger', async () => {
+    useLedger([makeTransaction({ Name: 'Corner Shop' })], [makeAccount({ name: 'Everyday' })])
+    useInsight(null)
+    renderDashboard('/dashboard/transactions')
+    const table = await screen.findByRole('table')
+    expect(within(table).getByText('Corner Shop')).toBeInTheDocument()
+  })
+})
