@@ -22,6 +22,7 @@ const UncategorizedCategory = "OTHER"
 type CategorySpend struct {
 	CategoryPrimary string
 	Total           float64
+	Count           int
 }
 
 // MonthlyCategorySpend sums outflows (Plaid amount > 0) per primary category
@@ -38,7 +39,7 @@ func MonthlyCategorySpend(
 	utcEnd := utcStart.AddDate(0, 1, 0)
 
 	rows, err := db.DB.QueryContext(ctx, `
-		SELECT COALESCE(NULLIF(category_primary, ''), $6) AS category, SUM(amount)::float8
+		SELECT COALESCE(NULLIF(category_primary, ''), $6) AS category, SUM(amount)::float8, COUNT(*)
 		FROM finsight.transactions
 		WHERE user_id = $1
 		  AND amount > 0
@@ -57,7 +58,7 @@ func MonthlyCategorySpend(
 	var spendByCategory []CategorySpend
 	for rows.Next() {
 		var entry CategorySpend
-		if err := rows.Scan(&entry.CategoryPrimary, &entry.Total); err != nil {
+		if err := rows.Scan(&entry.CategoryPrimary, &entry.Total, &entry.Count); err != nil {
 			return nil, fmt.Errorf("repository: monthly category spend: scan: %w", err)
 		}
 		spendByCategory = append(spendByCategory, entry)

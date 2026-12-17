@@ -99,6 +99,8 @@ func NewRouter(authService *finsightAuth.Service) http.Handler {
 			)
 			r.Post("/transactions/sync", syncTransactionsHandler)
 			r.Get("/insights", getInsightsHandler)
+			r.Get("/insights/history", getInsightHistoryHandler)
+			r.Get("/insights/trends", getInsightTrendsHandler)
 			r.Get("/transactions", getTransactionsHandler)
 			r.Get("/items", getItemsHandler)
 			r.Get("/accounts", getAccountsHandler)
