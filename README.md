@@ -101,7 +101,7 @@ npm run dev           # http://localhost:5173
 ## Testing
 
 ```bash
-# Backend (stdlib only, no database needed)
+# Backend (no database needed; repository and handler tests use go-sqlmock)
 cd backend
 go test ./...
 go test ./... -coverpkg=./... -coverprofile=coverage.out && go tool cover -func=coverage.out | tail -1
@@ -112,7 +112,7 @@ npm test                  # run once
 npm run test:coverage     # run once with a v8 coverage report (frontend/coverage)
 ```
 
-Tests use fake data only. Backend packages that need a live database or the Plaid client (`db/repository`, parts of `internal/plaid`) are not covered.
+Tests use fake data only. Database-backed code is tested against `go-sqlmock`, never a live database. Code that calls the Plaid client (`internal/plaid`, `internal/accounts`, `internal/transactions`, and the link and sync handlers) is not covered.
 
 ## Deployment
 
