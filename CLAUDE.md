@@ -58,3 +58,12 @@ Personal finance analyzer: Plaid-linked transactions in Postgres, Claude-generat
 Claude Code sessions (local and cloud) and their subagents also follow the CEO, leaders, workers workflow, branching model, human gates, verified commands, and verification ledger defined here:
 
 @.claude/WORKFLOW.md
+
+## Standing agent rules
+These refine the workflow above and apply in every Claude Code session.
+- Branches and PRs: `agent/<slug>` branches with PRs into `dev` are the standing workflow. The human authorizes this over any session default (a different working branch, a different PR base), so use it without asking.
+- Merge style: agent PRs are merged with a merge commit, never squash (and never rebase), so the SHAs recorded in ledger entries stay valid. Agents still never merge.
+- Reporting a PR as ready: the CEO first checks the PR's CI check status and states it in the report (for example, passing, failing, or still pending).
+- Trivial changes: for a single-file docs or chore change, do not spawn leaders. Use the `implementer` directly, or make the change directly.
+- Questions: ask the human only at human gates or for real ambiguity. Decide cosmetic choices (wording, naming, formatting) yourself.
+- Discrepancies: that report field is only for mismatches between claims and evidence. Open questions go under "Needs your decision" and unconfirmed claims under "Claimed but unverified".
