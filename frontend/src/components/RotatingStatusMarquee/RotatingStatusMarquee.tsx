@@ -12,12 +12,19 @@ export const RotatingStatusMarquee = ({
   className = '',
 }: RotatingStatusMarqueeProperties) => {
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0)
+  const [phrasesShown, setPhrasesShown] = useState(phrases)
+
+  // Restart from the first phrase when the caller swaps phrase sets; resetting
+  // during render avoids an extra render pass with a stale index.
+  if (phrasesShown !== phrases) {
+    setPhrasesShown(phrases)
+    setCurrentPhraseIndex(0)
+  }
 
   useEffect(() => {
     if (phrases.length <= 1) {
       return undefined
     }
-    setCurrentPhraseIndex(0)
     const advanceTimer = window.setInterval(() => {
       setCurrentPhraseIndex((prior) => (prior + 1) % phrases.length)
     }, rotationIntervalMs)

@@ -6,8 +6,9 @@
 // initial transaction set and regenerates AI insights.
 //
 // Required env (read from backend/.env):
-//   DEMO_USER_EMAIL, DEMO_USER_PASSWORD, plus standard DATABASE_URL / PLAID_* / ENCRYPTION_KEY / JWT_SECRET.
-//   Insights require CLAUDE_API_KEY; omit it (or pass --skip-sync) to skip insight generation.
+//
+//	DEMO_USER_EMAIL, DEMO_USER_PASSWORD, plus standard DATABASE_URL / PLAID_* / ENCRYPTION_KEY / JWT_SECRET.
+//	Insights require CLAUDE_API_KEY; omit it (or pass --skip-sync) to skip insight generation.
 package main
 
 import (

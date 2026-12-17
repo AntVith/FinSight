@@ -9,11 +9,12 @@ Loaded via the root `CLAUDE.md`, which still governs architecture and code style
 ## Project facts
 - `backend/`: Go (`go.mod`: 1.26.1), chi, Postgres via lib/pq, embedded migrations in `backend/db/migrations/`. API spec: `backend/openapi.yaml`.
 - `frontend/`: React 19, TypeScript, Vite, Tailwind v4, npm (`package-lock.json`). Vercel config: `frontend/vercel.json`.
-- Deploy: merges to `main` auto-deploy (Vercel frontend, Railway backend). No CI workflows exist yet.
+- Deploy: merges to `main` auto-deploy (Vercel frontend, Railway backend). CI (`.github/workflows/ci.yml`) runs the commands below on PRs to `main` and `dev`.
 
 ## Verified commands
 Run from repo root. Trim output with `tail`.
 - Backend build: `cd backend && go build ./...`
+- Backend format: `cd backend && gofmt -l .` (must print nothing; fix with `gofmt -w <file>`)
 - Backend lint: `cd backend && go vet ./...`
 - Backend test: `cd backend && go test ./... 2>&1 | tail -20`
 - Frontend install (fresh clone): `cd frontend && npm ci`
@@ -22,7 +23,7 @@ Run from repo root. Trim output with `tail`.
 - Frontend build (includes typecheck): `cd frontend && npm run build 2>&1 | tail -15`
 - Frontend test: TODO (no test runner configured)
 
-Baseline on `main`: all pass except lint, which has 1 pre-existing error in `src/components/RotatingStatusMarquee/RotatingStatusMarquee.tsx`. Report lint as "no new errors vs baseline"; don't fix it unless asked.
+All of these pass on a clean checkout and must stay green; any failure is a real failure.
 
 ## Branching
 - `main` = production. `dev` = integration. The human promotes `dev` to `main`; agents never do.
