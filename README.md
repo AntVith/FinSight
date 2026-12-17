@@ -108,6 +108,22 @@ npm install
 npm run dev           # http://localhost:5173
 ```
 
+## Testing
+
+```bash
+# Backend (no database needed; repository and handler tests use go-sqlmock)
+cd backend
+go test ./...
+go test ./... -coverpkg=./... -coverprofile=coverage.out && go tool cover -func=coverage.out | tail -1
+
+# Frontend (Vitest + React Testing Library + MSW, needs Node 22.22.2+)
+cd frontend
+npm test                  # run once
+npm run test:coverage     # run once with a v8 coverage report (frontend/coverage)
+```
+
+Tests use fake data only. Database-backed code is tested against `go-sqlmock`, never a live database. Code that calls the Plaid client (`internal/plaid`, `internal/accounts`, `internal/transactions`, and the link and sync handlers) is not covered.
+
 ## Deployment
 
 ### Backend (Railway)
