@@ -1,7 +1,7 @@
 # Spec: Monthly budgets with drift warnings
 
 - Slug: budgets
-- Status: draft
+- Status: approved
 
 ## Problem
 FinSight only reports past spending. Users cannot set a target for a category or learn mid-month that they are on pace to exceed it. Category totals today are derived client-side or by the model, so there is no trusted per-month, per-category spend figure to compare against a limit.
@@ -53,3 +53,6 @@ Each must be testable by a command, a test, or a concrete manual check.
 - Month boundaries: UTC or user timezone? Recommended default: UTC (no timezone stored today).
 - Budget keyed by Plaid primary category only, or also detailed? Recommended default: primary only.
 - Show an "unbudgeted spend" line? Recommended default: yes, via the `unbudgeted_spent` field.
+
+## Decisions (human, 2026-12-17)
+All open questions are resolved by accepting the recommended defaults above. Cross-spec rule: income and transfers are excluded from spend everywhere; budgets include pending transactions (live pace), insight history excludes them (stable history), via one shared monthly aggregation with an include-pending parameter. Seed data may be extended through `go run ./cmd/seeddemo` only. Migrations and financial-data reads still need explicit approval before implementation.

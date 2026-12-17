@@ -1,7 +1,7 @@
 # Spec: Recurring charge and subscription detection
 
 - Slug: recurring-charges
-- Status: draft
+- Status: approved
 
 ## Problem
 FinSight shows spend by category and merchant but never says which charges repeat. Users cannot see what they pay each month in subscriptions or which charges are fixed versus discretionary. The transactions needed to answer this are already synced.
@@ -56,3 +56,6 @@ Each must be testable by a command, a test, or a concrete manual check.
 - Should variable bills (utilities, `amount_varies`) count in the monthly total? Recommended default: yes, using the median, with a visible "varies" badge.
 - Should loan and rent payments appear? Recommended default: yes, labelled by category; they are real recurring outflows.
 - Should the card also appear as its own tab? Recommended default: Overview card only, with a "show all" expand.
+
+## Decisions (human, 2026-12-17)
+All open questions are resolved by accepting the recommended defaults above. Cross-spec rule: income and transfers are excluded from spend everywhere; budgets include pending transactions (live pace), insight history excludes them (stable history), via one shared monthly aggregation with an include-pending parameter. Seed data may be extended through `go run ./cmd/seeddemo` only. Migrations and financial-data reads still need explicit approval before implementation.

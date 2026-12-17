@@ -1,7 +1,7 @@
 # Spec: Insight history and month-over-month trends
 
 - Slug: insight-history
-- Status: draft
+- Status: approved
 
 ## Problem
 Each user has one insight row (UNIQUE on `user_id`) that every run overwrites, so there is no history and no sense of change over time. Category totals in the insight are computed by the model, not the database, so they can be wrong. The model output is parsed strictly, so one malformed response fails the run, and `max_tokens` is 1000.
@@ -66,3 +66,6 @@ Each must be testable by a command, a test, or a concrete manual check.
 - Pending transactions: include in totals? Recommended default: exclude, so months do not shift when they post.
 - Insight cadence: one row per sync run, or at most one per calendar month? Recommended default: one per sync run, history list shows the latest per month.
 - Current partial month: show as "month to date" in the chart? Recommended default: yes, labeled, with prior month shown in full.
+
+## Decisions (human, 2026-12-17)
+All open questions are resolved by accepting the recommended defaults above. Cross-spec rule: income and transfers are excluded from spend everywhere; budgets include pending transactions (live pace), insight history excludes them (stable history), via one shared monthly aggregation with an include-pending parameter. Seed data may be extended through `go run ./cmd/seeddemo` only. Migrations and financial-data reads still need explicit approval before implementation.
