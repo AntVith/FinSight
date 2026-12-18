@@ -171,6 +171,19 @@ describe('buildNetWorthSeries', () => {
   })
 })
 
+describe('transfers and card payments in net worth', () => {
+  it('keeps transfers and loan payments in the walk-back because they move balances', () => {
+    const accounts = [makeAccount(1, 'depository', 700), makeAccount(2, 'credit', 100)]
+    const payment: Transaction = { ...makeTransaction(1, 300, '2026-12-15'), CategoryPrimary: 'LOAN_PAYMENTS' }
+    const cardSide: Transaction = { ...makeTransaction(2, -300, '2026-12-15'), CategoryPrimary: 'TRANSFER_IN' }
+    const earlier = makeTransaction(1, 1, '2026-10-01')
+    const series = buildNetWorthSeries(accounts, [payment, cardSide, earlier], '3M', NOW)
+    // Before the payment: cash 1000, owed 400, so 600. After: cash 700, owed 100, so 600.
+    expect(series.points[0].value).toBe(600)
+    expect(series.currentNetWorth).toBe(600)
+  })
+})
+
 describe('netWorthDeltaSince', () => {
   const accounts = [makeAccount(1, 'depository', 1000)]
   const transactions = [
@@ -182,6 +195,11 @@ describe('netWorthDeltaSince', () => {
   it('reports current minus the end of the baseline day', () => {
     // Since Dec 11: 300 out and 100 in after that day, so the balance was 1000 + 300 - 100 = 1200.
     expect(netWorthDeltaSince(accounts, transactions, new Date(2026, 11, 11, 20), NOW)).toBe(-200)
+  })
+
+  it('treats the baseline day as already reflected in the balance', () => {
+    const sameDay = [makeTransaction(1, 400, '2026-12-11'), makeTransaction(1, 5, '2026-11-01')]
+    expect(netWorthDeltaSince(accounts, sameDay, new Date(2026, 11, 11, 8), NOW)).toBe(0)
   })
 
   it('returns zero for a baseline today', () => {

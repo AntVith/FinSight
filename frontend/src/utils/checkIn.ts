@@ -9,6 +9,7 @@ import type {
 } from '../types'
 import { formatCategoryName } from './formatters'
 import { toDayKey } from './netWorth'
+import { isSpendOutflow } from './spendingFromTransactions'
 
 const MAX_ALERT_ROWS = 5
 
@@ -35,6 +36,12 @@ const formatWholeDollars = (amount: number): string => {
   return amount < 0 && Math.round(Math.abs(amount)) > 0 ? `-${whole}` : whole
 }
 
+/** Whole dollars, but cents for an overage under $1 so a row never reads "$0 over". */
+const formatOverage = (amount: number): string => {
+  if (amount >= 1) return formatWholeDollars(amount)
+  return `$${Math.max(0.01, Math.round(amount * 100) / 100).toFixed(2)}`
+}
+
 const joinClauses = (clauses: string[]): string => {
   if (clauses.length <= 1) return clauses.join('')
   if (clauses.length === 2) return `${clauses[0]} and ${clauses[1]}`
@@ -46,7 +53,11 @@ const capitalizeFirst = (text: string): string => text.charAt(0).toUpperCase() +
 const formatBaselineLabel = (baseline: Date): string =>
   `Since ${baseline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
 
-/** Settled outflows dated after `afterDayKey` (exclusive) up to today. */
+/**
+ * Settled spending (see `isSpendOutflow`) dated after `afterDayKey` (exclusive) up to today.
+ * Exclusive because transactions carry a date without a time: the baseline day itself may already
+ * have been seen, so counting it could repeat spending the user saw last time.
+ */
 const sumSettledOutflows = (
   transactions: Transaction[],
   afterDayKey: string,
@@ -55,7 +66,7 @@ const sumSettledOutflows = (
   let total = 0
   for (const transaction of transactions) {
     const dayKey = transaction.Date.slice(0, 10)
-    if (!transaction.Pending && transaction.Amount > 0 && dayKey > afterDayKey && dayKey <= todayKey) {
+    if (!transaction.Pending && isSpendOutflow(transaction) && dayKey > afterDayKey && dayKey <= todayKey) {
       total += transaction.Amount
     }
   }
@@ -200,13 +211,13 @@ export const buildOverBudgetAlert = (budgets: BudgetSummary | null): OverBudgetA
       category,
       overBy: overage,
       limit: line.monthly_limit,
-      text: `${category}, ${formatWholeDollars(overage)} over ${formatWholeDollars(line.monthly_limit)}`,
+      text: `${category}, ${formatOverage(overage)} over ${formatWholeDollars(line.monthly_limit)}`,
     }
   })
 
   const sentence =
     overLines.length === 1
-      ? `${rows[0].category} is ${formatWholeDollars(rows[0].overBy)} over its ${formatWholeDollars(rows[0].limit)} budget.`
+      ? `${rows[0].category} is ${formatOverage(rows[0].overBy)} over its ${formatWholeDollars(rows[0].limit)} budget.`
       : `${overLines.length} budgets are over their limits.`
 
   return {

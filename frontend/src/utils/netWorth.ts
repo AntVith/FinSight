@@ -81,6 +81,7 @@ const earliestDayKey = (usable: Transaction[]): string | null => {
 const netWorthAtDay = (accounts: Account[], usable: Transaction[], dayKey: string): number => {
   const outflowAfterByAccount = new Map<number, number>()
   for (const transaction of usable) {
+    // Strictly after: dates carry no time, so the day itself is treated as already in the balance.
     if (dayKeyFromTransaction(transaction) > dayKey && transaction.AccountID !== null) {
       outflowAfterByAccount.set(
         transaction.AccountID,

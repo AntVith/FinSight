@@ -7,7 +7,12 @@ const NOW = new Date(2026, 11, 18, 12, 0, 0)
 const BASELINE = new Date(2026, 11, 11, 20, 0, 0)
 
 let transactionCounter = 0
-const makeTransaction = (amount: number, date: string, pending = false): Transaction => {
+const makeTransaction = (
+  amount: number,
+  date: string,
+  pending = false,
+  category = 'FOOD_AND_DRINK'
+): Transaction => {
   transactionCounter += 1
   return {
     ID: transactionCounter,
@@ -18,7 +23,7 @@ const makeTransaction = (amount: number, date: string, pending = false): Transac
     Date: date,
     Name: 'Fake merchant',
     MerchantName: 'Fake merchant',
-    CategoryPrimary: 'FOOD_AND_DRINK',
+    CategoryPrimary: category,
     CategoryDetailed: 'FOOD_AND_DRINK_RESTAURANT',
     Pending: pending,
     AccountID: 1,
@@ -65,6 +70,28 @@ describe('buildCheckIn, returning visit', () => {
     expect(parts.isFirstVisit).toBe(false)
     expect(parts.spentAmount).toBeCloseTo(412.4)
     expect(parts.sentence).toBe('You spent $412.')
+  })
+
+  it('excludes card payments, transfers, loan payments and income from spending', () => {
+    const parts = buildCheckIn(
+      baseInput({
+        transactions: [
+          makeTransaction(100, '2026-12-15'),
+          makeTransaction(500, '2026-12-15', false, 'LOAN_PAYMENTS'),
+          makeTransaction(250, '2026-12-15', false, 'TRANSFER_OUT'),
+          makeTransaction(75, '2026-12-15', false, 'TRANSFER_IN'),
+          makeTransaction(60, '2026-12-15', false, 'INCOME'),
+        ],
+      })
+    )
+    expect(parts.spentAmount).toBe(100)
+  })
+
+  it('does not count the baseline day itself, because dates carry no time', () => {
+    const parts = buildCheckIn(
+      baseInput({ transactions: [makeTransaction(80, '2026-12-11'), makeTransaction(20, '2026-12-12')] })
+    )
+    expect(parts.spentAmount).toBe(20)
   })
 
   it('says there is no new spending when it is zero', () => {
@@ -187,6 +214,8 @@ describe('check-in copy', () => {
       buildCheckIn(baseInput({ budgets, netWorthDelta: 10 })).sentence,
       buildCheckIn(baseInput({ baseline: null, budgets, netWorthCurrent: 5 })).sentence,
       buildOverBudgetAlert(budgets)?.sentence,
+      buildOverBudgetAlert(makeBudgets([makeLine('A', 100, 120, 'over'), makeLine('B', 100, 130, 'over')]))?.sentence,
+      buildCheckIn(baseInput({ baseline: null, transactions: [] })).sentence,
     ]
     for (const sentence of sentences) {
       expect(sentence).not.toContain('\u2014')
@@ -203,6 +232,19 @@ describe('buildOverBudgetAlert', () => {
         makeBudgets([makeLine('TRAVEL', 100, 90, 'warning'), makeLine('FOOD', 100, 10, 'ok')])
       )
     ).toBeNull()
+  })
+
+  it('shows cents for an overage under one dollar so a row never says "$0 over"', () => {
+    const single = buildOverBudgetAlert(makeBudgets([makeLine('ENTERTAINMENT', 100, 100.3, 'over')]))
+    expect(single?.sentence).toBe('Entertainment is $0.30 over its $100 budget.')
+    expect(single?.rows[0].text).toBe('Entertainment, $0.30 over $100')
+    const tiny = buildOverBudgetAlert(makeBudgets([makeLine('ENTERTAINMENT', 100, 100.001, 'over')]))
+    expect(tiny?.rows[0].text).toBe('Entertainment, $0.01 over $100')
+    const several = buildOverBudgetAlert(
+      makeBudgets([makeLine('A', 100, 100.2, 'over'), makeLine('B', 100, 112, 'over')])
+    )
+    expect(several?.rows.map((row) => row.text)).toEqual(['B, $12 over $100', 'A, $0.20 over $100'])
+    expect(several?.rows.every((row) => !row.text.includes('$0 over'))).toBe(true)
   })
 
   it('words a single over budget in whole dollars', () => {
