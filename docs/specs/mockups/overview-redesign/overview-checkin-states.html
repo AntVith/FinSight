@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight check-in line: all states</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+/* Accent tokens (Lagoon teal, locked): the only block to edit to recolor. */
+--acc:#0b7285;--acc-strong:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#ffffff;--acc-dark:#5cd0e6;--on-acc-dark:#0b0e1a;
+--warn:#92400e;--warn-bg:#fef3c7;--bad:#b91c1c;--bad-bg:#fee2e2;--neu:#3a3a3c;--neu-bg:#f0f0f3}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
+.page{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:32px;letter-spacing:-.03em}
+.lede{color:var(--mute);margin-top:8px;max-width:720px}
+.lab{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:28px 0 8px}
+.cap{font-size:13px;color:var(--mute);margin-top:8px;max-width:760px}
+.ci{background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ci-row{display:flex;align-items:center;gap:14px}
+.since{flex:none;font-size:12px;font-weight:600;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.since.today{color:var(--neu);background:var(--neu-bg)}
+.ci-text{flex:1;font-size:17px;letter-spacing:-.01em;line-height:1.35}.ci-text b{font-weight:600}
+.ci-more{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--acc-ink);font:inherit;font-size:13px;font-weight:500;padding:6px 4px}
+.ci-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:14px}
+.ci-detail b{display:block;margin-bottom:2px}.ci-detail span{color:var(--mute)}
+.ci-detail a{grid-column:1/-1;color:var(--acc-ink);font-weight:500;font-size:13px}
+.sk{background:linear-gradient(90deg,#ececf0 25%,#f6f6f8 50%,#ececf0 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.err{display:flex;align-items:center;gap:12px;border:1px solid var(--line)}
+.err .ico{flex:none;width:24px;height:24px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;font-weight:700;font-size:13px}
+.err p{flex:1;font-size:15px}.err button{border:0;background:var(--soft);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.phone{width:390px;background:var(--soft);padding:12px;border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.phone .ci{border-radius:18px;padding:14px 16px}.phone .since{display:inline-block;padding:3px 10px}.phone .ci-text{margin-top:8px;font-size:16px}.phone .ci-more{padding:8px 0 0}
+.rules{margin:10px 0 0 18px;color:var(--mute);font-size:13px;max-width:760px}.rules li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Check-in line: states</h1>
+<p class="lede">The one-line update at the top of the Overview, above the four KPI tiles. It answers "what changed since I last checked in". Spec: <code>docs/specs/overview-redesign.md</code>.</p>
+
+<div class="lab">1. Default, collapsed</div>
+<section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b>, <b>dining out</b> is on pace to pass its limit, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div></section>
+<p class="cap">The label is a pill so the date is scannable. Numbers and the one flagged budget are bold. The sentence is built from three clauses at most, in a fixed order: spending, budget status, net worth.</p>
+
+<div class="lab">2. Expanded</div>
+<section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b>, <b>dining out</b> is on pace to pass its limit, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="true">Details &#8963;</button></div>
+  <div class="ci-detail"><div><b>Spending</b><span>$412 across 23 transactions, mostly groceries and dining out.</span></div><div><b>Budgets</b><span>Dining out is at $228 of $260 and on pace for $392. Entertainment is $12 over.</span></div><div><b>Net worth</b><span>Up $1,240 to $48,210. Estimated from your accounts and transactions.</span></div><a href="#">See insights below</a></div></section>
+<p class="cap">Detail is three short columns and a link that scrolls to the Insights card lower on the page. No extra network call: everything shown was already used to build the sentence.</p>
+
+<div class="lab">3. First visit, or no previous visit stored</div>
+<section class="ci" aria-label="Where you stand today"><div class="ci-row"><span class="since today">Today</span><p class="ci-text">Here is where you stand today: <b>$2,846 spent</b> this month, <b>1 budget is over</b>, and <b>net worth is $48,210</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div></section>
+<p class="cap">No previous visit means nothing to compare, so the line states current totals with the label "Today". The sentence never says "since" without a date.</p>
+
+<div class="lab">4. Loading</div>
+<section class="ci" role="status" aria-label="Loading your check-in"><div class="ci-row"><div class="sk" style="height:24px;width:92px;border-radius:99px"></div><div class="sk" style="height:16px;flex:1"></div></div></section>
+<p class="cap">Same height as the loaded line, so nothing jumps. If the numbers come from data the page already loads, this state lasts only until budgets and accounts arrive.</p>
+
+<div class="lab">5. Failure</div>
+<section class="ci err" role="alert"><span class="ico" aria-hidden="true">!</span><p>We could not load your check-in.</p><button type="button">Try again</button></section>
+<p class="cap">Only this card fails. The KPI tiles and every other card render normally. If the sentence cannot be built because one source failed, show only the clauses that can be built; show this state only when none can.</p>
+
+<div class="lab">6. Mobile, 390 wide</div>
+<div class="phone"><section class="ci" aria-label="Check-in since your last visit"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b>, <b>dining out</b> is on pace to pass its limit, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></section></div>
+
+<div class="lab">Rules</div>
+<ul class="rules">
+  <li>The line sits under the "Overview" title and above the KPI tiles on every viewport.</li>
+  <li>When any budget is over, the clause reads "N budgets are over" (see <code>overview-over-budget.html</code>); the over-budget alert is a second row inside this same card (see that file).</li>
+  <li>A drop in net worth reads "down $180" in plain ink. It is never red, so red keeps one meaning: over a limit.</li>
+  <li>With no linked account the line is hidden (see <code>overview-empty.html</code>).</li>
+</ul>
+</div>
+</body>
+</html>
