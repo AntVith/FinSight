@@ -31,13 +31,19 @@ var configuredCorsOriginAllowlist = buildCorsOriginAllowlistFromEnv()
 
 // Process-local abuse controls. Adequate for a single Railway replica.
 var (
-	authLoginLimiter      = ratelimit.NewLimiter(10, time.Minute)
-	authRegisterLimiter   = ratelimit.NewLimiter(5, time.Minute)
-	authRefreshLimiter    = ratelimit.NewLimiter(30, time.Minute)
-	linkTokenLimiter      = ratelimit.NewLimiter(10, time.Hour)
-	linkExchangeLimiter   = ratelimit.NewLimiter(5, time.Hour)
-	transactionSyncGate   = ratelimit.NewCooldownGate(time.Hour)
-	configuredDemoMailbox = strings.ToLower(strings.TrimSpace(os.Getenv("DEMO_USER_EMAIL")))
+	authLoginLimiter    = ratelimit.NewLimiter(10, time.Minute)
+	authRegisterLimiter = ratelimit.NewLimiter(5, time.Minute)
+	authRefreshLimiter  = ratelimit.NewLimiter(30, time.Minute)
+	authVerifyLimiter   = ratelimit.NewLimiter(10, time.Minute)
+	// SMS sends cost money and invite toll fraud, so register and resend share an hourly per-IP budget.
+	authSMSSendIPLimiter = ratelimit.NewLimiter(10, time.Hour)
+	// Per-number and per-challenge budgets; the service also enforces 5 sends per phone per hour in the database.
+	authPhoneSendLimiter       = ratelimit.NewLimiter(5, time.Hour)
+	authResendChallengeLimiter = ratelimit.NewLimiter(6, time.Hour)
+	linkTokenLimiter           = ratelimit.NewLimiter(10, time.Hour)
+	linkExchangeLimiter        = ratelimit.NewLimiter(5, time.Hour)
+	transactionSyncGate        = ratelimit.NewCooldownGate(time.Hour)
+	configuredDemoMailbox      = strings.ToLower(strings.TrimSpace(os.Getenv("DEMO_USER_EMAIL")))
 )
 
 func buildCorsOriginAllowlistFromEnv() map[string]bool {
@@ -73,9 +79,27 @@ func NewRouter(authService *finsightAuth.Service) http.Handler {
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", healthHandler)
 
-		r.With(ratelimit.Middleware(authRegisterLimiter, ipRateLimitKey)).Post(
+		r.With(
+			ratelimit.Middleware(authRegisterLimiter, ipRateLimitKey),
+			ratelimit.Middleware(authSMSSendIPLimiter, ipRateLimitKey),
+		).Post(
 			"/auth/register",
 			authRegisterPOST(authService),
+		)
+		r.With(ratelimit.Middleware(authVerifyLimiter, ipRateLimitKey)).Post(
+			"/auth/verify-phone",
+			authVerifyPhonePOST(authService),
+		)
+		r.With(
+			ratelimit.Middleware(authVerifyLimiter, ipRateLimitKey),
+			ratelimit.Middleware(authSMSSendIPLimiter, ipRateLimitKey),
+		).Post(
+			"/auth/resend-code",
+			authResendCodePOST(authService),
+		)
+		r.With(ratelimit.Middleware(authVerifyLimiter, ipRateLimitKey)).Post(
+			"/auth/login/verify",
+			authLoginVerifyPOST(authService),
 		)
 		r.With(ratelimit.Middleware(authLoginLimiter, ipRateLimitKey)).Post(
 			"/auth/login",

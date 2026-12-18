@@ -22,6 +22,12 @@ import (
 // newTestRouter builds the real router with a throwaway JWT secret generated per test.
 func newTestRouter(t *testing.T) http.Handler {
 	t.Helper()
+	return NewRouter(newTestService(t))
+}
+
+// newTestService builds an auth service with a throwaway JWT secret and the cheapest bcrypt cost.
+func newTestService(t *testing.T) *finsightAuth.Service {
+	t.Helper()
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		t.Fatalf("generate secret: %v", err)
@@ -34,7 +40,7 @@ func newTestRouter(t *testing.T) http.Handler {
 	if err != nil {
 		t.Fatalf("NewFromEnv: %v", err)
 	}
-	return NewRouter(service)
+	return service
 }
 
 // send issues a request from a caller-chosen IP so per-IP limiters do not leak between tests.
@@ -160,7 +166,8 @@ func TestRegisterValidation(t *testing.T) {
 	}{
 		{"malformed json", `{`, "invalid request body"},
 		{"missing fields", `{"email":" ","password":""}`, "email and password are required"},
-		{"short password", `{"email":"a@example.test","password":"short"}`, "password must be at least"},
+		{"short password", `{"email":"a@example.test","password":"short","first_name":"Fake","last_name":"Person","phone":"+12125550100","date_of_birth":"1990-04-12","terms_accepted":true}`, "password must be at least"},
+		{"terms not accepted", `{"email":"a@example.test","password":"fake-password-123","first_name":"Fake","last_name":"Person"}`, "terms must be accepted"},
 		{"oversized body", `{"email":"` + strings.Repeat("a", 70<<10) + `"}`, "invalid request body"},
 	}
 	for index, tc := range cases {

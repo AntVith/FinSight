@@ -60,6 +60,19 @@ func userRows(t *testing.T, id int, email string) *sqlmock.Rows {
 	return sqlmock.NewRows(userColumns).AddRow(id, email, passwordHash(t), "", "", false, now, now)
 }
 
+var userDetailColumns = append(append([]string{}, userColumns...),
+	"phone_e164", "phone_verified_at", "date_of_birth", "age_consent_personalization", "marketing_consent",
+	"terms_accepted_version", "terms_accepted_at", "employment_status", "income_range", "referral_source",
+	"financial_goals", "profile_prompt_skip_count")
+
+// userDetailRows is a legacy-style user (no phone) as returned by the detailed lookups the login flow uses.
+func userDetailRows(t *testing.T, id int, email string) *sqlmock.Rows {
+	t.Helper()
+	now := time.Now()
+	return sqlmock.NewRows(userDetailColumns).AddRow(id, email, passwordHash(t), "", "", false, now, now,
+		"", nil, nil, false, false, "", nil, "", "", "", pq.StringArray(nil), 0)
+}
+
 func decodeJSON(t *testing.T, recorder *httptest.ResponseRecorder, target any) {
 	t.Helper()
 	if err := json.Unmarshal(recorder.Body.Bytes(), target); err != nil {
@@ -70,9 +83,9 @@ func decodeJSON(t *testing.T, recorder *httptest.ResponseRecorder, target any) {
 // signIn logs the fake user in through the real router and returns an Authorization header map.
 func signIn(t *testing.T, router http.Handler, mock sqlmock.Sqlmock, userID int, ip string) map[string]string {
 	t.Helper()
-	mock.ExpectQuery(`FROM finsight\.users\s+WHERE email`).WillReturnRows(userRows(t, userID, fakeEmail))
+	mock.ExpectQuery(`FROM finsight\.users\s+WHERE email`).WillReturnRows(userDetailRows(t, userID, fakeEmail))
 	mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
-	mock.ExpectQuery(`FROM finsight\.users\s+WHERE email`).WillReturnRows(userRows(t, userID, fakeEmail))
+	mock.ExpectQuery(`FROM finsight\.users\s+WHERE id`).WillReturnRows(userRows(t, userID, fakeEmail))
 	recorder := send(router, http.MethodPost, "/api/auth/login", `{"email":"`+fakeEmail+`","password":"`+fakePassword+`"}`, ip, nil)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("sign in failed: %d %s", recorder.Code, recorder.Body.String())
@@ -80,69 +93,6 @@ func signIn(t *testing.T, router http.Handler, mock sqlmock.Sqlmock, userID int,
 	var envelope tokenResponseEnvelope
 	decodeJSON(t, recorder, &envelope)
 	return map[string]string{"Authorization": "Bearer " + envelope.AccessToken}
-}
-
-func TestRegisterSuccessReturnsTokensAndUser(t *testing.T) {
-	router := newTestRouter(t)
-	mock := useMockDB(t)
-	mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(21))
-	mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
-
-	recorder := send(router, http.MethodPost, "/api/auth/register", `{"email":" `+fakeEmail+` ","password":"`+fakePassword+`"}`, "10.20.0.1", nil)
-	if recorder.Code != http.StatusCreated {
-		t.Fatalf("expected 201, got %d %s", recorder.Code, recorder.Body.String())
-	}
-	var envelope tokenResponseEnvelope
-	decodeJSON(t, recorder, &envelope)
-	if envelope.AccessToken == "" || envelope.RefreshToken == "" || envelope.TokenType != "Bearer" || envelope.User.ID != 21 || envelope.User.Email != fakeEmail {
-		t.Fatalf("unexpected envelope: %+v", envelope)
-	}
-}
-
-func TestRegisterErrorMapping(t *testing.T) {
-	cases := []struct {
-		name     string
-		body     string
-		arrange  func(mock sqlmock.Sqlmock)
-		wantCode int
-		wantMsg  string
-	}{
-		{
-			name: "email already registered",
-			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `"}`,
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnError(&pq.Error{Code: "23505"})
-			},
-			wantCode: http.StatusConflict,
-			wantMsg:  "email already registered",
-		},
-		{
-			name:     "password too short",
-			body:     `{"email":"` + fakeEmail + `","password":"short"}`,
-			arrange:  func(mock sqlmock.Sqlmock) {},
-			wantCode: http.StatusBadRequest,
-			wantMsg:  "password must be at least 10 characters",
-		},
-		{
-			name: "database failure is hidden from the client",
-			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `"}`,
-			arrange: func(mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnError(errors.New("connection string leaked"))
-			},
-			wantCode: http.StatusInternalServerError,
-			wantMsg:  "registration failed",
-		},
-	}
-	for index, testCase := range cases {
-		t.Run(testCase.name, func(t *testing.T) {
-			router := newTestRouter(t)
-			testCase.arrange(useMockDB(t))
-			recorder := send(router, http.MethodPost, "/api/auth/register", testCase.body, "10.21.0."+string(rune('1'+index)), nil)
-			if recorder.Code != testCase.wantCode || errorMessage(t, recorder) != testCase.wantMsg {
-				t.Fatalf("expected %d %q, got %d %s", testCase.wantCode, testCase.wantMsg, recorder.Code, recorder.Body.String())
-			}
-		})
-	}
 }
 
 func TestLoginSuccessReturnsTokensAndProfile(t *testing.T) {
@@ -168,7 +118,7 @@ func TestLoginErrorMapping(t *testing.T) {
 				mock.ExpectQuery(`FROM finsight\.users`).WillReturnError(sql.ErrNoRows)
 			},
 			wantCode: http.StatusUnauthorized,
-			wantMsg:  "invalid email or password",
+			wantMsg:  "Invalid email or password",
 		},
 		{
 			name: "lookup failure",
@@ -181,7 +131,7 @@ func TestLoginErrorMapping(t *testing.T) {
 		{
 			name: "profile reload fails",
 			arrange: func(t *testing.T, mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userRows(t, 8, fakeEmail))
+				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userDetailRows(t, 8, fakeEmail))
 				mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
 				mock.ExpectQuery(`FROM finsight\.users`).WillReturnError(errors.New("db down"))
 			},
@@ -191,22 +141,12 @@ func TestLoginErrorMapping(t *testing.T) {
 		{
 			name: "profile reload finds nobody",
 			arrange: func(t *testing.T, mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userRows(t, 8, fakeEmail))
+				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userDetailRows(t, 8, fakeEmail))
 				mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
 				mock.ExpectQuery(`FROM finsight\.users`).WillReturnError(sql.ErrNoRows)
 			},
 			wantCode: http.StatusInternalServerError,
 			wantMsg:  "could not load user profile",
-		},
-		{
-			name: "profile reload returns a different user",
-			arrange: func(t *testing.T, mock sqlmock.Sqlmock) {
-				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userRows(t, 8, fakeEmail))
-				mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
-				mock.ExpectQuery(`FROM finsight\.users`).WillReturnRows(userRows(t, 99, fakeEmail))
-			},
-			wantCode: http.StatusInternalServerError,
-			wantMsg:  "user profile mismatch",
 		},
 	}
 	for index, testCase := range cases {

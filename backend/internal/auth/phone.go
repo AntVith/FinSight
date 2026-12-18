@@ -77,7 +77,9 @@ type RegisterInput struct {
 
 // PendingResult describes an open verification challenge. It never contains tokens.
 type PendingResult struct {
-	UserID                   int
+	UserID int
+	// Purpose is "signup" or "login" and tells the client which verify route finishes the challenge.
+	Purpose                  string
 	ChallengeToken           string
 	FactorType               string
 	MaskedPhone              string
@@ -261,6 +263,7 @@ func (service *Service) checkCode(ctx context.Context, userID int, phoneE164, pu
 func (service *Service) pendingResult(userID int, phoneE164, purpose string, voip bool, resendIn time.Duration) *PendingResult {
 	return &PendingResult{
 		UserID:                   userID,
+		Purpose:                  purpose,
 		ChallengeToken:           service.signChallenge(userID, purpose, service.currentTime().Add(challengeTTL)),
 		FactorType:               FactorTypeSMS,
 		MaskedPhone:              phone.Mask(phoneE164),
@@ -421,6 +424,19 @@ func (service *Service) LoginWithChallenge(ctx context.Context, email, password 
 		}
 	}
 	return &LoginResult{Challenge: service.pendingResult(record.ID, record.PhoneE164, purpose, false, resendCooldown)}, nil
+}
+
+// unverifiedSignupMaxAge is how long a never-verified pending signup is kept.
+const unverifiedSignupMaxAge = 24 * time.Hour
+
+// PurgeUnverifiedSignups deletes pending signups older than 24 hours whose phone was
+// never verified, freeing their email. It returns how many accounts were removed.
+func (service *Service) PurgeUnverifiedSignups(ctx context.Context) (int64, error) {
+	removed, err := repository.DeleteStaleUnverifiedSignups(ctx, unverifiedSignupMaxAge)
+	if err != nil {
+		return 0, fmt.Errorf("auth: purge unverified signups: %w", err)
+	}
+	return removed, nil
 }
 
 func (service *Service) isDemoEmail(email string) bool {

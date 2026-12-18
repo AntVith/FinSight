@@ -286,3 +286,23 @@ func TestGetUserDetailsByIDMissingAndErrors(t *testing.T) {
 		t.Fatalf("expected user, got %+v, %v", user, err)
 	}
 }
+
+func TestDeleteStaleUnverifiedSignupsReportsCountAndWrapsErrors(t *testing.T) {
+	mock := useMockDB(t)
+	mock.ExpectExec(`DELETE FROM finsight\.users`).WithArgs(float64(24 * 3600)).WillReturnResult(sqlmock.NewResult(0, 3))
+	removed, err := DeleteStaleUnverifiedSignups(context.Background(), 24*time.Hour)
+	if err != nil || removed != 3 {
+		t.Fatalf("expected 3 removed, got %d (%v)", removed, err)
+	}
+
+	boom := errors.New("db down")
+	mock.ExpectExec(`DELETE FROM finsight\.users`).WillReturnError(boom)
+	if _, err := DeleteStaleUnverifiedSignups(context.Background(), time.Hour); !errors.Is(err, boom) {
+		t.Fatalf("expected wrapped error, got %v", err)
+	}
+
+	mock.ExpectExec(`DELETE FROM finsight\.users`).WillReturnResult(sqlmock.NewErrorResult(boom))
+	if _, err := DeleteStaleUnverifiedSignups(context.Background(), time.Hour); !errors.Is(err, boom) {
+		t.Fatalf("expected rows-affected error, got %v", err)
+	}
+}

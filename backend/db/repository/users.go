@@ -307,3 +307,25 @@ func IncrementProfilePromptSkip(ctx context.Context, userID int) (int, error) {
 	}
 	return skips, nil
 }
+
+// DeleteStaleUnverifiedSignups removes pending signups older than maxAge whose phone was
+// never verified. Age is measured by the database clock because users.created_at is a zoneless timestamp. Only rows created through signup (terms accepted) with no issued session are
+// touched, so legacy users who later add an unverified phone are never deleted.
+func DeleteStaleUnverifiedSignups(ctx context.Context, maxAge time.Duration) (int64, error) {
+	result, err := db.DB.ExecContext(ctx, `
+		DELETE FROM finsight.users u
+		WHERE u.phone_e164 IS NOT NULL
+		  AND u.phone_verified_at IS NULL
+		  AND u.terms_accepted_at IS NOT NULL
+		  AND u.created_at < NOW() - make_interval(secs => $1)
+		  AND NOT EXISTS (SELECT 1 FROM finsight.refresh_tokens r WHERE r.user_id = u.id)
+	`, maxAge.Seconds())
+	if err != nil {
+		return 0, fmt.Errorf("repository: delete stale unverified signups: %w", err)
+	}
+	removed, err := result.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("repository: delete stale unverified signups: rows affected: %w", err)
+	}
+	return removed, nil
+}
