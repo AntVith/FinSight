@@ -43,7 +43,7 @@ export const LandingAccountsFlow = ({ className }: Props) => {
       <div
         role="img"
         aria-label="Linked cash, investment, credit, and loan accounts flow into one FinSight view showing net worth, assets, and debts"
-        className="mx-auto grid max-w-[860px] items-center justify-center gap-y-4 px-6 md:grid-cols-[320px_110px_340px] md:gap-y-0"
+        className="mx-auto grid max-w-[860px] grid-cols-1 items-center justify-center gap-y-1 px-5 md:grid-cols-[320px_110px_340px] md:gap-y-0 md:px-6"
       >
         <div className="grid grid-cols-2 gap-3 md:block md:space-y-3">
           {landingAccountGroups.map((group) => (
@@ -51,7 +51,7 @@ export const LandingAccountsFlow = ({ className }: Props) => {
               key={group.id}
               className="rounded-[14px] border border-gray-200 bg-white px-3 py-3 shadow-sm md:px-4 dark:border-gray-800 dark:bg-gray-900"
             >
-              <div className="flex items-center gap-2.5 text-[13px] font-semibold text-gray-900 dark:text-white">
+              <div className="flex flex-wrap items-center gap-x-2.5 md:flex-nowrap text-[13px] font-semibold text-gray-900 dark:text-white">
                 <span
                   aria-hidden="true"
                   className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
@@ -70,14 +70,14 @@ export const LandingAccountsFlow = ({ className }: Props) => {
                   </svg>
                 </span>
                 <span>{group.label}</span>
-                <em className="ml-auto text-sm font-semibold not-italic tabular-nums">
+                <em className="ml-auto text-sm font-semibold not-italic tabular-nums max-md:order-last max-md:ml-0 max-md:mt-0.5 max-md:w-full max-md:text-[17px]">
                   {usd.format(groupTotals[group.id])}
                 </em>
               </div>
               {group.accounts.map((account) => (
                 <div
                   key={account.name}
-                  className="mt-1 flex justify-between pl-9 text-[13px] leading-[18px] text-gray-600 dark:text-gray-400"
+                  className="mt-1 flex justify-between gap-2 text-xs leading-[18px] text-gray-600 md:pl-9 md:text-[13px] dark:text-gray-400"
                 >
                   <span>{account.name}</span>
                   <span className="tabular-nums">{usd.format(account.balance)}</span>
