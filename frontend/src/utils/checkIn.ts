@@ -27,7 +27,7 @@ export interface CheckInInput {
   netWorthCurrent: number | null
 }
 
-const formatWholeDollars = (amount: number): string => {
+export const formatWholeDollars = (amount: number): string => {
   const whole = Math.round(Math.abs(amount)).toLocaleString('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -37,7 +37,7 @@ const formatWholeDollars = (amount: number): string => {
 }
 
 /** Whole dollars, but cents for an overage under $1 so a row never reads "$0 over". */
-const formatOverage = (amount: number): string => {
+export const formatOverage = (amount: number): string => {
   if (amount >= 1) return formatWholeDollars(amount)
   return `$${Math.max(0.01, Math.round(amount * 100) / 100).toFixed(2)}`
 }
