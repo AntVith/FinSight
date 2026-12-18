@@ -270,14 +270,17 @@ export const Dashboard = () => {
   if (ledgerShellBusy && transactionsLedger.length === 0) {
     if (pathname === '/dashboard' || pathname === '/dashboard/') {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-          <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white">
-              Overview
-            </h1>
-            <OverviewLoadingSkeleton />
+        <>
+          <DashboardSubNav>{updateDataControl}</DashboardSubNav>
+          <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+            <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white">
+                Overview
+              </h1>
+              <OverviewLoadingSkeleton />
+            </div>
           </div>
-        </div>
+        </>
       )
     }
     return (
