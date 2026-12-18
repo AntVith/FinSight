@@ -1,7 +1,7 @@
 # Spec: Landing page redesign
 
 - Slug: landing-redesign
-- Status: draft (revision 6: coral numeral subhead decided, closing line updated)
+- Status: draft (revision 7: numeral uses the lagoon accent, closing line updated)
 - Mockups (open in a browser): `docs/specs/mockups/landing-redesign/landing.html` (1280), `landing-mobile.html` (390, with the working Menu button), and `docs/specs/mockups/overview-redesign/mobile-nav.html` (the landing menu open, next to the dashboard menu). Index: `docs/specs/mockups/README.md`.
 - Supersedes the landing half of `docs/specs/landing-overview-redesign.md`. The Overview half is `docs/specs/overview-redesign.md`, which also holds the status palette and the shared dashboard chrome (account menu, Update data button, check-in line, over-budget alert, mobile menu).
 
@@ -11,8 +11,8 @@
 - The check-in line above the KPI tiles and its states are approved as they are (Overview spec).
 - No bottom tab bar on mobile. Navigation is a hamburger menu (this spec for the landing, the Overview spec for the dashboard).
 - Copy honesty rules (from the project owner): sync is manual and limited to once an hour, and only accounts linked through Plaid are included. "1 click update" is fine; never "automatic", "real time", or "all your accounts"; say "your linked accounts".
-- Subhead: one giant shared coral "1" beside three stacked, left aligned lines in this order: "click update." / "clear picture." / "home base." No divider line. Coral is for that numeral only, on the landing page only.
-- Closing section sub line: "Link your accounts once and you know where you stand."
+- Subhead: one giant shared "1" in the lagoon accent beside three stacked, left aligned lines in this order: "click update." / "clear picture." / "home base." No divider line. No second accent color is used on the landing page.
+- Closing section sub line: "Link your accounts and you know where you stand."
 - Everything else in the previous revision was approved ("everything else looks good"): tour, security, questions, closing, mobile menu, account menu, Update data in the tab row.
 
 ## Problem
@@ -52,7 +52,7 @@ WCAG 2.x ratios from the hex values (relative luminance with the sRGB transfer f
 | --- | --- | --- | --- |
 | `on-accent` on `accent` | 5.6 | 4.5 | Pass |
 | `accent-ink` on white | 5.6 | 4.5 | Pass |
-| Coral `--spark` `#E5533D` on white (hero numeral "1", large decorative text) | 3.7 | 3.0 | Pass |
+| Lagoon accent `--acc` `#0B7285` on white (hero numeral "1", large decorative text) | 5.6 | 3.0 | Pass |
 | `accent-ink` on gray `#F5F5F7` | 5.1 | 4.5 | Pass |
 | `accent-ink` on `accent-soft` | 4.9 | 4.5 | Pass |
 | `accent-strong` (lines, bars, focus ring) on white | 5.6 | 3.0 | Pass |
@@ -74,11 +74,11 @@ Single place to change in code: the Tailwind brand tokens in `frontend/src/index
 
 ## Hero copy
 - Headline (locked): "Personal finance, simplified."
-- Subhead (decided): one giant shared coral "1" to the left of three stacked, left aligned lines: "click update." / "clear picture." / "home base." The numeral reads once across all three: "1 click update. 1 clear picture. 1 home base." The block is shrink-wrapped and centered as a unit, with left alignment only inside it, so the headline, support line, and buttons keep the page axis. There is no divider line. Support line below it: "Budgets, spending, and net worth, brought together from your linked accounts."
-- The coral numeral is the only coral on the landing page and is not used in the app (see "Coral numeral" below).
+- Subhead (decided): one giant shared "1" in the lagoon accent to the left of three stacked, left aligned lines: "click update." / "clear picture." / "home base." The numeral reads once across all three: "1 click update. 1 clear picture. 1 home base." The block is shrink-wrapped and centered as a unit, with left alignment only inside it, so the headline, support line, and buttons keep the page axis. There is no divider line. Support line below it: "Budgets, spending, and net worth, brought together from your linked accounts."
+- The numeral uses the existing lagoon accent token (`--acc`, `#0B7285`); no new color is introduced (see "Numeral color" below).
 
-### Coral numeral
-One custom property, `--spark: #E5533D`, used only for the hero numeral "1" in `landing.html` and `landing-mobile.html`. Contrast on white, computed with the WCAG 2.x relative luminance formula in a script: 3.73 to 1, which clears the 3.0 minimum for large display text. The numeral is decorative and `aria-hidden`; the text is exposed once through the visually hidden string. Coral stays out of the dashboard because it is close to the red over-budget status color. The lagoon tokens are unchanged.
+### Numeral color
+The hero numeral "1" in `landing.html` and `landing-mobile.html` uses the existing lagoon accent custom property `--acc` (`#0B7285`), the same token as the buttons and links. Contrast on white, computed with the WCAG 2.x relative luminance formula in a script: 5.59 to 1, which clears 3.0 for large display text and 4.5 for normal text. The numeral is decorative and `aria-hidden`; the text is exposed once through the visually hidden string. No other accent color is defined.
 
 ### Accessibility and implementation notes for the subhead
 - Render the stack as a block with a visually hidden text "1 click update. 1 clear picture. 1 home base." and mark the visual numeral and the three visual lines `aria-hidden`. Screen readers then hear the three beats once, with the numeral.
@@ -90,7 +90,7 @@ One custom property, `--spark: #E5533D`, used only for the hero numeral "1" in `
 - **Hero visual** (below the buttons, above the product shot): the four account types the app supports, shown as four labeled groups on the left (Cash, Investments, Credit, Loans, seven sample accounts in total) with one dashed wire per group converging on one FinSight card on the right. The card shows net worth ($48,210, +$3,140), a split of "What you own $70,430" and "What you owe $22,220", "Updated 9:41 AM", and an "Update data" pill. Detail in "Hero visual: account types and net worth" below.
 - **Statement section**: "Money is simpler when it is all in one place." with the sub "Connect your accounts once. Update here, see where you stand, and plan the month."
 - **First tour step (Connect)**: "Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight can see activity but never move money."
-- **Closing section**: "Start with a clear picture." with the sub "Link your accounts once and you know where you stand."
+- **Closing section**: "Start with a clear picture." with the sub "Link your accounts and you know where you stand."
 
 ## Hero visual: account types and net worth
 The previous visual showed only checking, a credit card, and savings. The app's data model and UI support four account types, so the visual now shows all four.
@@ -185,9 +185,9 @@ None from the backend. Demo availability uses existing `VITE_DEMO_EMAIL` and `VI
 20. Given the Menu button is activated by tap, Enter, or Space, then a sheet opens listing What it does, Security, Questions, and Sign in; `aria-expanded` is `true`; focus moves to the first link; the page behind is dimmed and does not scroll.
 21. Given the sheet is open, when the X, the dimmed page, or Escape is used, then it closes and focus returns to the Menu button; when a link is chosen, then it closes and the page scrolls to the section or goes to sign in; Tab and Shift+Tab stay inside the Menu button and the links.
 22. Given a viewport of 768px or wider, then the Menu button is not rendered and the desktop link row is shown; resizing up while the sheet is open closes it.
-23. Given the hero at 1280 and 390, then the subhead is the shared coral "1" beside the three lines "click update." / "clear picture." / "home base." plus the support line, and the support line plus the stack wrap to no more than 4 lines at 390.
+23. Given the hero at 1280 and 390, then the subhead is the shared lagoon "1" beside the three lines "click update." / "clear picture." / "home base." plus the support line, and the support line plus the stack wrap to no more than 4 lines at 390.
 24. Given the numbered stack, then the three lines are left aligned inside a block that is centered as a unit (the shared numeral and the three lines share one top and bottom, with no divider line), and the headline, support line, and buttons remain centered.
-25. Given a screen reader, then the numbered stack is announced once as "1 click update. 1 clear picture. 1 home base." and the decorative numeral and visual lines are `aria-hidden`; the numeral's color is `--spark` (`#E5533D`) and meets 3 to 1 on white (3.7 computed); coral appears nowhere else on the page or in the app.
+25. Given a screen reader, then the numbered stack is announced once as "1 click update. 1 clear picture. 1 home base." and the decorative numeral and visual lines are `aria-hidden`; the numeral's color is the lagoon accent `--acc` (`#0B7285`) and meets 3 to 1 on white (5.6 computed); no second accent color appears on the page.
 26. Given the hero visual's demo data, then Cash plus Investments minus Credit minus Loans equals the net worth shown ($12,480 + $57,950 - $1,320 - $20,900 = $48,210), "What you own" is $70,430, "What you owe" is $22,220, and Cash and Credit owed equal the KPI values in the product shot below.
 27. Given the hero visual's caption and fine print, then they read exactly as written above, state that the history line leaves out investment price changes and loan interest, and contain no "automatic", "real time", or "all your accounts".
 
@@ -198,7 +198,7 @@ Agents run the real frontend (`npm run dev`) under Playwright with `/api` mocked
 - Scroll positions: top (hero with the numbered subhead and the four-group flow visual); statement; each of the 5 tour steps (screenshot after the panel transition ends); security; closing; footer.
 - Reduced motion on, once at 1280 (wires static).
 - Interaction: click a tour step; at 390 tap each tab; at 390 the Menu button closed, then open, then close with Escape (confirm focus on the button), tap a link (confirm scroll); resize from 390 to 1280 with the sheet open.
-- Checks: no horizontal overflow, no console errors, no unmocked network request; the hero numeral and the three lines are vertically aligned and the numeral is coral; the four groups and the FinSight card do not overlap at 1024.
+- Checks: no horizontal overflow, no console errors, no unmocked network request; the hero numeral and the three lines are vertically aligned and the numeral uses the lagoon accent; the four groups and the FinSight card do not overlap at 1024.
 
 ## Risks
 - Human gates: none required if built as scoped. No migration, no dependency, no new env var, no auth change. A real Plaid brand asset or demo video would be a new asset decision.
