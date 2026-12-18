@@ -2,6 +2,7 @@ import type {
   Insight,
   LandingAccountGroup,
   LandingAccountGroupId,
+  LandingShotBudget,
   LandingTourStep,
   Transaction,
 } from '../types'
@@ -1055,4 +1056,18 @@ export const landingTourSteps: LandingTourStep[] = [
     title: 'Understand',
     description: 'Plain-language summaries of what changed, so nothing surprises you.',
   },
+]
+
+/** Product shot demo values; Cash and Credit owed come from the hero visual so both always agree. */
+export const landingShotKpis: { label: string; value: number }[] = [
+  { label: 'Cash', value: landingNetWorthSummary.groupTotals.cash },
+  { label: 'Spent this month', value: 2846 },
+  { label: 'Left in budgets', value: 1154 },
+  { label: 'Credit owed', value: landingNetWorthSummary.groupTotals.credit },
+]
+
+export const landingShotBudgets: LandingShotBudget[] = [
+  { label: 'Groceries', amounts: '$412 / $600', percent: 69, status: 'ok' },
+  { label: 'Dining out', amounts: '', percent: 88, status: 'warn', chip: 'On pace to go over' },
+  { label: 'Transport', amounts: '$96 / $200', percent: 48, status: 'ok' },
 ]

@@ -187,3 +187,16 @@ export interface LandingTourStep {
   title: string
   description: string
 }
+
+export type LandingBudgetStatus = 'ok' | 'warn' | 'over'
+
+/** One budget row in the landing product shot. */
+export interface LandingShotBudget {
+  label: string
+  /** Printed amounts, for example "$412 / $600". Empty when a status chip carries the row. */
+  amounts: string
+  percent: number
+  status: LandingBudgetStatus
+  /** Text label for any row that is not simply on track. */
+  chip?: string
+}
