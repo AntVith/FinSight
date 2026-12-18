@@ -50,7 +50,7 @@ export const InsightCard = ({ insight }: Props) => {
       {insight.TopCategories.length > 0 && (
         <div className="mb-6">
           <h3 className="flex items-center gap-2.5 mb-3">
-            <span aria-hidden className="block w-1 h-4 rounded-full bg-gradient-to-b from-brand-500 to-purple-500" />
+            <span aria-hidden className="block w-1 h-4 rounded-full bg-gradient-to-b from-brand-500 to-brand-700" />
             <span className="text-[13px] font-bold tracking-[0.2em] uppercase text-gray-800 dark:text-gray-100">
               Top spending categories
             </span>
@@ -75,7 +75,7 @@ export const InsightCard = ({ insight }: Props) => {
       {insight.Recommendations.length > 0 && (
         <div className="mb-6">
           <h3 className="flex items-center gap-2.5 mb-3">
-            <span aria-hidden className="block w-1 h-4 rounded-full bg-gradient-to-b from-brand-500 to-purple-500" />
+            <span aria-hidden className="block w-1 h-4 rounded-full bg-gradient-to-b from-brand-500 to-brand-700" />
             <span className="text-[13px] font-bold tracking-[0.2em] uppercase text-gray-800 dark:text-gray-100">
               Recommendations
             </span>
