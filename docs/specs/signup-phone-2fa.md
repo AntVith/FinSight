@@ -8,7 +8,7 @@ Signup today collects only email, password, and optional first and last name, an
 
 ## User value
 - Users get a second factor protecting linked-bank data and a signup flow that resembles the finance apps they already trust.
-- The team gets a consented, coarse demographic signal (age bracket, optional goals and profile answers) to tailor insights and prioritize features.
+- The team gets a consented, coarse demographic signal (age derived from date of birth, optional goals and profile answers) to tailor insights and prioritize features.
 
 ## Scope decision recorded
 Email stays the only unique identifier (existing `UNIQUE` on `finsight.users.email`). Phone is a verified contact and second factor, not an identity. Multiple accounts may share a number; per-phone rate limits still apply. Why not use phone for uniqueness: numbers are recycled by carriers, shared by families, and swappable via SIM swap, so a uniqueness rule would wrongly block legitimate users while adding little real protection, and it would leak which numbers are registered.
@@ -33,7 +33,7 @@ Two tiers:
 | Legal first and last name | Chase, Robinhood, Cash App, brokerages (legal name, must match ID); budgeting apps ask a display name | KYC in regulated tier; greeting elsewhere | greeting only, no KYC | First name required, last name optional; labels say "First name" and "Last name", not "legal name" |
 | Email | everyone | account identifier, notices | yes, the unique identity | Required (exists) |
 | Password | everyone | credential | yes | Required (exists, 10+ characters; add strength hint, allow paste and password managers) |
-| Date of birth | Chase, Robinhood, Cash App, brokerages, Credit Karma | KYC age and identity; here: age gate and demographic | age gate and bracket only | Required; store only the derived bracket, discard the date |
+| Date of birth | Chase, Robinhood, Cash App, brokerages, Credit Karma | KYC age and identity; here: age gate and demographic | age gate and age-based demographics | Required; store the date of birth (human decision), derive age and bracket at read time |
 | Phone number | most apps (Chase, Robinhood, Cash App, budgeting apps for 2FA) | 2FA, recovery, fraud signals | yes, for SMS 2FA | Required at signup, verified by SMS (see workflow) |
 | Home address | Chase, Robinhood, brokerages, Credit Karma | KYC, statements, credit file match | no (no mail, no credit pull) | Skip |
 | Country or state | regulated tier | licensing, tax, product availability | no; country only matters for the SMS allowlist, which uses the phone country code | Skip |
@@ -81,17 +81,17 @@ Default: required at signup, because the human wants SMS confirmation and 2FA an
 ### SMS versus other factors
 SMS is the requested factor and accepted practice, but NIST SP 800-63B-4 classifies it as a "restricted" authenticator (SIM swap and interception risk; section numbers unconfirmed). Email plus password is always still required, so SMS adds a factor and never replaces one. Model the factor type as a field so TOTP and passkeys can follow.
 
-### Age: minimum, DOB versus bracket, consent
+### Age: minimum, date of birth storage, consent
 - Minimum 18+: linked bank accounts are for adults; avoids COPPA and minor-consent handling. Under-18 is rejected with plain copy and nothing is stored.
-- Collect DOB, enforce the gate on the server, store only the bracket (18-24, 25-34, 35-44, 45-54, 55-64, 65+) and discard the date. Alternatives: raw age (goes stale), bracket-only input (gate easy to mis-click), stored DOB (most flexible, most risk).
-- Consent: using the bracket to operate the product is disclosed at the field; using it and the optional profile answers to personalize insights is a separate unticked opt-in, withdrawable in settings, never required to use the account.
-- Inference limits: "services they would likely want" comes only from the bracket and opt-in profile answers, via simple explainable rules and aggregate analysis. Not from the phone number or Plaid transaction content; using financial data for this is a Plaid and financial-data gate needing human approval.
+- Collect DOB, enforce the 18+ gate on the server, and store the date of birth (human decision). Derive age and bracket (18-24, 25-34, 35-44, 45-54, 55-64, 65+) at read time; do not store a bracket, since it goes stale. Guardrails: DOB is never logged, never placed in tokens, returned only to the owning user's session, never used as a recovery or verification question, and aggregate analysis uses brackets, not exact dates.
+- Consent: using the date of birth to operate the product is disclosed at the field; using it and the optional profile answers to personalize insights is a separate unticked opt-in, withdrawable in settings, never required to use the account.
+- Inference limits: "services they would likely want" comes only from age (derived from DOB) and opt-in profile answers, via simple explainable rules and aggregate analysis. Not from the phone number or Plaid transaction content; using financial data for this is a Plaid and financial-data gate needing human approval.
 
 ## Scope
 Default: Phases 1 and 2 together (the register response shape changes), Phase 3 later.
 
 ### Phase 1: backend
-- Migration `006` (append-only, idempotent) on `finsight.users`: nullable `phone_e164` (no unique index), `phone_verified_at`, `age_bracket`, `age_consent_personalization boolean not null default false`, `marketing_consent boolean not null default false`, `terms_accepted_version`, `terms_accepted_at`, nullable `employment_status`, `income_range`, `referral_source`, `financial_goals text[]`; new `finsight.phone_verifications` (hashed code, expiry, attempts, send counts).
+- Migration `006` (append-only, idempotent) on `finsight.users`: nullable `phone_e164` (no unique index), `phone_verified_at`, `date_of_birth date`, `age_consent_personalization boolean not null default false`, `marketing_consent boolean not null default false`, `terms_accepted_version`, `terms_accepted_at`, nullable `employment_status`, `income_range`, `referral_source`, `financial_goals text[]`; new `finsight.phone_verifications` (hashed code, expiry, attempts, send counts).
 - `SMSSender` interface in `backend/internal/` with a Twilio Verify implementation and a fake for tests and local dev.
 - Routes in `backend/openapi.yaml`: register (extended, returns pending-verification), `POST /api/auth/verify-phone`, `POST /api/auth/resend-code`, login returning tokens or a challenge, `POST /api/auth/login/verify`, and an authenticated `PUT /api/profile` for the optional fields (allowed values are enums, rejected otherwise). Per-IP limiters on each auth route.
 - README and openapi updated; no codes or PII in logs.
@@ -109,7 +109,7 @@ Default: Phases 1 and 2 together (the register response shape changes), Phase 3 
 - No marketing messages sent; only the consent flag is stored.
 - No Plaid changes; no use of transaction data to infer demographics.
 - No real SMS, real phone numbers, or production provider credentials.
-- No raw date of birth retained after bracket derivation.
+- No stored age bracket column; age and bracket are derived from the stored date of birth.
 
 ## Acceptance criteria
 Each must be testable by a command, a test, or a concrete manual check. 1 to 14 are Phase 1; 15 to 21 are Phase 2.
@@ -119,7 +119,7 @@ Each must be testable by a command, a test, or a concrete manual check. 1 to 14 
 4. An under-18 DOB returns 400 "You must be 18 or older to create an account", with no user row, verification row, or SMS send (Go test).
 5. `5550100`, `abc`, empty, and a 16-digit number are rejected with 400; `+15555550100` and spaced or dashed forms with a country code normalize to one stored E.164 value (table-driven Go test).
 6. Two accounts with different emails may register and verify the same phone number; the same email twice still returns 409 (Go DB test).
-7. Only the age bracket is persisted: a test asserts no column or row contains the submitted date of birth.
+7. The date of birth is stored as a date, no bracket column exists, a derived-age helper returns the right bracket across boundary dates (for example the day before and the day of a 25th birthday), and a test asserts DOB never appears in captured logs or in token claims (Go test).
 8. A correct code at `POST /api/auth/verify-phone` sets `phone_verified_at` and returns tokens; the same code cannot be reused (Go test).
 9. Codes older than 10 minutes fail; the 6th attempt on a challenge fails even if correct; a new send invalidates the old code (Go tests, injectable clock).
 10. Resend within 30 seconds returns 429; the 6th send to one phone in an hour returns 429 even across different accounts (Go test).
@@ -161,7 +161,7 @@ Each has a recommended default.
 5. "Remember this device" for 30 days? Default: omit in v1; an HttpOnly cookie design needs an RFC given the `localStorage` rule.
 6. Allowed countries? Default: US and Canada only.
 7. Block VoIP and landline numbers? Default: block landlines, warn on VoIP.
-8. Confirm 18+ and the bracket list; store bracket only and discard DOB? Default: yes.
+8. Confirm 18+ and the bracket list used for derived age. Decided by the human: store the date of birth, not a bracket.
 9. Is the personalization opt-in ever required? Default: no.
 10. Last name required? Default: optional.
 11. Terms and privacy documents: who writes them? Default: placeholder pages marked sandbox, flagged for the human.
