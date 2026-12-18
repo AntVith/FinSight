@@ -37,8 +37,7 @@ var (
 	authVerifyLimiter   = ratelimit.NewLimiter(10, time.Minute)
 	// SMS sends cost money and invite toll fraud, so register and resend share an hourly per-IP budget.
 	authSMSSendIPLimiter = ratelimit.NewLimiter(10, time.Hour)
-	// Per-number and per-challenge budgets; the service also enforces 5 sends per phone per hour in the database.
-	authPhoneSendLimiter       = ratelimit.NewLimiter(5, time.Hour)
+	// Per-challenge budget; the service enforces 5 sends per phone per hour in the database, after validation.
 	authResendChallengeLimiter = ratelimit.NewLimiter(6, time.Hour)
 	linkTokenLimiter           = ratelimit.NewLimiter(10, time.Hour)
 	linkExchangeLimiter        = ratelimit.NewLimiter(5, time.Hour)

@@ -619,3 +619,59 @@ func TestVerifiedTokensNeedAnExistingUserRow(t *testing.T) {
 		})
 	}
 }
+
+func TestInvalidRegisterRequestsDoNotSpendAPhonesSendBudget(t *testing.T) {
+	t.Setenv("REGISTRATION_ENABLED", "true")
+	router := newTestRouter(t)
+	victimPhone := "(212) 555-0177"
+	underage := time.Now().AddDate(-17, 0, 0).Format("2006-01-02")
+	invalidBodies := []string{
+		registerBody("not-an-email", victimPhone, nil),
+		registerBody("fake-terms@example.test", victimPhone, map[string]any{"terms_accepted": nil}),
+		registerBody("fake-minor@example.test", victimPhone, map[string]any{"date_of_birth": underage}),
+	}
+	// More attempts than the old 5 per hour budget; none may be throttled because none can send.
+	for attempt := 0; attempt < 12; attempt++ {
+		recorder := send(router, http.MethodPost, "/api/auth/register", invalidBodies[attempt%len(invalidBodies)], uniqueTestIP(), nil)
+		if recorder.Code != http.StatusBadRequest {
+			t.Fatalf("attempt %d: expected 400, got %d %s", attempt, recorder.Code, recorder.Body.String())
+		}
+	}
+}
+
+func TestLoginSpendsTheSMSBudgetOnlyWhenACodeIsSent(t *testing.T) {
+	h := newFlowHarness(t)
+	previous := authSMSSendIPLimiter
+	authSMSSendIPLimiter = ratelimit.NewLimiter(1, time.Hour)
+	t.Cleanup(func() { authSMSSendIPLimiter = previous })
+
+	legacyEmail := h.email()
+	if _, _, _, _, err := h.service.Register(context.Background(), legacyEmail, flowPassword, "Legacy", "User"); err != nil {
+		t.Fatalf("seed legacy user: %v", err)
+	}
+	verifiedEmail, _ := h.signUp()
+	ip := uniqueTestIP()
+	login := func(email, password string) *httptest.ResponseRecorder {
+		return send(h.router, http.MethodPost, "/api/auth/login", `{"email":"`+email+`","password":"`+password+`"}`, ip, nil)
+	}
+
+	for attempt := 1; attempt <= 3; attempt++ {
+		if recorder := login(legacyEmail, flowPassword); recorder.Code != http.StatusOK {
+			t.Fatalf("password-only login %d must not spend the SMS budget, got %d", attempt, recorder.Code)
+		}
+	}
+	if recorder := login(verifiedEmail, "wrong-password"); recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("wrong password: %d", recorder.Code)
+	}
+	sentBefore := len(h.sender.Sent())
+	if recorder := login(verifiedEmail, flowPassword); recorder.Code != http.StatusOK {
+		t.Fatalf("first challenge login: %d %s", recorder.Code, recorder.Body.String())
+	}
+	if len(h.sender.Sent()) != sentBefore+1 {
+		t.Fatal("expected exactly one code to be sent")
+	}
+	blocked := login(verifiedEmail, flowPassword)
+	if blocked.Code != http.StatusTooManyRequests || len(h.sender.Sent()) != sentBefore+1 {
+		t.Fatalf("second challenge login must be throttled before sending, got %d", blocked.Code)
+	}
+}

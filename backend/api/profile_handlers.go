@@ -216,13 +216,6 @@ func addPhoneStartHandler(authService *finsightAuth.Service) http.HandlerFunc {
 			writeError(responseWriter, http.StatusBadRequest, "invalid request body")
 			return
 		}
-		// Limit by normalized number; unparseable numbers skip the limiter and fail validation in the service.
-		if normalizedPhone, normalizeErr := phone.Normalize(decoded.Phone, phoneDefaultRegion); normalizeErr == nil {
-			if !authPhoneSendLimiter.Allow("phone:" + normalizedPhone.E164) {
-				writeTooManyRequests(responseWriter, "Too many codes requested for this phone, try again later.", time.Hour)
-				return
-			}
-		}
 		pending, err := authService.StartAddPhone(request.Context(), userIdentifier, decoded.Phone)
 		if err != nil {
 			writeAddPhoneError(responseWriter, "profile add phone", err)

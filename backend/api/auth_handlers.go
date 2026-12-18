@@ -202,15 +202,6 @@ func authRegisterPOST(authService *finsightAuth.Service) http.HandlerFunc {
 			return
 		}
 
-		// Limit by normalized number so formatting variants and several accounts share one budget.
-		// Unparseable numbers skip the limiter; the service rejects them with a 400 and sends nothing.
-		if normalizedPhone, normalizeErr := phone.Normalize(decoded.Phone, phoneDefaultRegion); normalizeErr == nil {
-			if !authPhoneSendLimiter.Allow("phone:" + normalizedPhone.E164) {
-				writeTooManyRequests(responseWriter, "Too many codes requested for this phone, try again later.", time.Hour)
-				return
-			}
-		}
-
 		pending, err := authService.RegisterPending(request.Context(), finsightAuth.RegisterInput{
 			Email:                     normalizedEmail,
 			Password:                  decoded.Password,
@@ -250,7 +241,10 @@ func authLoginPOST(authService *finsightAuth.Service) http.HandlerFunc {
 			return
 		}
 
-		result, err := authService.LoginWithChallenge(request.Context(), normalizedEmail, decoded.Password)
+		// The hourly SMS budget is spent only when a code is about to be sent, so password-only
+		// logins (legacy and demo accounts) and wrong passwords never count against it.
+		spendSMSBudget := func() bool { return authSMSSendIPLimiter.Allow(ipRateLimitKey(request)) }
+		result, err := authService.LoginWithSendGate(request.Context(), normalizedEmail, decoded.Password, spendSMSBudget)
 		if err != nil {
 			writeChallengeFlowError(responseWriter, "auth login", err)
 			return
