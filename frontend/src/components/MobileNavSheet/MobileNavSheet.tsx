@@ -126,18 +126,21 @@ export const MobileNavSheet = ({ items, ariaLabel, roomy = false, open, onOpenCh
           ? 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10'
           : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/10',
     ].join(' ')
-    const handleChosen = () => closeAndReturnFocus()
+    // Route links move focus to the destination (the dashboard focuses its heading); anchors stay on the page.
+    const handleAnchorChosen = () => closeAndReturnFocus()
+    const handleLinkChosen = () => setOpen(false)
 
     return (
       <li key={item.label}>
         {item.to.includes('#') ? (
-          <a href={item.to} onClick={handleChosen} className={className}>
+          <a href={item.to} onClick={handleAnchorChosen} className={className}>
             {item.label}
           </a>
         ) : (
           <Link
             to={item.to}
-            onClick={handleChosen}
+            state={{ focusHeading: true }}
+            onClick={handleLinkChosen}
             aria-current={current ? 'page' : undefined}
             className={className}
           >

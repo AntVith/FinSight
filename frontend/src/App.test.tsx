@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { App, AppRoutesTree } from './App'
 import type { FakeAuthSession } from './test/authSession'
 import { server } from './test/server'
 import { ThemeProvider } from './context/ThemeContext'
+import { installViewport, resetViewport } from './test/viewport'
 
 const session = vi.hoisted(
   (): FakeAuthSession => ({
@@ -44,6 +45,8 @@ const renderAt = (path: string) =>
   )
 
 describe('App routing', () => {
+  afterEach(() => resetViewport())
+
   beforeEach(() => {
     session.authenticatedUser = null
     session.sessionBootstrapFinished = true
@@ -120,6 +123,29 @@ describe('App routing', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(session.signOutAndClearStoredSession).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('heading', { level: 1, name: /Ditch the spreadsheets/ })).toBeInTheDocument()
+  })
+
+  it('moves focus to the new page heading when a mobile menu row is chosen', async () => {
+    const user = userEvent.setup()
+    installViewport(390)
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    renderAt('/dashboard')
+    await screen.findByRole('heading', { level: 1, name: 'Overview' })
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('link', { name: 'Transactions' }))
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Transactions' })
+    expect(heading).toHaveFocus()
+    expect(screen.queryByRole('navigation', { name: 'Dashboard sections' })).not.toBeInTheDocument()
+  })
+
+  it('leaves focus on the tab when a desktop tab is clicked', async () => {
+    const user = userEvent.setup()
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    renderAt('/dashboard')
+    await screen.findByRole('heading', { level: 1, name: 'Overview' })
+    await user.click(screen.getByRole('link', { name: 'Accounts' }))
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Accounts' })
+    expect(heading).not.toHaveFocus()
   })
 
   it('renders the connect page for signed-in users', () => {
