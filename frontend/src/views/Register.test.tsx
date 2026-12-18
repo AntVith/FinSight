@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FakeAuthSession } from '../test/authSession'
 import type { ChallengeResponse } from '../types'
 import { Register } from './Register'
+import { WRONG_CODE_MESSAGE } from '../components/PhoneCodeStep/phoneCodeCopy'
 
 interface SignupSession extends FakeAuthSession {
   verifySignupCode: ReturnType<typeof vi.fn>
@@ -273,7 +274,7 @@ describe('Register', () => {
     })
 
     it.each([
-      [400, 'That code is not right or has expired.'],
+      [400, WRONG_CODE_MESSAGE],
       [429, 'Too many attempts. Try again later.'],
     ])('explains a %i verify failure and stays on the step', async (status, copy) => {
       const user = userEvent.setup()

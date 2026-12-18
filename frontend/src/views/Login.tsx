@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { PhoneCodeStep } from '../components/PhoneCodeStep/PhoneCodeStep'
+import { WRONG_CODE_MESSAGE } from '../components/PhoneCodeStep/phoneCodeCopy'
 import { useAuthenticatedSession } from '../context/AuthContext'
 import type { ChallengeResponse } from '../types'
 import { sanitizePostAuthReturnPath } from '../utils/sanitizeReturnPath'
@@ -70,7 +71,7 @@ export const Login = () => {
       }
       navigate(resolvedPostAuthDestination, { replace: true })
     } catch {
-      setCodeFailureExplanation('That code is not correct or has expired.')
+      setCodeFailureExplanation(WRONG_CODE_MESSAGE)
     } finally {
       setCodeVerificationBusy(false)
     }

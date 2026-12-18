@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getProfile, startAddPhone, verifyAddPhone } from '../../api/client'
 import type { ProfileResponse } from '../../types'
 import { AddPhonePrompt } from './AddPhonePrompt'
+import { WRONG_CODE_MESSAGE } from '../PhoneCodeStep/phoneCodeCopy'
 
 vi.mock('../../api/client', () => ({
   getProfile: vi.fn(),
@@ -166,7 +167,7 @@ describe('AddPhonePrompt', () => {
     await enterNumberAndSend(user)
     await user.type(await screen.findByLabelText('Verification code'), '000000')
     await user.click(screen.getByRole('button', { name: 'Verify' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('wrong or has expired')
+    expect(await screen.findByRole('alert')).toHaveTextContent(WRONG_CODE_MESSAGE)
     expect(screen.getByLabelText('Verification code')).toBeInTheDocument()
   })
 

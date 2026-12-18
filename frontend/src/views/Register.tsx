@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { PhoneCodeStep } from '../components/PhoneCodeStep/PhoneCodeStep'
+import { WRONG_CODE_MESSAGE } from '../components/PhoneCodeStep/phoneCodeCopy'
 import { useAuthenticatedSession } from '../context/AuthContext'
 import type { ChallengeResponse } from '../types'
 
@@ -106,7 +107,7 @@ const verifyFailureCopy = (failure: unknown): string => {
   switch (statusOf(failure)) {
     case 400:
     case 401:
-      return 'That code is not right or has expired.'
+      return WRONG_CODE_MESSAGE
     case 429:
       return 'Too many attempts. Try again later.'
     default:
@@ -411,7 +412,7 @@ export const Register = () => {
                 </label>
               </div>
               <span className={reasonClass}>
-                We text a code to confirm it is you and to secure your account
+                We text a code to confirm it is you and to secure your account.
               </span>
               {fieldErrors.phone && <span className={errorClass}>{fieldErrors.phone}</span>}
             </div>

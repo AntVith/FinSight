@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PhoneCodeStep } from './PhoneCodeStep'
+import { WRONG_CODE_MESSAGE } from './phoneCodeCopy'
 
 interface RenderOptions {
   loading?: boolean
@@ -87,8 +88,8 @@ describe('PhoneCodeStep', () => {
   })
 
   it('shows loading and error states', () => {
-    renderStep({ loading: true, errorMessage: 'That code is not right or has expired.' })
+    renderStep({ loading: true, errorMessage: WRONG_CODE_MESSAGE })
     expect(screen.getByRole('button', { name: 'Verifying…' })).toBeDisabled()
-    expect(screen.getByRole('alert')).toHaveTextContent('That code is not right or has expired.')
+    expect(screen.getByRole('alert')).toHaveTextContent(WRONG_CODE_MESSAGE)
   })
 })

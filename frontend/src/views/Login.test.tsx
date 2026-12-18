@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FakeAuthSession } from '../test/authSession'
 import type { AuthTokenEnvelopeResponse, ChallengeResponse } from '../types'
 import { Login } from './Login'
+import { WRONG_CODE_MESSAGE } from '../components/PhoneCodeStep/phoneCodeCopy'
 
 interface LoginSession extends FakeAuthSession {
   verifyLoginCode: ReturnType<typeof vi.fn>
@@ -214,7 +215,7 @@ describe('Login', () => {
       await user.type(screen.getByLabelText('Verification code'), '000000')
       await user.click(screen.getByRole('button', { name: 'Verify' }))
       expect(
-        await screen.findByText('That code is not correct or has expired.'),
+        await screen.findByText(WRONG_CODE_MESSAGE),
       ).toBeInTheDocument()
       expect(screen.queryByText(/arrived at/)).not.toBeInTheDocument()
     })

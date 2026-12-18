@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { getProfile, startAddPhone, verifyAddPhone } from '../../api/client'
 import { useAuthenticatedSession } from '../../context/AuthContext'
 import { PhoneCodeStep } from '../PhoneCodeStep/PhoneCodeStep'
+import { WRONG_CODE_MESSAGE } from '../PhoneCodeStep/phoneCodeCopy'
 
 type Stage = 'hidden' | 'prompt' | 'number' | 'code'
 
@@ -106,7 +107,7 @@ export const AddPhonePrompt = () => {
         setStage('hidden')
         return
       }
-      setErrorMessage(failureCopy(failure, 'That code is wrong or has expired. Try again or resend it.'))
+      setErrorMessage(failureCopy(failure, WRONG_CODE_MESSAGE))
     } finally {
       setBusy(false)
     }
