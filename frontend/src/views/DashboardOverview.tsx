@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 
 import { BudgetsCard } from '../components/BudgetsCard/BudgetsCard'
 import { CheckInCard } from '../components/CheckInCard/CheckInCard'
@@ -7,6 +7,7 @@ import { InsightHistoryList } from '../components/InsightHistoryList/InsightHist
 import { InsightRegionalSkeletonFence } from '../components/InsightSkeleton/InsightSkeleton'
 import { MoneyFlowSparkRibbon } from '../components/MoneyFlowSparkRibbon/MoneyFlowSparkRibbon'
 import { NetWorthCard } from '../components/NetWorthCard/NetWorthCard'
+import { OverviewEmptyState } from '../components/OverviewEmptyState/OverviewEmptyState'
 import { OverviewKpiStrip } from '../components/OverviewKpiStrip/OverviewKpiStrip'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
 import { SpendingByMonthCard } from '../components/SpendingByMonthCard/SpendingByMonthCard'
@@ -18,7 +19,7 @@ import { useLastVisit } from '../hooks/useLastVisit'
 import { buildCheckIn, buildOverBudgetAlert } from '../utils/checkIn'
 import { computeNetWorth, netWorthDeltaSince } from '../utils/netWorth'
 import { computeOverviewKpis } from '../utils/overviewMetrics'
-import { deriveSpendingBucketsFromLedger } from '../utils/spendingFromTransactions'
+import { deriveSpendingBucketsFromLedger, NON_SPEND_CATEGORIES } from '../utils/spendingFromTransactions'
 
 const insightPhaseMarqueePhrases = [
   'Reviewing your spending…',
@@ -43,7 +44,8 @@ export const DashboardOverview = () => {
   const [now] = useState(() => new Date())
   const baseline = useLastVisit()
   const refreshStamp = lastSyncedAt?.getTime() ?? null
-  const budgets = useBudgetSummary(refreshStamp)
+  const budgetState = useBudgetSummary(refreshStamp)
+  const budgetSummary = budgetState.status === 'ready' ? budgetState.summary : null
 
   const spendingRibbonFromLedgerOnly = useMemo(
     () => deriveSpendingBucketsFromLedger(transactionsLedger).slice(0, 8),
@@ -53,10 +55,7 @@ export const DashboardOverview = () => {
   const spendingCategoriesDerivedFromAi = useMemo(() => {
     if (!insightRendered) return []
     return insightRendered.TopCategories.filter(
-      (row) =>
-        !row.category.includes('INCOME') &&
-        !row.category.includes('TRANSFER_IN') &&
-        row.total_amount > 0
+      (row) => !NON_SPEND_CATEGORIES.includes(row.category) && row.total_amount > 0
     )
   }, [insightRendered])
 
@@ -71,62 +70,25 @@ export const DashboardOverview = () => {
         now,
         baseline,
         transactions: transactionsLedger,
-        budgets: budgets.summary,
+        budgets: budgetSummary,
         netWorthDelta:
           baseline === null || accountsLedger.length === 0
             ? null
             : netWorthDeltaSince(accountsLedger, transactionsLedger, baseline, now),
         netWorthCurrent: accountsLedger.length === 0 ? null : computeNetWorth(accountsLedger).netWorth,
       }),
-    [now, baseline, transactionsLedger, accountsLedger, budgets.summary]
+    [now, baseline, transactionsLedger, accountsLedger, budgetSummary]
   )
-  const overBudgetAlert = useMemo(() => buildOverBudgetAlert(budgets.summary), [budgets.summary])
+  const overBudgetAlert = useMemo(() => buildOverBudgetAlert(budgetSummary), [budgetSummary])
   const kpis = useMemo(
-    () => computeOverviewKpis(accountsLedger, transactionsLedger, budgets.summary, now),
-    [accountsLedger, transactionsLedger, budgets.summary, now]
+    () => computeOverviewKpis(accountsLedger, transactionsLedger, budgetSummary, now),
+    [accountsLedger, transactionsLedger, budgetSummary, now]
   )
   const checkInState =
-    ledgerShellBusy || budgets.status === 'loading' ? 'loading' : checkIn.sentence === null ? 'error' : 'ready'
+    ledgerShellBusy || budgetState.status === 'loading' ? 'loading' : checkIn.sentence === null ? 'error' : 'ready'
   const trendRefreshKey = `${insightRendered?.ID ?? 'none'}-${refreshStamp ?? 'none'}`
 
-  if (transactionsLedger.length === 0) {
-    return (
-      <section className="relative overflow-hidden rounded-[2rem] border border-gray-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.03] backdrop-blur px-8 py-14 sm:px-14">
-        <div aria-hidden className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-brand-500/30 to-transparent blur-3xl" />
-        <div aria-hidden className="absolute -bottom-32 -left-20 w-80 h-80 rounded-full bg-gradient-to-tr from-brand-600/20 via-brand-400/15 to-transparent blur-3xl" />
-        <div className="relative max-w-2xl mx-auto text-center space-y-6">
-          <span
-            aria-hidden
-            className="inline-grid place-items-center w-14 h-14 rounded-2xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15"
-          >
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 17l5-5 4 4 8-8" />
-              <path d="M14 8h6v6" />
-            </svg>
-          </span>
-          <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-brand-700 dark:text-brand-300 mb-3">
-              Get started
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">
-              Connect a bank to see your dashboard
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-3 max-w-xl mx-auto">
-              Link an account to populate your summary, spending charts, and AI insights.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/connect"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold shadow-xl shadow-brand-700/30 hover:brightness-110 transition"
-            >
-              Connect bank
-            </Link>
-          </div>
-        </div>
-      </section>
-    )
-  }
+  if (transactionsLedger.length === 0) return <OverviewEmptyState />
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -137,14 +99,14 @@ export const DashboardOverview = () => {
         </p>
       )}
 
-      <CheckInCard state={checkInState} checkIn={checkIn} alert={overBudgetAlert} onRetry={budgets.reload} />
+      <CheckInCard state={checkInState} checkIn={checkIn} alert={overBudgetAlert} onRetry={budgetState.reload} />
 
-      <OverviewKpiStrip kpis={kpis} ledgerLoading={ledgerShellBusy} budgetsStatus={budgets.status} />
+      <OverviewKpiStrip kpis={kpis} ledgerLoading={ledgerShellBusy} budgetsStatus={budgetState.status} />
 
       <NetWorthCard accounts={accountsLedger} transactions={transactionsLedger} now={now} loading={ledgerShellBusy} />
 
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 items-start">
-        <BudgetsCard status={budgets.status} summary={budgets.summary} now={now} onRetry={budgets.reload} />
+        <BudgetsCard status={budgetState.status} summary={budgetSummary} now={now} onRetry={budgetState.reload} />
         <SpendingByMonthCard refreshKey={trendRefreshKey} now={now} />
       </div>
 

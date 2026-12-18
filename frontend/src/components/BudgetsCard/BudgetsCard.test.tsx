@@ -59,6 +59,18 @@ describe('BudgetsCard', () => {
     expect(screen.getAllByText('On track').length).toBeGreaterThan(0)
   })
 
+  it('shows cents on the chip for an overage under one dollar, never "$0"', () => {
+    renderCard({
+      summary: {
+        month: '2026-06',
+        unbudgeted_spent: 0,
+        budgets: [line({ category_primary: 'TRAVEL', monthly_limit: 100, spent: 100.3, percent_used: 100, status: 'over' })],
+      },
+    })
+    expect(screen.getByText('Over by $0.30')).toBeInTheDocument()
+    expect(screen.queryByText(/Over by \$0$/)).not.toBeInTheDocument()
+  })
+
   it('shows the unbudgeted total and a Manage budgets link', () => {
     renderCard({ summary })
     expect(screen.getByText('Not in a budget')).toBeInTheDocument()

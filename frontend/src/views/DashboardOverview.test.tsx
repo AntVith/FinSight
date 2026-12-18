@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BudgetLine, BudgetSummary } from '../types'
 import { makeAccount, makeInsight, makeTransaction } from '../test/fixtures'
-import { makeOutletContext, renderWithOutletContext } from '../test/outlet'
+import { makeOutletContext, outletTree, renderWithOutletContext } from '../test/outlet'
 import { server } from '../test/server'
 import { DashboardOverview } from './DashboardOverview'
 
@@ -47,8 +47,8 @@ const ledger = [
 describe('DashboardOverview', () => {
   it('prompts to connect a bank when the ledger is empty, with no check-in card', () => {
     renderWithOutletContext(<DashboardOverview />, makeOutletContext())
-    expect(screen.getByText('Connect a bank to see your dashboard')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Connect bank' })).toHaveAttribute('href', '/connect')
+    expect(screen.getByText('Connect an account to see your money here.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Connect an account' })).toHaveAttribute('href', '/connect')
     expect(screen.queryByRole('region', { name: 'Check-in' })).not.toBeInTheDocument()
   })
 
@@ -172,5 +172,48 @@ describe('DashboardOverview', () => {
     await waitFor(() => expect(window.localStorage.getItem('finsight.visit.7')).not.toBeNull())
     expect(Object.keys(window.localStorage)).toEqual(['finsight.visit.7'])
     expect(window.localStorage.getItem('finsight.visit.7')).not.toContain('fake@example.com')
+  })
+
+  it('keeps transfers and loan payments out of the AI category ribbon', async () => {
+    renderWithOutletContext(
+      <DashboardOverview />,
+      makeOutletContext({
+        transactionsLedger: ledger,
+        insightRendered: makeInsight({
+          TopCategories: [
+            { category: 'LOAN_PAYMENTS', total_amount: 400, count: 1 },
+            { category: 'TRANSFER_OUT', total_amount: 300, count: 1 },
+            { category: 'TRAVEL', total_amount: 75, count: 2 },
+          ],
+        }),
+      })
+    )
+    const breakdown = await screen.findByRole('list', { name: 'Category breakdown' })
+    expect(breakdown).toHaveTextContent('Travel')
+    expect(breakdown).not.toHaveTextContent('Loan Payments')
+    expect(breakdown).not.toHaveTextContent('Transfer Out')
+  })
+
+  it('drops the alert row while budgets refetch after Update data', async () => {
+    useBudgets([budgetLine('ENTERTAINMENT', 100, 112, 'over')])
+    const context = makeOutletContext({ transactionsLedger: ledger, accountsLedger: [makeAccount()] })
+    const { rerender } = renderWithOutletContext(<DashboardOverview />, context)
+    expect(await screen.findByRole('group', { name: 'Budget alert' })).toBeInTheDocument()
+
+    let releaseBudgets: () => void = () => {}
+    const gate = new Promise<void>((resolve) => {
+      releaseBudgets = resolve
+    })
+    server.use(
+      http.get(`${API}/api/budgets`, async () => {
+        await gate
+        return HttpResponse.json({ month: '2026-12', unbudgeted_spent: 0, budgets: [] })
+      })
+    )
+    rerender(outletTree(<DashboardOverview />, { ...context, lastSyncedAt: new Date('2026-12-18T10:00:00') }))
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Budget alert' })).not.toBeInTheDocument())
+    releaseBudgets()
+    await screen.findByText('Not set')
+    expect(screen.queryByRole('group', { name: 'Budget alert' })).not.toBeInTheDocument()
   })
 })
