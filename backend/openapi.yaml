@@ -36,6 +36,8 @@ tags:
     description: Monthly category budgets and spend pace
   - name: auth
     description: Registration with phone verification, login with SMS 2FA, and token rotation
+  - name: profile
+    description: Signed-in user profile, optional profile answers, and adding a verified phone
 
 paths:
   /api/auth/register:
@@ -713,6 +715,160 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/profile:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Read the signed-in user's profile
+      description: |
+        Owner only: the user id always comes from the access token. The date of
+        birth is never returned; the response carries the derived `age` and
+        `age_bracket` instead (null when no date of birth is stored, as for
+        legacy accounts). The phone is returned masked only.
+        `show_profile_prompt` is true when `profile_prompt_skip_count` is below 2,
+        no profile answer is stored yet, and the phone is verified.
+      responses:
+        '200':
+          description: The profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Save optional profile answers, or record a skipped prompt
+      description: |
+        Partial update: omitted fields are unchanged. All values are validated
+        against the enums below before anything is written; any failure returns
+        400 and stores nothing. Profile answers (`employment_status`,
+        `income_range`, `referral_source`, `financial_goals`) are accepted only
+        when `age_consent_personalization` is true, either sent in the same
+        request or already stored; otherwise 400. Sending
+        `age_consent_personalization: false` withdraws consent and clears stored
+        answers. `skipped: true` increments `profile_prompt_skip_count` (capped
+        at 2) and stores nothing else; every other field in that request is
+        ignored. The enum values are proposed and pending product approval.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: The profile after the update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/profile/phone:
+    post:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Start adding a phone number to an account that has none verified
+      description: |
+        For legacy accounts without a verified phone. Texts a 6-digit code (hashed
+        at rest, valid 10 minutes, 5 attempts) to the number. The number is not
+        saved to the account until `POST /api/profile/phone/verify` succeeds. Call
+        again with the same number to resend (30 second cooldown, 5 sends per
+        phone per hour). Returns 409 when the account already has a verified phone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  description: US or Canadian number in any common format
+                  example: '(212) 555-0100'
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddPhoneStarted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The account already has a verified phone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/profile/phone/verify:
+    post:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Confirm the code and verify the new phone
+      description: |
+        Saves the phone to the account and marks it verified. A wrong, expired,
+        used or locked code returns one generic 400 (never 401, so the client's
+        token refresh is not triggered). Returns 409 when the account already has
+        a verified phone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone:
+                  type: string
+                  description: The same number sent to the start call
+                  example: '(212) 555-0100'
+                code:
+                  type: string
+                  example: '123456'
+      responses:
+        '200':
+          description: Phone verified; the updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The account already has a verified phone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -805,6 +961,110 @@ components:
         code:
           type: string
           example: '123456'
+    EmploymentStatus:
+      type: string
+      enum: [employed_full_time, employed_part_time, self_employed, student, retired, unemployed, other, prefer_not_to_say]
+    IncomeRange:
+      type: string
+      description: Range only, never an exact figure
+      enum: [under_25k, 25k_50k, 50k_75k, 75k_100k, 100k_150k, 150k_plus, prefer_not_to_say]
+    ReferralSource:
+      type: string
+      enum: [search, friend_or_family, social_media, news_or_blog, app_store, other]
+    FinancialGoal:
+      type: string
+      enum: [save_emergency_fund, pay_off_debt, save_for_home, save_for_retirement, invest, budget_better, track_spending, build_credit]
+    Profile:
+      type: object
+      required: [first_name, last_name, email, masked_phone, phone_verified, age, age_bracket, age_consent_personalization, marketing_consent, employment_status, income_range, referral_source, financial_goals, profile_prompt_skip_count, profile_completed, show_profile_prompt]
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        masked_phone:
+          type: string
+          nullable: true
+          example: '***-***-0100'
+        phone_verified:
+          type: boolean
+        age:
+          type: integer
+          nullable: true
+          description: Whole years derived from the stored date of birth at read time; the date itself is never returned
+        age_bracket:
+          type: string
+          nullable: true
+          enum: [18-24, 25-34, 35-44, 45-54, 55-64, 65+, under-18]
+        age_consent_personalization:
+          type: boolean
+        marketing_consent:
+          type: boolean
+        employment_status:
+          allOf:
+            - $ref: '#/components/schemas/EmploymentStatus'
+          nullable: true
+        income_range:
+          allOf:
+            - $ref: '#/components/schemas/IncomeRange'
+          nullable: true
+        referral_source:
+          allOf:
+            - $ref: '#/components/schemas/ReferralSource'
+          nullable: true
+        financial_goals:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FinancialGoal'
+        profile_prompt_skip_count:
+          type: integer
+          minimum: 0
+          maximum: 2
+        profile_completed:
+          type: boolean
+          description: True once any profile answer is stored
+        show_profile_prompt:
+          type: boolean
+          description: True when skip count is below 2, the profile is not completed, and the phone is verified
+    ProfileUpdate:
+      type: object
+      description: All fields optional; omitted fields are unchanged
+      properties:
+        employment_status:
+          $ref: '#/components/schemas/EmploymentStatus'
+        income_range:
+          $ref: '#/components/schemas/IncomeRange'
+        referral_source:
+          $ref: '#/components/schemas/ReferralSource'
+        financial_goals:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FinancialGoal'
+        age_consent_personalization:
+          type: boolean
+        skipped:
+          type: boolean
+          description: When true, only the skip counter changes and other fields are ignored
+    AddPhoneStarted:
+      type: object
+      required: [masked_phone, code_expires_in_seconds, resend_available_in_seconds, voip_warning]
+      properties:
+        masked_phone:
+          type: string
+          example: '***-***-0100'
+        code_expires_in_seconds:
+          type: integer
+          example: 600
+        resend_available_in_seconds:
+          type: integer
+          example: 30
+        voip_warning:
+          type: boolean
     ChallengeEnvelope:
       type: object
       required: [status, purpose, challenge_token, factor_type, masked_phone, code_expires_in_seconds, resend_available_in_seconds, voip_warning]
