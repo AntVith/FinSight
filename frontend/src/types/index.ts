@@ -287,3 +287,55 @@ export interface SpendingMonthBar {
   projected: number | null
   categories: InsightTrendCategory[]
 }
+
+export type TrackId = 'money_foundations' | 'taxes_and_programs'
+
+export interface Track {
+  id: TrackId
+  title: string
+  summary: string
+}
+
+/** A dated figure. Lesson prose references facts by id and never hardcodes figures. */
+export interface KeyFact {
+  label: string
+  value: string
+  taxYear: number
+  sourceUrl: string
+}
+
+export interface QuizQuestion {
+  prompt: string
+  options: string[]
+  correctIndex: number
+  explanation: string
+}
+
+export interface LessonSource {
+  label: string
+  url: string
+}
+
+export interface Lesson {
+  id: string
+  title: string
+  track: TrackId
+  /** Fixed XP awarded once on first completion. */
+  xp: number
+  /** Paragraphs. May contain `{{fact:<id>}}` tokens resolved from the facts module. */
+  body: string[]
+  factIds: string[]
+  quiz: QuizQuestion[]
+  sources: LessonSource[]
+  taxYear: number
+  /** ISO date (YYYY-MM-DD). */
+  lastReviewed: string
+}
+
+export type IncomeBand = 'under_2k' | '2k_4k' | '4k_6k' | '6k_9k' | '9k_plus'
+
+export interface LearnProfile {
+  income_band: IncomeBand | null
+  has_children: boolean | null
+  has_student_loans: boolean | null
+}
