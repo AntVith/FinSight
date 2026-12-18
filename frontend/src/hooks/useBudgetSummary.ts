@@ -22,6 +22,8 @@ export const useBudgetSummary = (refreshKey: number | null): BudgetSummaryState 
     let cancelled = false
     const handle = window.setTimeout(() => {
       void (async () => {
+        // A refetch drops the old summary so stale budgets never drive the alert or the check-in.
+        setSummary(null)
         setStatus('loading')
         try {
           const loaded = await fetchBudgets()
