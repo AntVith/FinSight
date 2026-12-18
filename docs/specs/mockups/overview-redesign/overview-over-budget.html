@@ -6,8 +6,8 @@
 <title>FinSight overview mockup, over-budget state and status palette</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
-/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
---acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
+/* Accent tokens (Lagoon teal, locked): the only block to edit to recolor. */
+--acc:#0b7285;--acc-strong:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#ffffff;--acc-dark:#5cd0e6;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
@@ -127,10 +127,10 @@ h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
   <aside class="key" aria-label="Design note: status palette">
     <h3>Design note: status palette (not part of the app)</h3>
     <div class="kg">
-      <div><div class="t">On track</div><span class="chip ok" style="margin:0">On track</span><div class="bar"><i style="width:48%"></i></div><p>Neutral chip, brand accent bar. The accent means progress, never "good". Text #3A3A3C on #F0F0F3, 10.0 to 1.</p></div>
+      <div><div class="t">On track</div><span class="chip ok" style="margin:0">On track</span><div class="bar"><i style="width:48%"></i></div><p>Neutral chip, lagoon bar. The accent means progress, never "good". Text #3A3A3C on #F0F0F3, 10.0 to 1.</p></div>
       <div><div class="t">Pace warning</div><span class="chip w" style="margin:0">On pace to go over</span><div class="bar"><i style="width:65%;background:var(--warn-bar)"></i></div><p>Amber. Text #92400E on #FEF3C7, 6.4 to 1. Bar #D97706 on white, 3.2 to 1.</p></div>
       <div><div class="t">Over</div><span class="chip b" style="margin:0">Over by $48</span><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div><p>Red plus a soft red row tint. Text #B91C1C on #FEE2E2, 5.3 to 1. Bar #DC2626 on white, 4.8 to 1.</p></div>
-      <div><div class="t">Positive change</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span><p>Ink text with a small accent arrow. No green. A negative change uses a gray down arrow, not red, so red keeps one meaning: over a limit. The check-in line says "down $180" in plain ink.</p></div>
+      <div><div class="t">Positive change</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span><p>Ink text with a small lagoon arrow. No green. A negative change uses a gray down arrow, not red, so red keeps one meaning: over a limit. The check-in line says "down $180" in plain ink.</p></div>
       <div><div class="t">Insight dots</div><p style="margin-top:0"><span class="swatch" style="background:var(--warn-bar)"></span>Needs attention<br><span class="swatch" style="background:#8e8e93"></span>Steady<br><span class="swatch" style="background:var(--acc-strong)"></span>New or informational</p></div>
     </div>
   </aside>

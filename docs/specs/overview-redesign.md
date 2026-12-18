@@ -1,98 +1,70 @@
 # Spec: Overview redesign
 
 - Slug: overview-redesign
-- Status: draft (revision 3: ten accent colors, check-in line at the top)
-- Mockups (open in a browser): `docs/specs/mockups/overview-redesign/` : `overview.html` (1280), `overview-mobile.html` (390), `overview-empty.html`, `overview-loading.html`, `overview-over-budget.html` (also shows the status palette), `overview-checkin-states.html` (the check-in line: collapsed, expanded, first visit, loading, failure, mobile), `chrome-states.html` (Update data states, account menu, future slots). Colors: `docs/specs/mockups/colors/colors.html`. Index: `docs/specs/mockups/README.md`.
+- Status: draft (revision 4: lagoon locked, mobile hamburger menu replaces the bottom tab bar)
+- Mockups (open in a browser): `docs/specs/mockups/overview-redesign/` : `overview.html` (1280), `overview-mobile.html` (390, working Menu button), `mobile-nav.html` (menu closed, open on Overview, open on Budgets, the landing menu, interaction rules), `overview-empty.html`, `overview-loading.html`, `overview-over-budget.html` (also shows the status palette), `overview-checkin-states.html` (collapsed, expanded, first visit, loading, failure, mobile), `chrome-states.html` (Update data states, account menu, future slots). Index: `docs/specs/mockups/README.md`.
 - Supersedes the Overview half of `docs/specs/landing-overview-redesign.md`. Landing is `docs/specs/landing-redesign.md`.
 
+## Decisions (made by the human)
+- Headline for the landing is locked: "Personal finance, simplified." (see the landing spec).
+- Accent color locked: Lagoon teal. The token table and contrast check are below.
+- The check-in line above the KPI tiles and all its states are approved as they are.
+- Update data stays in the sub-header row, next to the tabs on desktop (the human liked it there).
+- The raw email in the header is replaced by a user icon button that opens a dropdown (email, Log out), built to grow.
+- Mobile navigation is a hamburger (three-bar) menu button that opens a list of the views, replacing the earlier bottom tab bar idea.
+- In scope: a net worth card, a budgets card, a cleaner Spending by month chart, and the one-line check-in above the KPI tiles.
+
 ## Problem
-The Overview has no net worth view and no budgets, though budgets now exist (`DashboardBudgets.tsx`, `GET /api/budgets`). The "Spending by month" chart (`InsightTrendChart`) is a grouped bar chart with five saturated colors per month, an oversized legend, empty months, and an inconsistent "Dec (month to date)" tick. Insights sit in a sticky side column away from the numbers they explain, and nothing tells a returning user what changed since they last looked. The header shows a raw email next to a "Sign out" button, which is noisy and leaves no room to grow.
+The Overview has no net worth view and no budgets, though budgets now exist (`DashboardBudgets.tsx`, `GET /api/budgets`). The "Spending by month" chart (`InsightTrendChart`) is a grouped bar chart with five saturated colors per month, an oversized legend, empty months, and an inconsistent "Dec (month to date)" tick. Insights sit in a sticky side column away from the numbers they explain, and nothing tells a returning user what changed since they last looked. The header shows a raw email next to a "Sign out" button, which is noisy and leaves no room to grow. On a 390px screen the section tabs are the only way to switch views and they scroll out of sight.
 
 ## Goal
-One screen answers: what changed since I last checked in, how much am I worth, am I on track this month. Same clean quality bar as the landing: large numbers, restrained color, generous space. The top of every dashboard page is tidy: a quiet account menu, section tabs, and the Update data control.
+One screen answers: what changed since I last checked in, how much am I worth, am I on track this month. Same clean quality bar as the landing: large numbers, restrained color, generous space. The top of every dashboard page is tidy: a quiet account menu, section navigation (tabs on desktop, a menu on mobile), and the Update data control.
 
 ## Audience
 Signed-in users, including a first-time user with no linked account and a returning user who last visited days ago.
 
 ## Design principles
 1. A one-line check-in first, then numbers: 32px KPI values, a 48px net worth value.
-2. One accent color (chosen from the ten below). The accent means brand and progress, never "good". Status colors are separate and always paired with a text label.
+2. One accent color (Lagoon teal). The accent means brand and progress, never "good". Status colors are separate and always paired with a text label.
 3. One series, one idea per chart; no legends with more than three entries.
 4. Every card has designed loading, empty, and error states.
 5. Cards are white, 20px radius, on a light gray page; no heavy borders.
 
-## Accent color: ten directions
-The human rejected mint and the earlier blue. Ten genuinely different directions are compared live in `docs/specs/mockups/colors/colors.html` (one card per color: hero headline with both buttons, a KPI tile, budget bars with one over-budget row, the net worth line, the spending bars with the dashed on-pace bar, active tab pill, Update data button, account avatar, a black closing strip, a swatch row). All cards share one stylesheet and differ only in eight custom properties.
-
-### Token set (the same eight tokens for every color)
-| Token | Role |
-| --- | --- |
-| `accent` | Fill for primary buttons, active tab pill, active range segment, Update data button, avatar, logo tile |
-| `on-accent` | Text and icons on `accent` (white for dark fills, near-black `#0B0E1A` for light fills) |
-| `accent-strong` | Lines and marks that must be seen on white: chart line, current-month bar, progress fill, focus ring (3 to 1 or better) |
-| `accent-soft` | Washes: read-only note, busy button background, selected rows |
-| `accent-tint` | Past-month bars, "Everything else" bar (decorative; values are printed) |
-| `accent-ink` | Text and links on white or gray: "Manage budgets", eyebrows, "Since Dec 11" label, small arrows (4.5 to 1 or better) |
-| `accent-dark` | Primary button fill and link text on black or dark surfaces, including the landing closing section and dark mode |
-| `on-accent-dark` | Text on `accent-dark` |
-
-### The ten options
-| # | Name | Mood and who it suits | accent / on-accent | strong | ink | soft | tint | accent-dark |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Deep indigo | Focused, trustworthy; a classic finance feel, closest to the current app | `#4F46E5` / `#FFFFFF` | `#4F46E5` | `#4338CA` | `#EEF0FF` | `#C7CBFA` | `#A5A8FF` |
-| 2 | Ultraviolet | Modern, confident, a little premium; a distinctive product, not a bank | `#7C3AED` / `#FFFFFF` | `#7C3AED` | `#6D28D9` | `#F3EEFF` | `#D9C9FB` | `#C4A8FF` |
-| 3 | Coral | Warm, friendly, energetic; lifestyle-led audiences | `#FF6B57` / `#0B0E1A` | `#F0553F` | `#BB3624` | `#FFEDE9` | `#FFC2B8` | `#FF6B57` |
-| 4 | Amber gold | Optimistic, wealth, warmth; premium savings positioning | `#F5B301` / `#0B0E1A` | `#B77900` | `#8A5A00` | `#FFF6DB` | `#FBDE8A` | `#F5B301` |
-| 5 | Lagoon teal | Calm, fresh, clear; a deeper cyan cousin of mint | `#0B7285` / `#FFFFFF` | `#0B7285` | `#0B7285` | `#E1F4F8` | `#A9DCE6` | `#5CD0E6` |
-| 6 | Rose | Bold, expressive, personal | `#D6246E` / `#FFFFFF` | `#D6246E` | `#BE185D` | `#FFEAF3` | `#F9B9D3` | `#FF7AB2` |
-| 7 | Forest | Grounded, steady, growth; the classic money color | `#1F6F4A` / `#FFFFFF` | `#1F6F4A` | `#1F6F4A` | `#E6F4EC` | `#A8D5BA` | `#6FD39B` |
-| 8 | Graphite and spark | Restrained and editorial; color appears only on data | `#1D1D1F` / `#FFFFFF` | `#D9480F` (the spark) | `#1D1D1F` | `#F2F2F4` | `#C9C9CE` | `#FFFFFF` (on-accent-dark `#1D1D1F`) |
-| 9 | Cobalt | Electric, techy, assertive; vivid blue | `#0A4DFF` / `#FFFFFF` | `#0A4DFF` | `#0A4DFF` | `#E8EFFF` | `#B3C7FF` | `#6E96FF` |
-| 10 | Plum | Deep, editorial, mature; a quiet upscale feel | `#7A2E65` / `#FFFFFF` | `#9B3F85` | `#7A2E65` | `#F8ECF4` | `#DDB3D1` | `#E7A0D2` |
-
-Unless noted, `on-accent-dark` is `#0B0E1A`.
+## Accent color: Lagoon teal (locked)
+Eight tokens. In code they map onto the Tailwind brand tokens in `frontend/src/index.css` (`@theme`, `--color-brand-*`, currently indigo); components use `brand-*` utilities, never raw hex.
+| Token | Hex | Role |
+| --- | --- | --- |
+| `accent` | `#0B7285` | Fill for primary buttons, active tab pill and active mobile-menu row, active range segment, Update data button, avatar, logo tile |
+| `on-accent` | `#FFFFFF` | Text and icons on `accent` |
+| `accent-strong` | `#0B7285` | Lines and marks that must be seen on white: chart line, current-month bar, progress fill, focus ring |
+| `accent-soft` | `#E1F4F8` | Washes: check-in label pill, read-only note, busy Update data background, selected rows |
+| `accent-tint` | `#A9DCE6` | Past-month bars, "Everything else" bar (decorative; values are printed) |
+| `accent-ink` | `#0B7285` | Text and links on white or gray: "Manage budgets", eyebrows, small arrows |
+| `accent-dark` | `#5CD0E6` | Primary button fill and link text on black or dark surfaces, including dark mode |
+| `on-accent-dark` | `#0B0E1A` | Text on `accent-dark` |
 
 ### Contrast, computed
-WCAG 2.x contrast from the hex values (relative luminance with the sRGB transfer function), rounded to one decimal. This session had no shell, so the figures were worked by hand from the formula; `colors.html` recomputes every ratio in the browser, and where the two differ by 0.1 the page is authoritative. Page gray is `#F5F5F7`, dark page is `#0B0E1A`. Targets: text 4.5 to 1, graphics and focus rings 3 to 1.
-| # | on-accent on accent | ink on white | ink on gray | ink on soft | strong on white | accent-dark on dark page |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 Deep indigo | 6.3 | 7.9 | 7.3 | 7.0 | 6.3 | 8.8 |
-| 2 Ultraviolet | 5.7 | 7.1 | 6.5 | 6.3 | 5.7 | 9.5 |
-| 3 Coral | 6.9 | 5.7 | 5.3 | 5.1 | 3.5 | 6.9 |
-| 4 Amber gold | 10.4 | 5.9 | 5.4 | 5.5 | 3.7 | 10.4 |
-| 5 Lagoon teal | 5.6 | 5.6 | 5.1 | 4.9 | 5.6 | 10.6 |
-| 6 Rose | 4.8 | 6.0 | 5.5 | 5.3 | 4.8 | 8.0 |
-| 7 Forest | 6.1 | 6.1 | 5.6 | 5.4 | 6.1 | 10.5 |
-| 8 Graphite and spark | 16.8 | 16.8 | 15.5 | 15.1 | 4.3 | 19.2 |
-| 9 Cobalt | 6.0 | 6.0 | 5.5 | 5.2 | 6.0 | 6.8 |
-| 10 Plum | 8.7 | 8.7 | 8.0 | 7.6 | 6.1 | 9.5 |
-
-All ten pass every target. On pure black, accent-dark ratios are higher still. `accent-tint` is decorative (about 1.2 to 1.7 on white); every past bar carries a printed value and a tooltip, so meaning never depends on it.
-
-### How each coexists with the status palette
-Status stays fixed: neutral chip for on track, amber (`#92400E` on `#FEF3C7`, bar `#D97706`) for pace warnings, red (`#B91C1C` on `#FEE2E2`, bar `#DC2626`) for over budget. Progress bars on healthy rows use `accent-strong`, so any accent near amber or red muddies the meaning of the bars.
-| # | Line hue vs amber (32 deg) and red (0 deg) | Verdict |
+WCAG 2.x ratios from the hex values (relative luminance with the sRGB transfer function), one decimal. This session had no shell; the figures were worked by hand and the implementation's axe check is the authority. Page gray `#F5F5F7`, dark page `#0B0E1A`. Targets: text 4.5 to 1, graphics and focus rings 3 to 1.
+| Pairing | Ratio | Result |
 | --- | --- | --- |
-| 1 Deep indigo | far from both | Clean. Nearest to the plain blue the human passed on |
-| 2 Ultraviolet | far from both | Clean |
-| 3 Coral | 7 deg from red | Collides with red. Coral bars and links read as "over"; not recommended |
-| 4 Amber gold | 8 deg from amber | Collides with amber. The gold wash matches the pace chip; not recommended |
-| 5 Lagoon teal | far from both | Clean. Closest in family to the rejected mint |
-| 6 Rose | 25 deg from red | Near red. Rose bars next to red over-budget bars invite confusion |
-| 7 Forest | far from both | Low risk. Green implies "good", so on-track bars may be over-read as praise |
-| 8 Graphite and spark | 15 deg from amber, 17 from red | Spark collides. Only works if budget bars stay graphite and the spark is limited to the net worth line, current bar, and focus ring |
-| 9 Cobalt | far from both | Clean, but it is a blue |
-| 10 Plum | 46 deg from red | Low risk. Dark fills make buttons heavy |
+| `on-accent` on `accent` | 5.6 | Pass (4.5) |
+| `accent-ink` on white / on gray / on `accent-soft` | 5.6 / 5.1 / 4.9 | Pass (4.5) |
+| `accent-strong` on white / on gray | 5.6 / 5.1 | Pass (3.0) |
+| `accent-dark` on dark page / on black | 10.6 / 11.6 | Pass |
+| `on-accent-dark` on `accent-dark` | 10.6 | Pass |
+| `accent-tint` on white | 1.5 | Decorative; every past bar has a printed value and a tooltip |
 
-### Ranked top 3 and recommendation
-1. **Ultraviolet.** Clearly neither mint nor plain blue; white text passes on the fill (5.7 to 1); no overlap with amber or red; glows on the black closing section; reads modern and a little premium without shouting. Recommended.
-2. **Lagoon teal.** The cool option: calm, clear, no collisions, and ink equals fill, so the system stays simple. Risk: nearest to the rejected mint family, so confirm on screen.
-3. **Plum.** The editorial option: 8.7 to 1 on its own fill, mature next to black and white layouts, clear of red. Risk: heavy buttons, and it sits in the same family as Ultraviolet, so choose one of the two.
+No pairing is below AA and no token was changed.
 
-Honorable mention: Graphite and spark is the closest to the restraint of apple.com but only works with the bar rule above. The mockups are set to Ultraviolet in one `:root` block per file (`?accent=violet|lagoon|plum` previews the three on `landing.html` and `overview.html`; `docs/specs/mockups/colors/landing-<name>.html` and `overview-<name>.html` open them directly).
+### Lagoon next to the status colors
+- Hue: lagoon is about 190 degrees, amber about 32, red about 0, so it is more than 150 degrees from both.
+- Bars: luminance teal 0.14, red 0.17, amber 0.28. Teal against amber is distinguishable by lightness (about 1.8 to 1). Teal against red is close in lightness (about 1.15 to 1), so for color-blind users they differ mainly by hue. Status therefore never depends on bar color: every row carries a text chip, over rows are full width with a soft red tint and the amount ("$112 / $100"), and warning rows show the projection.
+- Neutral On track chip (achromatic gray) versus lagoon: the chip is gray text on a gray pill, the lagoon pills (check-in label) are teal text on a pale teal pill, so they do not blur. The first-visit "Today" label uses the neutral pill.
+- Lagoon is darker and bluer than the rejected mint family.
 
-### Implementation
-Single place to change: the Tailwind brand tokens in `frontend/src/index.css` (`@theme`, `--color-brand-*`, currently indigo). Map the eight tokens onto brand steps (for example 100 = soft, 300 = tint, 500 = accent, 600 = strong, 700 = ink, plus two entries for the dark pair); engineering chooses names. Components must reference `brand-*` utilities, not raw hex, so the later swap is one edit. Changing the tokens recolors every page, so implementation must audit existing `text-white` on `bg-brand-*` fills (Navbar, Dashboard header, auth pages) and any `to-purple-*` gradients: with a light-fill color white text fails, and with a dark fill near-black text fails. Dark mode: buttons keep `accent` or switch to `accent-dark`; chart lines, links, and focus ring use `accent-dark`; past bars use `accent-dark` at about 30 percent opacity; washes use `accent-dark` at 12 percent.
+Dark mode: buttons keep `accent` or switch to `accent-dark`; chart lines, links, and focus ring use `accent-dark`; past bars use `accent-dark` at about 30 percent opacity; washes use `accent-dark` at 12 percent.
+
+Implementation note: changing the brand tokens recolors every page, so engineering must audit existing `text-white` on `bg-brand-*` fills (Navbar, Dashboard header, auth pages) and any `to-purple-*` gradients. White text on lagoon passes (5.6 to 1), so the audit is mostly about leftover indigo-specific classes.
 
 ## Status palette
 Green is not used anywhere. Budget status uses neutral, amber, and red, plus a text label in every case.
@@ -102,19 +74,20 @@ Green is not used anywhere. Budget status uses neutral, amber, and red, plus a t
 | On pace to go over | Amber chip, `#92400E` on `#FEF3C7` | `#D97706` | Text 6.4 to 1; bar on white 3.2 to 1 |
 | Over by $N | Red chip, `#B91C1C` on `#FEE2E2`, plus a soft red row tint | `#DC2626` | Text 5.3 to 1; bar on white 4.8 to 1 |
 | Positive change (deltas) | Ink text with a small `accent-ink` up arrow, no green | n/a | Ink on white 16 to 1 |
-| Negative change | Plain ink text ("down $180") with a gray down arrow, not red, so red keeps one meaning: over a limit | n/a | n/a |
+| Negative change | Plain ink ("down $180") with a gray down arrow, not red, so red keeps one meaning: over a limit | n/a | n/a |
 | Insight dots | Amber needs attention, gray steady, `accent-strong` new or informational | n/a | Decorative; text carries meaning |
 
 See the design note panel at the bottom of `overview-over-budget.html`.
 
 ## Layout (top to bottom)
 Top of every dashboard page (see "Dashboard chrome" below):
-- **Top bar**: logo, Dashboard and Connect bank links, account menu button, theme toggle.
-- **Sub-header row**: Overview, Transactions, Accounts, Budgets tabs on the left (active tab is an accent pill with `on-accent` text); on the right, "Updated 9:41 AM" and the Update data button.
+- **Top bar, desktop**: logo, Dashboard and Connect bank links, account menu button, theme toggle.
+- **Top bar, mobile (below 768px)**: Menu button, logo, account menu button, theme toggle.
+- **Sub-header row**: desktop shows the Overview, Transactions, Accounts, Budgets tabs on the left (active tab is an accent pill with `on-accent` text) and "Updated 9:41 AM" plus the Update data button on the right. Mobile shows no tabs: only the update time on the left and the Update data button on the right.
 
 Page body:
 1. **Header**: "Overview" title only.
-2. **Check-in line** (new, see below): one sentence since the last visit, above the KPI tiles.
+2. **Check-in line** (see below): one sentence since the last visit, above the KPI tiles.
 3. **KPI strip** (4): Cash, Spent this month (with "on pace" projection), Left in budgets (with days left), Credit owed. "Left in budgets" turns red with "N categories over" when over.
 4. **Net worth** (full width): large value, delta over the range, "Estimated" pill, 3M / 6M / 1Y segmented control, one `accent-strong` line with soft fill and an end-point marker, one-line caveat.
 5. **Budgets** and **Spending by month** side by side (stacked below 1024px). Budgets: total used of total limit with a month-elapsed marker on each bar; up to four lines sorted over, warning, ok then by percent used; status chip text per the palette; spent / limit; projected month end on warning lines; "Manage budgets" link; "Not in a budget" total from `unbudgeted_spent`. Over lines get a soft red tint. Empty: "Set a monthly limit to see how you are pacing." with a button to Budgets. Spending by month: see below.
@@ -123,7 +96,7 @@ Page body:
 
 Over-budget state (`overview-over-budget.html`): when any budget is over, a quiet banner under the KPIs reads "2 budgets are over." with the names and "Review budgets". Hidden when none are over. The check-in line also says "2 budgets are over" in that case; the banner is the call to action, the line is the summary.
 
-## Check-in line
+## Check-in line (approved)
 A single card above the KPI tiles: a pill label "Since Dec 11", one sentence, and a "Details" chevron button that expands three short columns (Spending, Budgets, Net worth) and a link to the Insights card. Example: "You spent $412, dining out is on pace to pass its limit, and net worth is up $1,240." All states are in `overview-checkin-states.html`.
 
 Sentence rules (a fixed template, at most three clauses, in this order; a clause is dropped when its data is missing):
@@ -140,8 +113,8 @@ States:
 - **No linked account**: hidden (the empty-state hero shows instead).
 - **Update data**: clicking it refreshes the data and recomputes the sentence against the same baseline. It does not move the baseline.
 
-### Data decisions for the check-in line
-These need the human. Recommendations are marked.
+### Data decisions for the check-in line (still open)
+Recommendations are marked; the human has not decided these.
 
 **(a) Where the last visit is stored**
 | Option | How | Pros | Cons |
@@ -156,10 +129,10 @@ Flag for the human: `CLAUDE.md` says auth tokens live in `sessionStorage`, never
 | Option | How | Pros | Cons |
 | --- | --- | --- | --- |
 | 1. Existing Claude insight summary | Reuse `GET /api/insights` text | No new logic | Generation is heavy work that runs in a goroutine and can take up to 120 s; the text is not "since your last visit"; stale between updates; AI cost; the numbers are not guaranteed |
-| 2. Deterministic template (recommended) | A pure frontend util (for example `buildCheckIn`) fills the sentence from transactions since the baseline, budgets from `GET /api/budgets`, and the net worth series | Instant once data is loaded, no AI cost, no data sent to a model, exact numbers, trivially unit-tested | Plainer wording; needs transactions filtered by date (engineering to confirm the existing transactions endpoint or loaded ledger supports this) and a net worth delta since a date, not only per month |
+| 2. Deterministic template (recommended) | A pure frontend util (for example `buildCheckIn`) fills the sentence from transactions since the baseline, budgets from `GET /api/budgets`, and the net worth series | Instant once data is loaded, no AI cost, no data sent to a model, exact numbers, trivially unit-tested | Plainer wording; needs transactions filtered by date (engineering to confirm) and a net worth delta since a date, not only per month |
 | 3. Template now, AI polish later | Option 2, with an optional Claude rewrite behind a flag | Best of both eventually | Extra work and extra gate review later |
 
-Recommendation: **2**. The line must render fast, so it cannot wait on insight generation. The Claude insight card below keeps its current behavior.
+Recommendation: **2**. The line must render fast, so it cannot wait on insight generation.
 
 **(c) What counts as a visit**
 | Option | Rule | Problem |
@@ -173,7 +146,7 @@ Recommendation: the session rule. Update data recomputes but never moves the bas
 ## Dashboard chrome (all dashboard pages)
 
 ### Update data button (preserved)
-Today the Update data button lives in `frontend/src/views/Dashboard.tsx`, right-aligned in the page header block that sits under the section tabs, and the human likes that placement. It is restored in the sub-header row that holds the Overview, Transactions, Accounts, and Budgets tabs, right-aligned, on desktop and mobile. Behavior is unchanged from `handleUpdateData` and `useSyncRateLimit`:
+Today the Update data button lives in `frontend/src/views/Dashboard.tsx`, right-aligned in the page header block that sits under the section tabs, and the human likes that placement. It is restored in the sub-header row that holds the tabs, right-aligned, on desktop and mobile. Behavior is unchanged from `handleUpdateData` and `useSyncRateLimit`:
 
 | State | Condition today | Appearance |
 | --- | --- | --- |
@@ -185,14 +158,14 @@ Rules:
 - Click calls the existing `handleUpdateData`: sync, record the sync time, reload the ledger, then poll for the new insight. Error handling is unchanged: the dismissible error banner shows "Sync cooldown is active. You can refresh about once per hour." on 429 and "Update failed, try reconnecting via Connect bank." otherwise.
 - Copy changes from today, both cosmetic: "Next refresh window 42m 10s" becomes "Next update in 42m 10s"; the rotating marquee phrases inside the old large button give way to a static "Updating…" (the phrases can stay in a visually hidden `role="status"` region). The helper line "You can refresh about once per hour." moves to the button tooltip.
 - With no linked account the button is disabled and the time reads "Not updated yet" (see `overview-empty.html`). Engineering to confirm; if sync can run with no account, keep it enabled.
-- Engineering note: `App.tsx` renders `DashboardSubNav` outside `Dashboard.tsx`, which owns the sync state. Pick the smallest change that keeps state in `useState` and `useContext` (for example render the sub-nav from `Dashboard.tsx`, or pass the button as children of `DashboardSubNav`). The `localStorage` cooldown key in `useSyncRateLimit` is existing behavior and not part of this work.
-- On mobile with a bottom tab bar, the sub-header row holds only the time and the button. If the bottom bar is declined, tabs scroll in that row and the button becomes a 36px icon button named "Update data".
+- On mobile (below 768px) the tab strip is not rendered, so the sub-header row holds only the time and the button; the button keeps its text label at 390 wide. Update data is never placed inside the Menu sheet.
+- Open question (wiring, below): how the button reaches the sub-header row.
 
 ### Account menu
-Today `frontend/src/components/Navbar/Navbar.tsx` shows, inline in the application variant, a pill with initials computed from the email, the raw email (truncated), and a text "Sign out" button. Replace all three with one round 36px accent button holding a generic user glyph (approved by the human). The button opens a dropdown:
+Today `frontend/src/components/Navbar/Navbar.tsx` shows, inline in the application variant, a pill with initials computed from the email, the raw email (truncated), and a text "Sign out" button. Replace all three with one round 36px accent button holding a generic user glyph (recommended; glyph versus initials is still open). The button opens a dropdown:
 - Muted label at the top: the email (truncated with ellipsis, full address in a tooltip).
 - Divider, then one item: "Log out".
-- Mobile: same menu, 264px wide, 44px items, anchored right.
+- Mobile: same menu, 264px wide, 44px items, anchored right. The button keeps a 36px circle with a 44px hit area.
 - Extensible: the menu is a list; Profile, Settings, Connected banks, and Theme have reserved positions shown only in `chrome-states.html`. Do not render items whose destination does not exist.
 - The theme toggle button stays as is until a Theme item exists.
 
@@ -202,6 +175,26 @@ Behavior and accessibility:
 - "Log out" must call the existing logout handler that the Navbar already receives (`onTerminateSessionClicked`). The menu is presentation only.
 - Out of scope and a human gate: any change to `AuthContext`, `frontend/src/auth`, token storage, or the logout flow itself. If the menu cannot be built without touching them, stop and ask.
 - Wording is "Log out" in the menu. The landing page nav keeps "Sign in" for signed-out visitors.
+- Only one overlay is open at a time: opening the account menu closes the mobile view menu, and the reverse.
+
+### Mobile navigation (new)
+Problem: below 768px the Overview, Transactions, Accounts, and Budgets tabs scroll horizontally and the human asked how a user reaches the other views. Solution: a hamburger Menu button and a sheet. States are in `mobile-nav.html`; a working version is in `overview-mobile.html`. The earlier bottom tab bar idea is removed.
+
+Design:
+- **Where it sits**: left of the logo, in the top bar, 44 by 44px hit area, three-bar icon. Recommendation: left, because it labels navigation (what page am I on) and keeps the right edge for account and theme, so the two overlays never open from the same corner. Layout at 390: Menu 44, logo, then account 36 and theme 36 (each with a 44px hit area) with 12px between.
+- **Open state**: a sheet that drops from the header over the page, full width, 20px bottom radius, with the page dimmed behind it. Rows (48px, 17px type): Overview, Transactions, Accounts, Budgets. The current view uses the lagoon active style (accent fill, `on-accent` text, `aria-current="page"`), identical to the desktop tab pill. A divider, then a secondary muted row: Connect bank. Connect bank is included because the mobile top bar has no link row, so it has no other entry point on a phone today.
+- **Tab strip on mobile**: not rendered below the md breakpoint (768px), and not just hidden with CSS, so it is out of the tab order and the accessibility tree. Justification: two controls for one job is clutter, a scrolling strip hides what is off screen, and the sheet shows all four views at once at a comfortable touch size. The page `h1` already names where you are. At md and above the strip returns and the Menu button is not rendered.
+- **Update data**: stays in the sub-header row (time left, button right), always one tap away, never inside the sheet.
+- **Landing**: the signed-out landing gets the same Menu button and sheet (What it does, Security, Questions, Sign in); see the landing spec.
+
+Behavior and accessibility:
+- Button: `aria-label="Menu"`, `aria-expanded` true or false, `aria-controls` pointing at the sheet. The icon turns into an X while open (the Menu button is the X, so there is no separate close button).
+- The sheet is a `nav` (`aria-label="Dashboard sections"`; landing: "Site") with links, a disclosure pattern, not `role="menu"` (items are navigation links, not actions).
+- Opens on tap, Enter, or Space; focus moves to the current view's link. The page behind is dimmed and does not scroll.
+- Closes on: the X, a tap on the dimmed page, Escape, choosing an item, any route change, and resizing to 768px or wider. Closing by X, dimmed page, or Escape returns focus to the Menu button; choosing an item moves focus to the new page heading.
+- Focus is trapped among the Menu button and the sheet links while open; Tab and Shift+Tab wrap.
+- Reduced motion: no slide or fade.
+- Implementation hint (not prescriptive): one shared `MobileNavSheet` component used by the dashboard and the landing; state in `useState` in the Navbar; route-change close via the existing router location. No dependency.
 
 ## Spending by month redesign
 - One bar per month, total settled spend, single accent family: `accent-tint` for past months, solid `accent-strong` for the current month. No per-category colors, no `Legend`; a three-item inline key (Past months, December so far, On pace).
@@ -217,7 +210,7 @@ Behavior and accessibility:
 - Empty, no account: headline "Connect an account to see your money here." with a primary button and a "look around with the demo" line; muted zero KPIs; ghost net worth and budgets cards; Update data disabled; check-in line hidden.
 - Loading: skeleton shapes matching every card including the check-in line, `role="status"`, shimmer disabled under reduced motion; Update data disabled.
 - Error: per-card message with `role="alert"` and a retry; other cards still render.
-- Mobile 390: single column, check-in line first with a stacked layout, 2x2 KPIs, range control full width, drill-in list below the chart.
+- Mobile 390: Menu button in the header, no tabs, single column, check-in line first with a stacked layout, 2x2 KPIs, range control full width, drill-in list below the chart.
 
 ## Data needs
 | Need | Source | Status |
@@ -230,7 +223,7 @@ Behavior and accessibility:
 | Net worth history and change since a date | none | Does not exist |
 | Last visit timestamps | browser storage (A) or `finsight.users` (B) | See check-in decisions |
 
-### Net worth history
+### Net worth history (source still open)
 Migrations 001 to 005 hold no balance history; `finsight.accounts` keeps only the current `balance_current`. Options:
 - **A (recommended v1): derive from transactions.** Start from today's assets minus liabilities (depository and investment minus credit and loan) and walk back reversing each transaction on its account. No migration. A frontend util beside `spendingFromTransactions`, or a server route needing an `openapi.yaml` update. Labeled "Estimated"; inaccurate for investments and loan interest; only reaches back to the earliest synced transaction. Walking back by transaction (not by month) also gives the "net worth since Dec 11" delta for the check-in line. Engineering must confirm transactions carry an account reference and the sign convention.
 - **B: snapshot table** `finsight.balance_snapshots`, written on each sync, with `seeddemo` backfill. Accurate going forward; empty on day one. **DB migration, human gate.**
@@ -239,8 +232,8 @@ Criteria below assume A.
 
 ## Scope
 - `DashboardOverview.tsx`, new Net worth and Budgets cards, restyled KPI strip, new check-in line component and its pure builder util, full-width Insights, new `InsightTrendChart` visuals, per-card states, tests.
-- Dashboard chrome: `DashboardSubNav` (accent pill tabs plus the Update data slot), the Update data button moved out of the page header in `Dashboard.tsx` (logic unchanged), a new account menu component under `src/components/AccountMenu/`, and the matching edit in `Navbar.tsx`.
-- Brand tokens in `frontend/src/index.css` to the chosen color, plus the white-on-brand audit.
+- Dashboard chrome: `DashboardSubNav` (accent pill tabs on desktop, not rendered on mobile, plus the Update data slot), the Update data button moved out of the page header in `Dashboard.tsx` (logic unchanged), a new account menu component under `src/components/AccountMenu/`, a shared mobile menu component, and the matching edits in `Navbar.tsx`.
+- Brand tokens in `frontend/src/index.css` to lagoon, plus the white-on-brand audit.
 - Shared types only in `src/types/index.ts`; HTTP only via `src/api/client.ts`; Tailwind and Recharts only.
 
 ## Non-goals
@@ -249,6 +242,7 @@ Criteria below assume A.
 - No change to sync logic, the rate limit, or the cooldown storage.
 - No AI call for the check-in line; the Claude insight generation is untouched.
 - No redesign of Transactions, Accounts, Budgets pages (see extras), beyond inheriting the new chrome and tokens.
+- No bottom tab bar.
 
 ## Acceptance criteria
 1. Given a signed-in user with data, when Overview renders, then DOM order is top bar, sub-header row, header, check-in line, KPI strip, Net worth, Budgets and Spending by month (side by side at 1024px and wider), Insights.
@@ -273,9 +267,9 @@ Criteria below assume A.
 20. Given the menu is open, then Arrow keys, Home, and End move between items, Tab closes it, and the button has `aria-haspopup="menu"`.
 21. Given "Log out" is chosen, then the existing logout handler runs exactly once and the diff shows no change under `src/auth` or `AuthContext`.
 22. Given the menu, then it lists only items that work today (no Profile, Settings, Connected banks, or Theme).
-23. Given the brand tokens, then primary actions, the active tab pill, active range segment, Update data button, and avatar use `accent` with `on-accent` text, no `bg-brand-*` fill has an unverified text color, and links use `accent-ink`.
+23. Given the brand tokens, then primary actions, the active tab pill, the active mobile-menu row, active range segment, Update data button, and avatar use `accent` with `on-accent` text, no `bg-brand-*` fill has an unverified text color, and links use `accent-ink`; the values are the lagoon hex codes in the token table.
 24. Given budget status, then On track is a neutral chip, warnings are amber, over is red, positive deltas use no green, and every status has a text label; no green classes remain on the Overview.
-25. Given a contrast check (axe or manual), then body text, chips, links, and the focus ring meet the ratios in the contrast table for the chosen color.
+25. Given a contrast check (axe or manual), then body text, chips, links, and the focus ring meet the ratios in the lagoon contrast table.
 26. Given a stored previous visit, when Overview loads, then the check-in line shows the label "Since <Mon D>" and a sentence built from the template rules, and it appears without waiting for the Claude insight request.
 27. Given no stored previous visit, then the label reads "Today" and the sentence begins "Here is where you stand today:".
 28. Given the check-in builder, then unit tests cover: spending only; over budget (singular and plural); warning only; all on track; no budgets; net worth up; net worth down (plain ink, no red); net worth unavailable; zero spending; and the first-visit form. No sentence contains an em-dash.
@@ -283,37 +277,48 @@ Criteria below assume A.
 30. Given the check-in data is loading, then a same-height skeleton shows; given every source fails, then a `role="alert"` message with "Try again" shows and the KPI tiles still render; given only one source fails, then the clauses that can be built are shown.
 31. Given a second Overview load within 30 minutes of the last, then the baseline does not move; given a load after 30 minutes, then the previous `lastSeenAt` becomes the baseline; given an Update data click, then the sentence recomputes and the baseline is unchanged.
 32. Given the check-in implementation, then it makes no request to any AI or insight-generation endpoint and sends no transaction data anywhere new.
+33. Given a dashboard page at 390 wide, then the header shows a Menu button (accessible name "Menu", at least 44 by 44px) to the left of the logo, then the account button and theme toggle on the right, and the section tab strip is not in the DOM.
+34. Given the Menu button is activated by tap, Enter, or Space, then a sheet opens listing Overview, Transactions, Accounts, Budgets, and a divided secondary "Connect bank"; `aria-expanded` is `true`; focus moves to the current view's link; the page behind is dimmed and does not scroll.
+35. Given any view is current, then its row in the sheet uses the accent fill with `on-accent` text and `aria-current="page"`, every row is at least 48px tall, and no other row has the active style.
+36. Given the sheet is open, when the X, the dimmed page, or Escape is used, then it closes and focus returns to the Menu button; when a row is chosen, then it navigates, closes, and focus moves to the new page heading; Tab and Shift+Tab wrap within the Menu button and the sheet links.
+37. Given the sheet is open, when the viewport is resized to 768px or wider, then the sheet closes, the Menu button is not rendered, and the tab strip shows.
+38. Given the account menu is open, when the Menu button is activated, then the account menu closes and the sheet opens, and the reverse; never both at once.
+39. Given the Menu button and sheet, then the button has `aria-label="Menu"`, `aria-expanded`, and `aria-controls` matching the sheet id, the sheet is a `nav` labeled "Dashboard sections" with links (not `role="menu"`), and reduced motion removes the slide and fade.
+40. Given the repo, then there is no bottom tab bar, and the mobile menu adds no dependency and no `localStorage` use.
 
 ## How to verify visually
 Agents run the real frontend with Playwright and mocked `/api` responses (sandbox fixtures) and attach screenshots. Do not design the harness here; capture:
 - Fixtures: normal; no accounts (empty); budgets empty; one budget over; two over; trends with leading zero months; trends with zero interior month; fewer than 2 months of history; slow response (skeleton); 500 on each of budgets, trends, accounts, insights separately; a sync that returns 429.
 - Check-in states: baseline stored (set the timestamp key in the browser context before load); no baseline; reload within 30 minutes; load after 30 minutes (mock the clock); transactions with zero spend; net worth down; all sources failing; one source failing; slow response.
-- Viewports: 1280x800, 1024x768, 390x844; light and dark.
+- Viewports: 1280x800 (desktop states: tabs row with Update data idle, busy, and cooling down; account menu open), 1024x768, 390x844; light and dark.
+- Mobile menu at 390x844: closed (header with Menu, logo, account, theme; sub-header with time and Update data); open with Overview current; open with Budgets current (navigate there first); open with the account menu pressed next (confirm only one overlay); closed again via X, via tap outside, and via Escape (confirm focus on the Menu button each time); choose Transactions (confirm navigation, close, and heading focus); resize to 1280 with the sheet open (confirm it closes and tabs show).
 - Interactions: each range (3M, 6M, 1Y); select a different month bar by click and by keyboard; hover tooltip on one bar; expand and collapse the check-in details; open the account menu by click and by keyboard, press Escape, confirm focus; click Log out; click Update data and capture idle, busy, and cooling down (mock the clock).
-- The chosen accent color, plus the other top 3 colors once each on Overview.
+- Lagoon on the status colors: one screenshot with an on-track, a warning, and an over row visible together.
 - Checks: no horizontal overflow, no console errors, no unmocked request.
 
 ## Risks
-- Human gates: net worth snapshots (migration) under B or C; a server-side visit timestamp (migration plus a new route); none under A for either. The browser `localStorage` visit timestamp is not a token and touches no auth file, but it is a new use of `localStorage` under a guardrail that names tokens, so it is flagged for an explicit human decision. No new dependency or env var. Auth: the account menu must only call the existing logout handler; any change to `AuthContext`, `src/auth`, or token handling is a human gate and out of scope.
-- The color choice recolors the whole app; pages not in this redesign inherit it, so the white-on-brand audit is required work, not optional polish. Light-fill colors (coral, gold) invert the text-color rule.
-- Colors near red or amber (coral, gold, rose, graphite spark) weaken the meaning of budget status; not recommended.
+- Human gates: net worth snapshots (migration) under B or C; a server-side visit timestamp (migration plus a new route); none under A for either. The browser `localStorage` visit timestamp is not a token and touches no auth file, but it is a new use of `localStorage` under a guardrail that names tokens, so it is flagged for an explicit human decision. No new dependency or env var. Auth: the account menu must only call the existing logout handler; any change to `AuthContext`, `src/auth`, or token handling is a human gate and out of scope. The mobile menu touches only `Navbar.tsx`, `DashboardSubNav`, and a new component; it needs no auth file.
+- The color choice recolors the whole app; pages not in this redesign inherit it, so the white-on-brand audit is required work, not optional polish.
+- Lagoon and red bars are close in lightness (about 1.15 to 1); every status carries a text label and over rows carry a tint and amount, so color is never the only signal.
 - The check-in sentence is plain by design. A wrong number is worse than a plain sentence, so each clause is computed, tested, and omitted when its data is missing.
 - Derived net worth can be wrong or flat with investments, loans, or short history; mitigated by the "Estimated" label, caveat line, and empty-history state. The "net worth since" clause inherits this and is dropped when history is too short.
+- Mobile menu: a focus trap and scroll lock are easy to get wrong; the criteria above and the screenshot list cover open, close, and focus return. Removing the tab strip below 768px changes any existing test that queries tabs at mobile width.
 - More parallel requests on one page; each card handles its own loading and error.
 - Existing tests for Overview, Navbar, and the trend chart need rewriting.
 
 ## Open questions for the human
-1. Accent color (it recolors the whole app): pick from the ten. Recommended: Ultraviolet (2), then Lagoon teal, then Plum.
-2. Net worth source (gate): A derive from transactions (recommended, labeled Estimated), B snapshots via migration, or C both? Recommended: A now, B as its own spec later.
-3. Last-visit storage (a decision, and a gate if server side): A browser `localStorage` per user (recommended), or B a server column via migration? Recommended: A now, B later if cross-device matters.
-4. Check-in source: deterministic template (recommended), existing Claude insight, or template now with AI polish later?
-5. What counts as a visit: session with a 30-minute idle gap (recommended), plain page load, or after an Update data click?
+Recommendations are given; none is decided.
+1. Net worth source (gate): A derive from transactions (recommended, labeled Estimated), B snapshots via migration, or C both? Recommended: A now, B as its own spec later.
+2. Last-visit storage (a decision, and a gate if server side): A browser `localStorage` per user (recommended), or B a server column via migration? Recommended: A now, B later if cross-device matters.
+3. Check-in sentence source: deterministic template (recommended), existing Claude insight, or template now with AI polish later?
+4. What counts as a visit: session with a 30-minute idle gap (recommended), plain page load, or after an Update data click?
+5. Account button: a generic user glyph (recommended: calm, no email fragments on screen shares) or initials? Either keeps the same layout.
+6. How Update data is wired into the tab row: `App.tsx` renders `DashboardSubNav` outside `Dashboard.tsx`, which owns the sync state. Options: (i) render the sub-nav from `Dashboard.tsx` or a shared dashboard layout route that owns the sync state and passes the button as children (recommended: smallest change, state stays in `useState` and `useContext`); (ii) add a small context for sync state read by both. Engineering to confirm; behavior of the button does not change either way.
 
-Decided by product (change on request): over-budget banner stays (hidden when nothing is over); lower sections (donut, merchants, money flow, history) stay as they are; "Sandbox data" suffix dropped; net worth derivation as a frontend util; Update data in the tab row, avatar as a glyph, and static "Updating…" are approved.
+Decided by product (change on request): over-budget banner stays (hidden when nothing is over); lower sections (donut, merchants, money flow, history) stay as they are; "Sandbox data" suffix dropped; net worth derivation as a frontend util; static "Updating…" in the busy state; Menu button left of the logo, tab strip not rendered below 768px, Connect bank in the menu as a secondary item; Update data never inside the menu.
 
 ## Recommended extras
 Each can be accepted or dropped on its own.
-- **Mobile bottom tab bar** replacing the top nav links below 640px (shown in `overview-mobile.html`). Rationale: reachability and an app-like feel.
 - **Transactions polish**: sticky search, category chips, grouped by day with day totals. Rationale: the landing promises search; the page should feel as good as the promise.
 - **Accounts cards**: institution header, balance in large type, sync status. Rationale: consistent with Overview scale, and it extends the "home base" idea by showing each linked account once.
 - **Budgets page progress rings and quick-add** ("Add budget" from a category in Overview). Rationale: shortens the path from insight to action.

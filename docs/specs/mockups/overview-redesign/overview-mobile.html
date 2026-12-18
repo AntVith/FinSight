@@ -6,26 +6,41 @@
 <title>FinSight overview mockup, mobile 390</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
-/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
---acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
+/* Accent tokens (Lagoon teal, locked): the only block to edit to recolor. */
+--acc:#0b7285;--acc-strong:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#ffffff;--acc-dark:#5cd0e6;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px;width:390px;margin:0 auto;padding-bottom:84px;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px;width:390px;margin:0 auto;padding-bottom:24px;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
-.nav{height:52px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700}
+/* Header: menu button, logo, then account and theme buttons. The view tabs are hidden below md; the menu replaces them. */
+.nav{position:relative;z-index:40;height:52px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 6px;font-weight:700}
+.navl{display:flex;align-items:center;gap:2px}
 .logo{display:flex;align-items:center;gap:8px}.logo i{width:20px;height:20px;border-radius:6px;background:var(--acc)}
-.right{display:flex;gap:8px;align-items:center}
-.icbtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--mute)}
+.right{display:flex;gap:12px;align-items:center}
+.menubtn{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.menubtn .x{display:none}.menubtn[aria-expanded=true] .bars{display:none}.menubtn[aria-expanded=true] .x{display:block}
+.icbtn{position:relative;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--mute)}
+.icbtn:after{content:"";position:absolute;inset:-4px}
 .avatar{background:var(--acc);color:var(--on-acc)}
 .acct{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 8px);width:264px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.06);z-index:30;font-weight:400}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:264px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.06);z-index:50;font-weight:400}
 .menu[hidden]{display:none}
 .who{padding:10px 12px 8px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sep{height:1px;background:var(--line);margin:4px 6px}
 .mi{display:flex;align-items:center;gap:10px;width:100%;height:44px;border:0;background:none;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
 .mi:hover,.mi:focus-visible{background:var(--soft)}
-.sub{background:#fff;border-bottom:1px solid var(--line);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+/* View sheet: top anchored under the header, 48px rows */
+.sheet{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 20px 20px;padding:8px 12px 12px;box-shadow:0 24px 48px rgba(0,0,0,.18);border-bottom:1px solid var(--line);font-weight:400}
+.sheet[hidden]{display:none}
+.sheet a{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:500;color:var(--ink)}
+.sheet a:hover,.sheet a:focus-visible{background:var(--soft)}
+.sheet a[aria-current=page]{background:var(--acc);color:var(--on-acc);font-weight:600}
+.sheet a.second{color:var(--mute);font-size:16px}
+.sheet hr{border:0;height:1px;background:var(--line);margin:6px 12px}
+.scrim{position:fixed;top:52px;bottom:0;left:50%;width:390px;margin-left:-195px;background:rgba(0,0,0,.35);z-index:30}
+.scrim[hidden]{display:none}
+.sub{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
 .stamp{font-size:13px;color:var(--mute)}
 .upd{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:99px;border:0;background:var(--acc);color:var(--on-acc);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .upd.busy{background:var(--acc-soft);color:var(--acc-ink);cursor:default}
@@ -56,14 +71,19 @@ h3{font-size:18px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
 .legend{display:flex;gap:12px;font-size:11px;color:var(--mute);margin-bottom:2px}
 .cat{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;font-size:13px;margin-top:8px}.cat .bar{height:7px}.cat span:last-child{text-align:right;color:var(--mute)}
 .ins b{display:block}.ins div{margin-top:12px;font-size:14px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:390px;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;color:var(--mute);padding-top:10px}
-.tabbar .on{color:var(--acc-ink);font-weight:600}.tabbar i{display:block;width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.25;margin:0 auto 3px}.tabbar .on i{opacity:1;background:var(--acc)}
 .ln{fill:none;stroke:var(--acc-strong);stroke-linecap:round}
 .past{fill:var(--acc-tint)}.cur{fill:var(--acc-strong)}.pace{fill:none;stroke:var(--acc-strong);stroke-width:1.5;stroke-dasharray:4 4}.t-ink{fill:var(--acc-ink)}
 </style>
 </head>
 <body>
-<header class="nav"><div class="logo"><i></i>FinSight</div>
+<header class="nav">
+  <div class="navl">
+    <button id="menuBtn" class="menubtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="viewNav">
+      <svg class="bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="logo"><i></i>FinSight</div>
+  </div>
   <div class="right">
     <div class="acct">
       <button id="acctBtn" class="icbtn avatar" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
@@ -75,7 +95,16 @@ h3{font-size:18px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
     </div>
     <button class="icbtn" type="button" aria-label="Switch to dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
+  <nav id="viewNav" class="sheet" aria-label="Dashboard sections" hidden>
+    <a href="#" aria-current="page">Overview</a>
+    <a href="#">Transactions</a>
+    <a href="#">Accounts</a>
+    <a href="#">Budgets</a>
+    <hr>
+    <a class="second" href="#">Connect bank</a>
+  </nav>
 </header>
+<div id="scrim" class="scrim" hidden></div>
 <div class="sub">
   <span class="stamp" id="stamp" role="status">Updated 9:41 AM</span>
   <button id="upd" class="upd" type="button" title="Tap to try the busy and cooldown states"><svg id="updIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="updLabel">Update data</span></button>
@@ -125,14 +154,15 @@ h3{font-size:18px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
     <div><span class="dot" style="background:var(--warn-bar)"></span><b style="display:inline">Dining out is up 22%</b><br>On pace to pass your limit by about $40.</div>
     <div><span class="dot" style="background:#8e8e93"></span><b style="display:inline">Groceries are steady</b></div></section>
 </main>
-<nav class="tabbar" aria-label="Dashboard sections"><span class="on"><i></i>Overview</span><span><i></i>Transactions</span><span><i></i>Accounts</span><span><i></i>Budgets</span></nav>
 
 <script>
 (function(){
   var cm=document.getElementById('ciMore'),cd=document.getElementById('ciDetail');
   cm.addEventListener('click',function(){var open=cd.hidden;cd.hidden=!open;cm.setAttribute('aria-expanded',open?'true':'false')});
+
+  /* Account menu (role=menu): Escape, outside click, arrows; focus returns to the button. */
   var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu'),items=[].slice.call(m.querySelectorAll('[role=menuitem]'));
-  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');items[0].focus()}
+  function openMenu(){setNav(false,false);m.hidden=false;b.setAttribute('aria-expanded','true');items[0].focus()}
   function closeMenu(returnFocus){m.hidden=true;b.setAttribute('aria-expanded','false');if(returnFocus)b.focus()}
   b.addEventListener('click',function(){m.hidden?openMenu():closeMenu(true)});
   document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))closeMenu(false)});
@@ -141,6 +171,18 @@ h3{font-size:18px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
     else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
     else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
     else if(e.key==='Tab'){closeMenu(false)}});
+
+  /* View menu (disclosure + nav links): X, scrim, Escape, link tap close it; Tab is trapped; focus returns to the button. */
+  var mb=document.getElementById('menuBtn'),nav=document.getElementById('viewNav'),scrim=document.getElementById('scrim'),links=[].slice.call(nav.querySelectorAll('a'));
+  function setNav(open,returnFocus){nav.hidden=!open;scrim.hidden=!open;mb.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';
+    if(open){if(!m.hidden)closeMenu(false);(nav.querySelector('[aria-current=page]')||links[0]).focus()}else if(returnFocus)mb.focus()}
+  mb.addEventListener('click',function(){setNav(nav.hidden,true)});
+  scrim.addEventListener('click',function(){setNav(false,true)});
+  links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();setNav(false,false)})});
+  document.addEventListener('keydown',function(e){if(nav.hidden)return;
+    if(e.key==='Escape'){setNav(false,true)}
+    else if(e.key==='Tab'){var f=[mb].concat(links),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+
   var u=document.getElementById('upd'),l=document.getElementById('updLabel'),ic=document.getElementById('updIcon'),st=document.getElementById('stamp');
   u.addEventListener('click',function(){
     if(u.disabled)return;
