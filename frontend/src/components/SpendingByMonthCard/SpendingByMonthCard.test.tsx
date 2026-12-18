@@ -52,7 +52,7 @@ const trends = {
   ],
 }
 
-const mockTrends = (body: unknown = trends, status = 200) =>
+const mockTrends = (body: object = trends, status = 200) =>
   server.use(http.get(`${API}/api/insights/trends`, () => HttpResponse.json(body, { status })))
 
 describe('SpendingByMonthCard', () => {

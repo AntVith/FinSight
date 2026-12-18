@@ -11,6 +11,10 @@ import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardTransactions } from './DashboardTransactions'
 
+vi.mock('../context/AuthContext', () => ({
+  useAuthenticatedSession: () => ({ authenticatedUser: { id: 7, email: 'fake@example.com' } }),
+}))
+
 const API = 'http://api.test'
 
 const renderDashboard = (path = '/dashboard') =>
@@ -39,7 +43,9 @@ const clickUpdateData = async () => {
 const useLedger = (transactions = [makeTransaction()], accounts = [makeAccount()]) => {
   server.use(
     http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
-    http.get(`${API}/api/accounts`, () => HttpResponse.json(accounts))
+    http.get(`${API}/api/accounts`, () => HttpResponse.json(accounts)),
+    http.get(`${API}/api/budgets`, () => HttpResponse.json({ month: '2025-03', unbudgeted_spent: 0, budgets: [] })),
+    http.get(`${API}/api/insights/trends`, () => HttpResponse.json({ months: [] }))
   )
 }
 

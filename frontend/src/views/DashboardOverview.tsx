@@ -1,15 +1,23 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 
-import { FinancialSummary } from '../components/FinancialSummary/FinancialSummary'
+import { BudgetsCard } from '../components/BudgetsCard/BudgetsCard'
+import { CheckInCard } from '../components/CheckInCard/CheckInCard'
 import { InsightHistoryList } from '../components/InsightHistoryList/InsightHistoryList'
 import { InsightRegionalSkeletonFence } from '../components/InsightSkeleton/InsightSkeleton'
-import { InsightTrendChart } from '../components/InsightTrendChart/InsightTrendChart'
 import { MoneyFlowSparkRibbon } from '../components/MoneyFlowSparkRibbon/MoneyFlowSparkRibbon'
+import { NetWorthCard } from '../components/NetWorthCard/NetWorthCard'
+import { OverviewKpiStrip } from '../components/OverviewKpiStrip/OverviewKpiStrip'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
+import { SpendingByMonthCard } from '../components/SpendingByMonthCard/SpendingByMonthCard'
 import { SpendingChart } from '../components/SpendingChart/SpendingChart'
 import { TopMerchantsBreakdown } from '../components/TopMerchantsBreakdown/TopMerchantsBreakdown'
 import type { DashboardOutletContext } from './Dashboard'
+import { useBudgetSummary } from '../hooks/useBudgetSummary'
+import { useLastVisit } from '../hooks/useLastVisit'
+import { buildCheckIn, buildOverBudgetAlert } from '../utils/checkIn'
+import { computeNetWorth, netWorthDeltaSince } from '../utils/netWorth'
+import { computeOverviewKpis } from '../utils/overviewMetrics'
 import { deriveSpendingBucketsFromLedger } from '../utils/spendingFromTransactions'
 
 const insightPhaseMarqueePhrases = [
@@ -30,8 +38,12 @@ const formatSyncTimestamp = (date: Date): string => {
 }
 
 export const DashboardOverview = () => {
-  const { transactionsLedger, accountsLedger, insightRendered, insightsRefreshBusy, lastSyncedAt } =
+  const { transactionsLedger, accountsLedger, insightRendered, insightsRefreshBusy, lastSyncedAt, ledgerShellBusy } =
     useOutletContext<DashboardOutletContext>()
+  const [now] = useState(() => new Date())
+  const baseline = useLastVisit()
+  const refreshStamp = lastSyncedAt?.getTime() ?? null
+  const budgets = useBudgetSummary(refreshStamp)
 
   const spendingRibbonFromLedgerOnly = useMemo(
     () => deriveSpendingBucketsFromLedger(transactionsLedger).slice(0, 8),
@@ -51,6 +63,31 @@ export const DashboardOverview = () => {
   const canonicalSpendingRibbon = spendingCategoriesDerivedFromAi.length
     ? spendingCategoriesDerivedFromAi
     : spendingRibbonFromLedgerOnly
+
+  // Budgets stay null while loading or failed: the builder must never read missing data as "none over".
+  const checkIn = useMemo(
+    () =>
+      buildCheckIn({
+        now,
+        baseline,
+        transactions: transactionsLedger,
+        budgets: budgets.summary,
+        netWorthDelta:
+          baseline === null || accountsLedger.length === 0
+            ? null
+            : netWorthDeltaSince(accountsLedger, transactionsLedger, baseline, now),
+        netWorthCurrent: accountsLedger.length === 0 ? null : computeNetWorth(accountsLedger).netWorth,
+      }),
+    [now, baseline, transactionsLedger, accountsLedger, budgets.summary]
+  )
+  const overBudgetAlert = useMemo(() => buildOverBudgetAlert(budgets.summary), [budgets.summary])
+  const kpis = useMemo(
+    () => computeOverviewKpis(accountsLedger, transactionsLedger, budgets.summary, now),
+    [accountsLedger, transactionsLedger, budgets.summary, now]
+  )
+  const checkInState =
+    ledgerShellBusy || budgets.status === 'loading' ? 'loading' : checkIn.sentence === null ? 'error' : 'ready'
+  const trendRefreshKey = `${insightRendered?.ID ?? 'none'}-${refreshStamp ?? 'none'}`
 
   if (transactionsLedger.length === 0) {
     return (
@@ -92,68 +129,62 @@ export const DashboardOverview = () => {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-6">
       {lastSyncedAt && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
           As of{' '}
-          <span className="font-semibold text-gray-800 dark:text-gray-200">
-            {formatSyncTimestamp(lastSyncedAt)}
-          </span>
+          <span className="font-semibold text-gray-800 dark:text-gray-200">{formatSyncTimestamp(lastSyncedAt)}</span>
         </p>
       )}
 
-      <FinancialSummary
-        introductoryCaptionRibbon="Summary"
-        transactions={transactionsLedger}
-        accounts={accountsLedger}
-      />
+      <CheckInCard state={checkInState} checkIn={checkIn} alert={overBudgetAlert} onRetry={budgets.reload} />
 
-      {canonicalSpendingRibbon.length > 0 && (
-        <div className="grid gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(320px,0.94fr)] items-start">
-          <div className="space-y-6 sm:space-y-8">
-            <SpendingChart categories={canonicalSpendingRibbon.slice(0, 8)} />
-            <TopMerchantsBreakdown transactions={transactionsLedger} />
-            <MoneyFlowSparkRibbon transactions={transactionsLedger} />
+      <OverviewKpiStrip kpis={kpis} ledgerLoading={ledgerShellBusy} budgetsStatus={budgets.status} />
+
+      <NetWorthCard accounts={accountsLedger} transactions={transactionsLedger} now={now} loading={ledgerShellBusy} />
+
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 items-start">
+        <BudgetsCard status={budgets.status} summary={budgets.summary} now={now} onRetry={budgets.reload} />
+        <SpendingByMonthCard refreshKey={trendRefreshKey} now={now} />
+      </div>
+
+      <section id="insights" aria-live="polite" className="scroll-mt-24">
+        {!insightRendered && insightsRefreshBusy && <InsightRegionalSkeletonFence />}
+
+        {!insightRendered && !insightsRefreshBusy && (
+          <div className="rounded-[20px] border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-900">
+            No insights yet. Tap <strong className="text-gray-950 dark:text-gray-50">Update data</strong> to
+            generate your first summary.
           </div>
+        )}
 
-          <section aria-live="polite" className="lg:sticky lg:top-[96px]">
-            {!insightRendered && insightsRefreshBusy && <InsightRegionalSkeletonFence />}
-
-            {!insightRendered && !insightsRefreshBusy && (
-              <div className="rounded-[1.7rem] border border-dashed border-gray-300 dark:border-gray-800 p-10 text-center text-gray-500 dark:text-gray-400 bg-white/85 dark:bg-gray-950/60">
-                No insights yet. Tap{' '}
-                <strong className="text-gray-950 dark:text-gray-50">Update data</strong> to
-                generate your first summary.
+        {insightRendered && (
+          <div className="relative">
+            {insightsRefreshBusy && (
+              <div className="absolute inset-x-0 -top-3 z-20 flex justify-center pointer-events-none">
+                <span className="px-6 py-1 rounded-full text-[11px] font-semibold tracking-[0.18em] uppercase bg-brand-900/90 text-white shadow-lg min-w-[16rem] text-center">
+                  <RotatingStatusMarquee phrases={insightPhaseMarqueePhrases} className="text-white/95" />
+                </span>
               </div>
             )}
+            <div className={`transition-opacity duration-500 ${insightsRefreshBusy ? 'opacity-80' : 'opacity-100'}`}>
+              <Suspense fallback={<InsightRegionalSkeletonFence supportingStatusLabel="Loading insights…" />}>
+                <LazyHeavyInsightRenderer insight={insightRendered} />
+              </Suspense>
+            </div>
+          </div>
+        )}
+      </section>
 
-            {insightRendered && (
-              <div className="relative">
-                {insightsRefreshBusy && (
-                  <div className="absolute inset-x-0 -top-3 z-20 flex justify-center pointer-events-none">
-                    <span className="px-6 py-1 rounded-full text-[11px] font-semibold tracking-[0.18em] uppercase bg-brand-900/90 text-white shadow-lg min-w-[16rem] text-center">
-                      <RotatingStatusMarquee phrases={insightPhaseMarqueePhrases} className="text-white/95" />
-                    </span>
-                  </div>
-                )}
-                <div
-                  className={`rounded-[2rem] border border-transparent transition-opacity duration-500 ${
-                    insightsRefreshBusy ? 'opacity-80' : 'opacity-100'
-                  }`}
-                >
-                  <Suspense fallback={<InsightRegionalSkeletonFence supportingStatusLabel="Loading insights…" />}>
-                    <LazyHeavyInsightRenderer insight={insightRendered} />
-                  </Suspense>
-                </div>
-              </div>
-            )}
-          </section>
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 items-start">
+        <div className="space-y-4 sm:space-y-6">
+          {canonicalSpendingRibbon.length > 0 && <SpendingChart categories={canonicalSpendingRibbon.slice(0, 8)} />}
+          <TopMerchantsBreakdown transactions={transactionsLedger} />
         </div>
-      )}
-
-      <div className="grid gap-6 sm:gap-10 lg:grid-cols-2 items-start">
-        <InsightTrendChart refreshKey={insightRendered?.ID ?? null} />
-        <InsightHistoryList refreshKey={insightRendered?.ID ?? null} />
+        <div className="space-y-4 sm:space-y-6">
+          <MoneyFlowSparkRibbon transactions={transactionsLedger} />
+          <InsightHistoryList refreshKey={insightRendered?.ID ?? null} />
+        </div>
       </div>
     </div>
   )
