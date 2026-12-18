@@ -117,7 +117,7 @@ Each must be testable by a command, a test, or a concrete manual check. 1 to 14 
 2. Registering with valid fake fields (adult DOB, E.164 phone, accepted terms) returns a pending-verification response with no tokens, and the fake sender records exactly one send (Go test).
 3. Registering without accepted terms, or with a blank first or last name, returns 400 and creates nothing (Go test).
 4. An under-18 DOB returns 400 "You must be 18 or older to create an account", with no user row, verification row, or SMS send (Go test).
-5. `5550100`, `abc`, empty, and a 16-digit number are rejected with 400; `+15555550100` and spaced or dashed forms with a country code normalize to one stored E.164 value (table-driven Go test).
+5. `5550100`, `abc`, empty, and a 16-digit number are rejected with 400; `+12125550100` and spaced or dashed forms with a country code normalize to one stored E.164 value (table-driven Go test).
 6. Two accounts with different emails may register and verify the same phone number; the same email twice still returns 409 (Go DB test).
 7. The date of birth is stored as a date, no bracket column exists, a derived-age helper returns the right bracket across boundary dates (for example the day before and the day of a 25th birthday), and a test asserts DOB never appears in captured logs or in token claims (Go test).
 8. A correct code at `POST /api/auth/verify-phone` sets `phone_verified_at` and returns tokens; the same code cannot be reused (Go test).
