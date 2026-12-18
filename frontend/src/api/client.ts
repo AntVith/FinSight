@@ -13,6 +13,7 @@ import { triggerAuthExpiredNavigator } from '../auth/authExpiredNavigator'
 
 import type {
   Account,
+  AddPhoneStartedResponse,
   AuthLogoutRequestPayload,
   AuthCredentialsPayload,
   AuthRefreshEnvelopeResponse,
@@ -22,13 +23,21 @@ import type {
   AuthenticatedUserSnippet,
   BudgetLimit,
   BudgetSummary,
+  ChallengeResponse,
   InsightHistoryItem,
   InsightResponse,
   InsightTrends,
   LinkedItem,
   LinkTokenResponse,
+  LoginResponse,
+  ProfileResponse,
+  ProfileUpdateRequest,
+  RegisterResponse,
+  StartAddPhonePayload,
   SyncResponse,
   Transaction,
+  VerifyAddPhonePayload,
+  VerifyCodePayload,
 } from '../types'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
@@ -163,15 +172,52 @@ api.interceptors.response.use(
   }
 )
 
-export const registerAccount = async (payload: AuthRegisterPayload): Promise<AuthTokenEnvelopeResponse> => {
-  const response = await api.post<AuthTokenEnvelopeResponse>('/api/auth/register', payload)
+export const registerAccount = async (payload: AuthRegisterPayload): Promise<RegisterResponse> => {
+  const response = await api.post<RegisterResponse>('/api/auth/register', payload)
   return response.data
 }
 
-export const loginWithCredentials = async (
-  payload: AuthCredentialsPayload
+export const verifyPhone = async (payload: VerifyCodePayload): Promise<AuthTokenEnvelopeResponse> => {
+  const response = await api.post<AuthTokenEnvelopeResponse>('/api/auth/verify-phone', payload)
+  return response.data
+}
+
+export const resendCode = async (challengeToken: string): Promise<ChallengeResponse> => {
+  const response = await api.post<ChallengeResponse>('/api/auth/resend-code', {
+    challenge_token: challengeToken,
+  })
+  return response.data
+}
+
+export const loginWithCredentials = async (payload: AuthCredentialsPayload): Promise<LoginResponse> => {
+  const response = await api.post<LoginResponse>('/api/auth/login', payload)
+  return response.data
+}
+
+export const verifyLoginChallenge = async (
+  payload: VerifyCodePayload
 ): Promise<AuthTokenEnvelopeResponse> => {
-  const response = await api.post<AuthTokenEnvelopeResponse>('/api/auth/login', payload)
+  const response = await api.post<AuthTokenEnvelopeResponse>('/api/auth/login/verify', payload)
+  return response.data
+}
+
+export const getProfile = async (): Promise<ProfileResponse> => {
+  const response = await api.get<ProfileResponse>('/api/profile')
+  return response.data
+}
+
+export const updateProfile = async (payload: ProfileUpdateRequest): Promise<ProfileResponse> => {
+  const response = await api.put<ProfileResponse>('/api/profile', payload)
+  return response.data
+}
+
+export const startAddPhone = async (payload: StartAddPhonePayload): Promise<AddPhoneStartedResponse> => {
+  const response = await api.post<AddPhoneStartedResponse>('/api/profile/phone', payload)
+  return response.data
+}
+
+export const verifyAddPhone = async (payload: VerifyAddPhonePayload): Promise<ProfileResponse> => {
+  const response = await api.post<ProfileResponse>('/api/profile/phone/verify', payload)
   return response.data
 }
 

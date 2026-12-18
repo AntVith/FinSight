@@ -33,6 +33,9 @@ export const Register = () => {
         password: credentialPasswordPlaintext,
         first_name: optionalGivenNamePrefix.trim(),
         last_name: optionalFamilyNameSuffix.trim(),
+        phone: '',
+        date_of_birth: '',
+        terms_accepted: false,
       })
       navigate('/dashboard', { replace: true })
     } catch (errorCaptured) {

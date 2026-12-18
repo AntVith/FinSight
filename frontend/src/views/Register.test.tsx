@@ -71,6 +71,9 @@ describe('Register', () => {
       password: 'a-fake-password',
       first_name: 'Pat',
       last_name: 'Example',
+      phone: '',
+      date_of_birth: '',
+      terms_accepted: false,
     })
     expect(await screen.findByText('arrived at /dashboard')).toBeInTheDocument()
   })
