@@ -39,6 +39,6 @@ export const InsightRegionalSkeletonFence = ({
       ))}
     </div>
 
-    <div className="h-44 rounded-3xl bg-gradient-to-br from-brand-600/15 via-purple-600/15 to-transparent dark:from-brand-500/40 dark:to-gray-950 animate-pulse" />
+    <div className="h-44 rounded-3xl bg-gradient-to-br from-brand-600/15 to-transparent dark:from-brand-500/40 dark:to-gray-950 animate-pulse" />
   </div>
 )

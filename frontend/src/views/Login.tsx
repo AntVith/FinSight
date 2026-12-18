@@ -58,7 +58,7 @@ export const Login = () => {
 
   return (
     <main className="min-h-[calc(100vh-73px)] flex items-center justify-center px-4 py-14 bg-gray-50 dark:bg-gray-950">
-      <section className="w-full max-w-md bg-white dark:bg-black/40 backdrop-blur-xl rounded-[1.9rem] border border-gray-100 dark:border-gray-900 p-10 shadow-[0_40px_60px_-20px_rgb(99_102_241_/_0.45)]">
+      <section className="w-full max-w-md bg-white dark:bg-black/40 backdrop-blur-xl rounded-[1.9rem] border border-gray-100 dark:border-gray-900 p-10 shadow-[0_40px_60px_-20px_rgb(11_114_133_/_0.45)]">
         <header className="mb-10 text-center">
           <p className="text-xs uppercase tracking-[0.35em] text-brand-700 dark:text-brand-300 mb-3">
             Welcome back
@@ -103,7 +103,7 @@ export const Login = () => {
             <button
               disabled={formSubmissionBusy || demoShortcutBusy}
               type="submit"
-              className="w-full py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-60 disabled:hover:brightness-100 transition"
+              className="w-full py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-60 disabled:hover:brightness-100 transition"
             >
               {formSubmissionBusy ? 'Signing you in…' : 'Sign in'}
             </button>

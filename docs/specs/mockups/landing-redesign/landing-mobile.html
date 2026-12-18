@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight landing mockup, mobile 390</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+/* Accent tokens (Lagoon teal, locked): the only block to edit to recolor. */
+--acc:#0b7285;--acc-strong:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#ffffff;--acc-dark:#5cd0e6;--on-acc-dark:#0b0e1a;
+--warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.35;width:390px;margin:0 auto;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nav{position:sticky;top:0;z-index:40;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 10px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.navl{display:flex;align-items:center;gap:2px}
+.logo{font-weight:700;display:flex;gap:8px;align-items:center}.logo i{width:18px;height:18px;border-radius:5px;background:var(--acc)}
+/* Menu button: 44px touch target, hamburger turns into an X while open */
+.menubtn{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.menubtn .x{display:none}.menubtn[aria-expanded=true] .bars{display:none}.menubtn[aria-expanded=true] .x{display:block}
+.sheet{position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 20px 20px;padding:8px 12px 12px;box-shadow:0 24px 48px rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
+.sheet[hidden]{display:none}
+.sheet a{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 12px;border-radius:12px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.sheet a:hover,.sheet a:focus-visible{background:var(--soft)}
+.sheet a span{color:var(--mute);font-weight:400}
+.sheet hr{border:0;height:1px;background:var(--line);margin:6px 12px}
+.scrim{position:fixed;top:48px;bottom:0;left:50%;width:390px;margin-left:-195px;background:rgba(0,0,0,.35);z-index:30}
+.scrim[hidden]{display:none}
+.btn{display:inline-block;border-radius:980px;padding:12px 22px;font-size:17px;font-weight:600;background:var(--acc);color:var(--on-acc)}
+.btn.sm{padding:6px 14px;font-size:13px}.btn.ghost{background:none;color:var(--acc-ink)}.btn.ghost:after{content:" \203A"}
+.hero{text-align:center;padding:56px 20px 0}
+h1{font-size:44px;line-height:1.04;letter-spacing:-.035em}
+/* Subhead, numbered: one shared numeral in the lagoon accent, three stacked lines, block centered as a unit with internal left alignment */
+.lede{margin-top:22px}
+.beats{position:relative;display:flex;align-items:center;width:fit-content;margin:0 auto;text-align:left}
+.beats .big{font-size:96px;line-height:.78;font-weight:700;letter-spacing:-.06em;color:var(--acc);padding:6px 0 0 0;margin-right:16px;font-variant-numeric:tabular-nums}
+.beats .lines{font-size:24px;line-height:1.16;font-weight:600;letter-spacing:-.02em}
+.beats .lines span{display:block}
+.lede .support{display:block;font-size:17px;line-height:1.3;color:var(--mute);margin-top:14px}
+.cta{display:flex;flex-direction:column;gap:2px;align-items:center;margin-top:24px}
+/* Hero visual: four account types in a calm 2 by 2 grid, converging on one FinSight view */
+.flow{margin-top:40px;text-align:left}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--mute)}
+.gh{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;font-weight:600}
+.gh i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.gt{display:block;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em;margin:8px 0 6px}
+.gl{display:flex;justify-content:space-between;line-height:18px}
+.wires{display:block;width:100%;height:48px}
+.wires path{fill:none;stroke:var(--acc-strong);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.hub{background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 50px -14px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06)}
+.hubh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute)}.hubh .logo{font-size:13px;color:var(--ink)}.hubh .logo i{width:14px;height:14px;border-radius:4px}
+.hub .upd{display:inline-block;margin-top:10px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:600;border-radius:99px;padding:6px 14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--mute)}
+.split b{display:block;font-size:15px;color:var(--ink);margin-top:1px}
+.flowcap{text-align:center;font-size:16px;color:var(--mute);margin-top:18px}
+.finep{text-align:center;font-size:12px;color:var(--mute);margin-top:8px;line-height:1.45}
+.shot{margin:40px 16px 0;border-radius:18px;box-shadow:0 24px 60px -16px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);background:#fafafa;padding:14px;text-align:left}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.cap{font-size:11px;color:var(--mute);display:block}
+.dl{font-size:12px;font-weight:600}.dl b{color:var(--acc-ink);font-size:9px;vertical-align:1px}
+.ln{fill:none;stroke:var(--acc-strong);stroke-linecap:round}.dt{fill:var(--acc-strong)}
+.bar{height:7px;background:#ececf0;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc-strong)}
+.sec{padding:88px 20px;text-align:center}.sec.soft{background:var(--soft)}
+h2{font-size:36px;line-height:1.08;letter-spacing:-.03em}
+.sub{font-size:18px;color:var(--mute);margin-top:14px}
+.eyebrow{font-size:15px;font-weight:600;color:var(--acc-ink);margin-bottom:8px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:24px 20px 4px;margin:0 -20px;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:15px;background:#fff;color:var(--mute);border:1px solid var(--line)}
+.tabs button.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.stage{margin-top:20px;border-radius:18px;background:#fafafa;box-shadow:0 24px 60px -16px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06);padding:16px;min-height:430px;text-align:left}
+.panel{display:none}.panel.on{display:block;animation:f .5s}
+@keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tcap{margin-top:20px;font-size:17px;color:var(--mute);min-height:52px}
+.modal{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.modal h4{font-size:18px;margin:8px 0 2px}.modal p{font-size:12px;color:var(--mute)}
+.bank{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px;text-align:left;font-size:14px}.bank i{width:26px;height:26px;border-radius:7px}
+.ro{background:var(--acc-soft);color:var(--acc-ink);border-radius:10px;font-size:12px;padding:8px 10px;margin-top:12px;text-align:left}
+.secure{font-size:12px;color:var(--mute);margin-top:12px}
+.bl{margin-bottom:14px;font-size:14px}.bl .r{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}
+.chip{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;margin-top:3px}.chip.ok{background:var(--neu-bg);color:var(--neu)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.b{background:var(--bad-bg);color:var(--bad)}
+.tx{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.tx small{display:block;color:var(--mute);font-size:12px}
+.search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;color:var(--mute);margin-bottom:6px}
+.ins{padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:14px}.ins b{display:block}
+.final{background:#000;color:#fff;padding:96px 20px;text-align:center}
+.final .sub{color:#a1a1a6}
+.final .btn{background:var(--acc-dark);color:var(--on-acc-dark)}.final .btn.ghost{background:none;color:var(--acc-dark)}
+.q{text-align:left;margin-top:28px}.q h3{font-size:19px}.q p{color:var(--mute);margin:4px 0 20px}
+footer{padding:24px 20px;font-size:12px;color:var(--mute);background:var(--soft);display:grid;gap:8px}
+.reveal{opacity:0;transform:translateY(24px);transition:all .8s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.panel.on{animation:none}.wires path{animation:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="navl">
+    <button id="menuBtn" class="menubtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav">
+      <svg class="bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <a class="logo" href="#"><i></i>FinSight</a>
+  </div>
+  <a class="btn sm" href="#">Get started</a>
+  <nav id="mnav" class="sheet" aria-label="Site" hidden>
+    <a href="#tour">What it does</a>
+    <a href="#trust">Security</a>
+    <a href="#faq">Questions</a>
+    <hr>
+    <a href="#">Sign in</a>
+  </nav>
+</header>
+<div id="scrim" class="scrim" hidden></div>
+
+<section class="hero">
+  <h1 class="reveal">Personal finance, simplified.</h1>
+  <div class="lede reveal">
+    <div class="beats"><span class="sr">1 click update. 1 clear picture. 1 home base.</span><span class="big" aria-hidden="true">1</span><span class="lines" aria-hidden="true"><span>click update.</span><span>clear picture.</span><span>home base.</span></span></div>
+    <p class="support">Budgets, spending, and net worth, brought together from your linked accounts.</p>
+  </div>
+  <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
+
+  <div class="flow reveal" role="img" aria-label="Linked cash, investment, credit, and loan accounts flow into one FinSight view showing net worth, assets, and debts">
+    <div class="fr">
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></i>Cash</div><span class="gt">$12,480</span><div class="gl"><span>Checking</span><span>$8,240</span></div><div class="gl"><span>Savings</span><span>$4,240</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>Investments</div><span class="gt">$57,950</span><div class="gl"><span>Brokerage</span><span>$24,750</span></div><div class="gl"><span>401(k)</span><span>$33,200</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></i>Credit</div><span class="gt">$1,320</span><div class="gl"><span>Credit card</span><span>$1,320</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></i>Loans</div><span class="gt">$20,900</span><div class="gl"><span>Student loan</span><span>$14,600</span></div><div class="gl"><span>Auto loan</span><span>$6,300</span></div></div>
+    </div>
+    <svg class="wires" viewBox="0 0 358 48" preserveAspectRatio="none" aria-hidden="true"><path d="M89 0 C89 26 179 20 179 48"/><path d="M269 0 C269 26 179 20 179 48"/></svg>
+    <div class="hub">
+      <div class="hubh"><span class="logo"><i></i>FinSight</span><span>Updated 9:41 AM</span></div>
+      <div class="cap" style="margin-top:10px">Net worth</div>
+      <strong style="font-size:30px;letter-spacing:-.03em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
+      <svg viewBox="0 0 300 50" width="100%"><path class="ln" stroke-width="3" d="M0 40 C40 38 60 42 90 32 S150 28 180 22 S250 12 300 6"/><circle class="dt" cx="296" cy="6" r="4"/></svg>
+      <div class="split"><div>What you own<b>$70,430</b></div><div>What you owe<b>$22,220</b></div></div>
+      <span class="upd">Update data</span>
+    </div>
+    <p class="flowcap">Cash, investments, credit, and loans from your linked accounts, in one net worth.</p>
+    <p class="finep">Net worth is what you own minus what you owe, from your latest balances. The history line is an estimate from transactions and leaves out investment price changes and loan interest.</p>
+  </div>
+
+  <div class="shot reveal">
+    <div class="card"><span class="cap">Net worth</span><strong style="font-size:26px;letter-spacing:-.02em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
+      <svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Net worth rising"><path class="ln" stroke-width="3" d="M0 64 C40 60 60 62 90 50 S150 44 180 36 S250 22 300 12"/><circle class="dt" cx="296" cy="12" r="4"/></svg></div>
+    <div class="card"><span class="cap" style="margin-bottom:8px">Budgets</span>
+      <div class="bl"><div class="r"><span>Groceries</span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
+      <div class="bl" style="margin:0"><div class="r"><span>Dining out</span><span>$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div></div>
+  </div>
+</section>
+
+<section class="sec"><h2 class="reveal">Money is simpler when it is all in one place.</h2><p class="sub reveal">Connect once. Update here. Plan the month.</p></section>
+
+<section class="sec soft" id="tour" style="padding-top:72px">
+  <div class="eyebrow reveal">What FinSight does</div>
+  <h2 class="reveal">See it in action.</h2>
+  <div class="tabs" role="tablist" aria-label="Product tour"><button role="tab" aria-selected="true" class="on" data-i="0">Connect</button><button role="tab" aria-selected="false" data-i="1">Plan</button><button role="tab" aria-selected="false" data-i="2">Search</button><button role="tab" aria-selected="false" data-i="3">Grow</button><button role="tab" aria-selected="false" data-i="4">Understand</button></div>
+  <div class="stage">
+    <div class="panel on" data-i="0"><div class="modal"><div style="font-size:11px;color:var(--mute)">FinSight uses Plaid to link your account</div><h4>Choose your bank</h4><p>Search supported institutions</p>
+      <div class="bank"><i style="background:#c7d2fe"></i>Sample Bank</div><div class="bank"><i style="background:#bbf7d0"></i>Demo Credit Union</div><div class="bank"><i style="background:#fde68a"></i>Example Savings</div>
+      <div class="ro">Read-only access. FinSight cannot move money.</div><div class="secure">Secured by Plaid</div></div></div>
+    <div class="panel" data-i="1"><div style="font-size:12px;color:var(--mute)">December budgets</div><div style="font-size:30px;font-weight:700;letter-spacing:-.025em;margin:2px 0 18px">$1,154 left</div>
+      <div class="bl"><div class="r"><span>Groceries<br><span class="chip ok">On track</span></span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
+      <div class="bl"><div class="r"><span>Dining out<br><span class="chip w">On pace to go over</span></span><span>$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div>
+      <div class="bl"><div class="r"><span>Entertainment<br><span class="chip b">Over by $12</span></span><span>$112 / $100</span></div><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div></div></div>
+    <div class="panel" data-i="2"><div class="search">Search transactions: "coffee"</div>
+      <div class="tx"><span>Corner Coffee<small>Dec 16</small></span><span>$5.40</span></div><div class="tx"><span>Bean Bar<small>Dec 13</small></span><span>$7.25</span></div><div class="tx"><span>Corner Coffee<small>Dec 11</small></span><span>$5.40</span></div><div class="tx"><span>Morning Roasters<small>Dec 8</small></span><span>$12.80</span></div></div>
+    <div class="panel" data-i="3"><div style="font-size:12px;color:var(--mute)">Net worth, estimated</div><div style="font-size:38px;font-weight:700;letter-spacing:-.03em">$48,210</div><div class="dl" style="font-size:13px"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</div>
+      <svg viewBox="0 0 320 200" width="100%" style="margin-top:12px" role="img" aria-label="Net worth line"><path d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36 V200 H0Z" style="fill:var(--acc-strong);fill-opacity:.14"/><path class="ln" stroke-width="3.5" d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36"/><circle class="dt" cx="315" cy="36" r="5"/></svg></div>
+    <div class="panel" data-i="4"><div class="ins"><b>Dining out is up 22%.</b>On pace to pass your limit by about $40.</div><div class="ins"><b>Groceries are steady.</b>Matches your three month average.</div><div class="ins"><b>A new subscription appeared.</b>$9.99 from Streamly on Dec 2.</div></div>
+  </div>
+  <p class="tcap" id="tcap" aria-live="polite">Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight never moves money.</p>
+</section>
+
+<section class="sec" id="trust"><div class="eyebrow reveal">Security</div><h2 class="reveal">Connected, never in control.</h2><p class="sub reveal">Accounts link through Plaid. FinSight gets read-only access and never sees your bank password.</p></section>
+
+<section class="sec soft" id="faq"><h2 class="reveal">Questions</h2>
+  <div class="q reveal"><h3>Can I try it first?</h3><p>Yes. The demo opens a ready-made account, no signup needed.</p><h3>Is this financial advice?</h3><p>No. Summaries describe your own data.</p><h3>Which banks work?</h3><p>Banks supported by Plaid. Today FinSight runs against Plaid's test banks.</p></div></section>
+
+<section class="final"><h2 class="reveal" style="color:#fff">Start with a clear picture.</h2><p class="sub reveal">Link your accounts and you know where you stand.</p><div class="cta reveal" style="margin-top:28px"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div></section>
+<footer><span>&copy; 2026 FinSight &nbsp; View source &nbsp; Talk to the engineer</span><span>Currently connected to Plaid's test banks. No real accounts are used.</span></footer>
+
+<script>
+(function(){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(n){io.observe(n)});
+  var caps=["Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight never moves money.","Set a monthly limit for any category and see how you are pacing.","Every transaction in one list. Filter by category, date, or merchant.","Watch your net worth over time, estimated from your accounts.","Plain-language summaries of what changed, so nothing surprises you."];
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button')),panels=[].slice.call(document.querySelectorAll('.panel'));
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){tabs.forEach(function(x,k){x.classList.toggle('on',k===i);x.setAttribute('aria-selected',k===i?'true':'false')});panels.forEach(function(x,k){x.classList.toggle('on',k===i)});document.getElementById('tcap').textContent=caps[i]})});
+
+  /* Mobile menu: disclosure pattern. Closes on X, scrim, Escape, link tap; Tab is trapped; focus returns to the button. */
+  var btn=document.getElementById('menuBtn'),nav=document.getElementById('mnav'),scrim=document.getElementById('scrim'),links=[].slice.call(nav.querySelectorAll('a'));
+  function setOpen(open,returnFocus){nav.hidden=!open;scrim.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';if(open)links[0].focus();else if(returnFocus)btn.focus()}
+  btn.addEventListener('click',function(){setOpen(nav.hidden,true)});
+  scrim.addEventListener('click',function(){setOpen(false,true)});
+  links.forEach(function(a){a.addEventListener('click',function(){setOpen(false,false)})});
+  document.addEventListener('keydown',function(e){if(nav.hidden)return;
+    if(e.key==='Escape'){setOpen(false,true)}
+    else if(e.key==='Tab'){var f=[btn].concat(links),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+})();
+</script>
+</body>
+</html>

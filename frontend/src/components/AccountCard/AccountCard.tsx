@@ -17,11 +17,11 @@ const subtypeLabel = (type: string, subtype: string): string => {
 
 const badgeColors: Record<string, string> = {
   depository:
-    'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+    'bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300',
   credit:
     'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   investment:
-    'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+    'bg-slate-100 text-slate-800 dark:bg-slate-800/60 dark:text-slate-300',
   loan:
     'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
 }

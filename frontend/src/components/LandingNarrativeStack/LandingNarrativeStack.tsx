@@ -163,14 +163,14 @@ export const LandingNarrativeStack = () => (
   <div className="relative">
     {/* ── Capability ribbon ─────────────────────────────────────────────────── */}
     <section className="relative overflow-hidden bg-white dark:bg-gray-950">
-      <div aria-hidden className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] bg-gradient-to-br from-brand-600/25 via-purple-500/25 to-transparent blur-3xl" />
+      <div aria-hidden className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] bg-gradient-to-br from-brand-600/25 to-transparent blur-3xl" />
       <div className="relative max-w-7xl mx-auto px-6 py-20 lg:py-28">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <p className="text-xs font-semibold tracking-[0.35em] text-brand-700 dark:text-brand-300 uppercase mb-4">
             What you get
           </p>
           <h2 className="text-[2.25rem] sm:text-[2.75rem] font-semibold tracking-tighter text-gray-950 dark:text-white leading-[1.05]">
-            Built like a product, <span className="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-purple-600 dark:from-brand-400 dark:to-purple-400">not a project</span>.
+            Built like a product, <span className="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-300 dark:to-brand-400">not a project</span>.
           </h2>
           <p className="text-base text-gray-500 dark:text-gray-400 mt-5">
             From linking your bank to reading AI-powered insights, every piece is designed to make your money clearer.
@@ -185,10 +185,10 @@ export const LandingNarrativeStack = () => (
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-gradient-to-br from-brand-500/20 via-purple-500/10 to-transparent blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                className="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-gradient-to-br from-brand-500/20 to-transparent blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
               />
               <div className="relative">
-                <span className="inline-grid place-items-center w-11 h-11 rounded-2xl text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 mb-5">
+                <span className="inline-grid place-items-center w-11 h-11 rounded-2xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 mb-5">
                   <SvgStrokeIconGlyph pathFragmentLines={cardSpec.glyphPaths} />
                 </span>
                 <p className="text-[10px] uppercase tracking-[0.3em] text-brand-700 dark:text-brand-300 mb-2">
@@ -229,7 +229,7 @@ export const LandingNarrativeStack = () => (
           <div aria-hidden className="hidden md:block absolute top-7 left-[12%] right-[12%] h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
           {howItWorksStepLadder.map((stepSpec) => (
             <div key={stepSpec.stepNumeral} className="relative flex flex-col items-center text-center px-4">
-              <div className="relative grid place-items-center w-14 h-14 rounded-2xl text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 mb-5">
+              <div className="relative grid place-items-center w-14 h-14 rounded-2xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 mb-5">
                 <SvgStrokeIconGlyph pathFragmentLines={stepSpec.glyphPaths} sizeInPx={24} />
                 <span className="absolute -bottom-2 -right-2 grid place-items-center w-7 h-7 rounded-full bg-white dark:bg-[#0b0e1a] text-[11px] font-bold tracking-wide text-brand-700 dark:text-brand-300 ring-1 ring-brand-500/30 shadow-sm">
                   {stepSpec.stepNumeral}
@@ -294,14 +294,14 @@ export const LandingNarrativeStack = () => (
 
     {/* ── Closing CTA halo ──────────────────────────────────────────────────── */}
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-white dark:from-[#0b0e1a] dark:to-gray-950">
-      <div aria-hidden className="absolute inset-x-0 -top-32 h-[420px] bg-gradient-to-br from-brand-600/25 via-purple-500/30 to-transparent blur-3xl" />
+      <div aria-hidden className="absolute inset-x-0 -top-32 h-[420px] bg-gradient-to-br from-brand-600/25 to-transparent blur-3xl" />
       <div className="relative max-w-4xl mx-auto px-6 py-24 lg:py-28 text-center">
         <p className="text-xs font-semibold tracking-[0.35em] text-brand-700 dark:text-brand-300 uppercase mb-5">
           Ready when you are
         </p>
         <h2 className="text-[2.4rem] sm:text-[3rem] font-semibold tracking-tighter text-gray-950 dark:text-white leading-[1.05] mb-6">
           Turn your transactions into{' '}
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-purple-600 dark:from-brand-400 dark:to-purple-400">
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-300 dark:to-brand-400">
             truth
           </span>
           .
@@ -312,7 +312,7 @@ export const LandingNarrativeStack = () => (
         <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
           <Link
             to="/register"
-            className="inline-flex items-center justify-center gap-2 px-8 sm:px-10 py-4 rounded-2xl text-white text-sm font-semibold bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 shadow-xl shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 transition"
+            className="inline-flex items-center justify-center gap-2 px-8 sm:px-10 py-4 rounded-2xl text-white text-sm font-semibold bg-gradient-to-r from-brand-600 to-brand-700 shadow-xl shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 transition"
           >
             Get started
           </Link>
@@ -348,7 +348,7 @@ export const LandingNarrativeStack = () => (
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="grid place-items-center w-7 h-7 rounded-lg text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 shadow-md shadow-brand-700/30"
+            className="grid place-items-center w-7 h-7 rounded-lg text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-md shadow-brand-700/30"
           >
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 17l5-5 4 4 8-8" />

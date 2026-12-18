@@ -40,7 +40,7 @@ export const Connect = () => {
 
   return (
     <main className="min-h-[calc(100vh-73px)] flex flex-col items-center justify-center px-4 py-10 sm:py-16 bg-slate-50 dark:bg-gray-950">
-      <section className="w-full max-w-xl bg-white dark:bg-gray-900 rounded-[1.75rem] sm:rounded-[2rem] border border-gray-100 dark:border-gray-800 p-6 sm:p-10 shadow-[0_40px_80px_-30px_rgb(79_70_229_/_0.45)]">
+      <section className="w-full max-w-xl bg-white dark:bg-gray-900 rounded-[1.75rem] sm:rounded-[2rem] border border-gray-100 dark:border-gray-800 p-6 sm:p-10 shadow-[0_40px_80px_-30px_rgb(11_114_133_/_0.45)]">
         <p className="text-[10px] sm:text-xs uppercase tracking-[0.35em] text-brand-600 dark:text-brand-300 mb-3 sm:mb-4 text-center">
           Connect your bank
         </p>
