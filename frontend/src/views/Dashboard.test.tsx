@@ -335,7 +335,8 @@ describe('Dashboard', () => {
     const profileRequests = useProfile(false)
     renderDashboard()
     await screen.findByText('Fake summary of spending.')
-    await waitFor(() => expect(profileRequests.count).toBe(1))
+    // The finish-profile modal and the add-phone banner each load the profile once.
+    await waitFor(() => expect(profileRequests.count).toBe(2))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
