@@ -39,7 +39,7 @@ Two tiers:
 | Country or state | regulated tier | licensing, tax, product availability | no; country only matters for the SMS allowlist, which uses the phone country code | Skip |
 | SSN or last four | Chase, Robinhood, Cash App, brokerages, Credit Karma | tax reporting, identity match, credit pull | no, and it is the most sensitive field | Skip, do not collect. No FinSight feature needs it, and holding it adds breach liability and compliance duties. Revisit only if FinSight ever moves money or pulls credit, and then through a KYC vendor so FinSight never stores it |
 | Government ID, selfie | brokerages, neobanks | document KYC | no | Skip |
-| Employment status | brokerages, lenders; some budgeting apps in onboarding | suitability, credit decisions; personalization | could tailor insights | Optional, in the post-signup profile step, behind personalization consent |
+| Employment status | brokerages, lenders; some budgeting apps in onboarding | suitability, credit decisions; personalization | could tailor insights | Optional, in the post-signup "Finish your profile" modal, answers saved only with personalization consent |
 | Income range | brokerages, lenders; some budgeting apps | suitability; budgeting defaults | could tailor insights | Optional (range only, never an exact figure), same step and consent |
 | Financial goals | Wealthfront, Monarch-style and YNAB-style apps | personalization | yes, the strongest signal for what services users want | Optional, same step, multi-select chips |
 | How they heard about us | many consumer apps | growth analytics | marginal | Optional, same step, single select |
@@ -55,7 +55,7 @@ Fields industry collects that FinSight should skip: home address, country or sta
 1. Account: email, password, first name, last name (optional), ToS and privacy checkbox. Show a reason next to each field.
 2. About you: date of birth, phone number (country selector, normalized to E.164), unticked personalization consent, unticked marketing consent. Submitting sends the SMS code.
 3. Verify phone: 6-digit code (`autocomplete="one-time-code"`). On success the account is active and tokens are issued; no tokens before verification.
-4. Optional profile (after landing on the dashboard, skippable, never blocks): employment status, income range, goals, how they heard about us. Shown only if personalization consent was given; otherwise a one-line invitation to opt in.
+4. "Finish your profile" modal (human decision, not a signup step): shown once after the user first lands on the dashboard following verified signup; skippable with one action and never blocks; re-offered at most once more after a skip, then only from settings. Fields: employment status, income range, goals, how they heard about us. If personalization consent was not given at signup, the modal opens with the unticked consent checkbox and the fields stay disabled until it is ticked; skipping saves nothing.
 Rationale: lead with the minimum, state the reason beside each sensitive field, finish with verification, defer optional questions until the user has seen value.
 
 ### Phone required at signup or prompted after?
@@ -97,7 +97,7 @@ Default: Phases 1 and 2 together (the register response shape changes), Phase 3 
 - README and openapi updated; no codes or PII in logs.
 
 ### Phase 2: frontend
-- Register in steps with a progress indicator, Login code step, resend countdown, masked phone, optional profile step, legacy-user phone prompt, loading and error states, types in `src/types/index.ts`, HTTP via `src/api/client.ts`, `AuthContext` extended for the challenge.
+- Register in steps with a progress indicator, Login code step, resend countdown, masked phone, "Finish your profile" modal (mounted once in the authenticated layout, built with Tailwind only), legacy-user phone prompt, loading and error states, types in `src/types/index.ts`, HTTP via `src/api/client.ts`, `AuthContext` extended for the challenge.
 
 ### Phase 3
 - Phone change, forgot password, recovery codes, TOTP, consent settings page.
@@ -130,7 +130,7 @@ Each must be testable by a command, a test, or a concrete manual check. 1 to 14 
 15. Register shows steps with a progress indicator and blocks advancing on invalid email, short password, unchecked terms, invalid phone, or under-18 DOB, with plain field-level messages (Vitest).
 16. Personalization and marketing consent checkboxes render unchecked, and registering without ticking them sends both flags as `false` (Vitest).
 17. Register contains no field for SSN, address, or country or state (Vitest query assertion).
-18. The optional profile step can be skipped with one action and the user lands on `/dashboard`; its fields appear only when personalization consent is true (Vitest).
+18. The "Finish your profile" modal appears once after first dashboard load following signup, can be skipped with one action, does not reappear after a second skip, keeps its fields disabled until personalization consent is ticked, and submits through `PUT /api/profile` with loading and error states (Vitest).
 19. Code step has `autocomplete="one-time-code"`, Resend disabled with a visible 30-second countdown, and loading and error states (Vitest fake timers).
 20. Login moves to the code step on a challenge, shows only the masked phone, and navigates to `/dashboard` only after tokens arrive (Vitest).
 21. `cd frontend && npm run lint && npx tsc -b && npm test` pass; no `fetch`, no new axios instance, no auth tokens in `localStorage`.
@@ -155,11 +155,11 @@ Other risks:
 ## Open questions
 Each has a recommended default.
 1. Phasing: Phases 1 and 2 together, Phase 3 later? Default: yes.
-2. Phone required at signup, or prompted after first login? Default: required at signup.
-3. Optional profile fields (employment status, income range, goals, how heard): include all in v1, or only goals? Default: all four, optional, post-signup, behind personalization consent, with enum values proposed by engineering and approved by the human.
+2. Phone required at signup, or prompted after first login? Decided by the human: required at signup.
+3. Optional profile fields (employment status, income range, goals, how heard): include all in v1, or only goals? Decided by the human: all four are asked in a post-signup "Finish your profile" modal, not during signup. Enum values are proposed by engineering and approved by the human.
 4. Twilio Verify via plain HTTP or SDK; add a Go phone library? Default: plain HTTP client behind `SMSSender`; add one vetted phone library.
-5. "Remember this device" for 30 days? Default: omit in v1; an HttpOnly cookie design needs an RFC given the `localStorage` rule.
-6. Allowed countries? Default: US and Canada only.
+5. "Remember this device" for 30 days? Decided by the human: omit in v1; an HttpOnly cookie design needs an RFC given the `localStorage` rule.
+6. Allowed countries? Decided by the human: US and Canada only for now.
 7. Block VoIP and landline numbers? Default: block landlines, warn on VoIP.
 8. Confirm 18+ and the bracket list used for derived age. Decided by the human: store the date of birth, not a bracket.
 9. Is the personalization opt-in ever required? Default: no.
