@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getProfile, updateProfile } from '../../api/client'
+import { useAuthenticatedSession } from '../../context/AuthContext'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import type {
@@ -84,8 +85,14 @@ const responseStatus = (error: unknown): number | null => {
   return typeof status === 'number' ? status : null
 }
 
+// Page-session memory (not storage) of who already saw the modal, so a Dashboard remount
+// before the skip request lands cannot reopen it and burn the re-offer early.
+let openedForUserId: number | null = null
+
 /** FinishProfileModal asks signed-in users for the optional profile answers; it never blocks the app. */
 export const FinishProfileModal = () => {
+  const { isDemoSession, authenticatedUser } = useAuthenticatedSession()
+  const userId = authenticatedUser?.id ?? null
   const [profile, setProfile] = useState<ProfileResponse | null>(null)
   const [open, setOpen] = useState(false)
   const [employment, setEmployment] = useState<EmploymentStatus | ''>('')
@@ -102,6 +109,9 @@ export const FinishProfileModal = () => {
   const fetchedRef = useRef(false)
 
   useEffect(() => {
+    if (isDemoSession || userId === null) return undefined
+    if (openedForUserId !== null && openedForUserId !== userId) openedForUserId = null
+    if (openedForUserId === userId) return undefined
     if (fetchedRef.current) return undefined
     fetchedRef.current = true
     let cancelled = false
@@ -109,6 +119,7 @@ export const FinishProfileModal = () => {
       try {
         const loaded = await getProfile()
         if (cancelled || !loaded.show_profile_prompt) return
+        openedForUserId = userId
         returnFocusRef.current =
           document.activeElement instanceof HTMLElement ? document.activeElement : null
         setProfile(loaded)
@@ -127,7 +138,7 @@ export const FinishProfileModal = () => {
       // Strict-mode remounts rerun the effect, so allow a fresh fetch after cleanup.
       fetchedRef.current = false
     }
-  }, [])
+  }, [isDemoSession, userId])
 
   useFocusTrap(dialogRef, open)
   useScrollLock(open)

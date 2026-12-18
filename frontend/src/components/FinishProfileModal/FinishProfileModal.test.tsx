@@ -11,6 +11,13 @@ vi.mock('../../api/client', () => ({
   updateProfile: vi.fn(),
 }))
 
+// The modal remembers per page session who already saw it, so each test gets a fresh user id.
+const session = { isDemoSession: false, authenticatedUser: { id: 0, email: 'fake@example.com' } }
+let nextUserId = 100
+vi.mock('../../context/AuthContext', () => ({
+  useAuthenticatedSession: () => session,
+}))
+
 const mockedGetProfile = vi.mocked(getProfile)
 const mockedUpdateProfile = vi.mocked(updateProfile)
 
@@ -39,6 +46,8 @@ const dialog = () => screen.findByRole('dialog', { name: 'Finish your profile' }
 describe('FinishProfileModal', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    session.isDemoSession = false
+    session.authenticatedUser.id = nextUserId++
     mockedUpdateProfile.mockResolvedValue(makeProfile())
   })
 
@@ -203,5 +212,41 @@ describe('FinishProfileModal', () => {
     await user.selectOptions(screen.getByLabelText('How you heard about us'), 'search')
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Check your answers and try again.')
+  })
+
+  it('does not reopen after a skip when the modal remounts in the same page session', async () => {
+    const user = userEvent.setup()
+    mockedGetProfile.mockResolvedValue(makeProfile())
+    const first = render(<FinishProfileModal />)
+    await dialog()
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(mockedUpdateProfile).toHaveBeenCalledTimes(1)
+    first.unmount()
+
+    render(<FinishProfileModal />)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(mockedGetProfile).toHaveBeenCalledTimes(1)
+    expect(mockedUpdateProfile).toHaveBeenCalledTimes(1)
+  })
+
+  it('still shows the modal to a different user in the same page session', async () => {
+    mockedGetProfile.mockResolvedValue(makeProfile())
+    const first = render(<FinishProfileModal />)
+    await dialog()
+    first.unmount()
+
+    session.authenticatedUser.id = nextUserId++
+    render(<FinishProfileModal />)
+    expect(await dialog()).toBeInTheDocument()
+  })
+
+  it('makes no profile request in a demo session', async () => {
+    session.isDemoSession = true
+    mockedGetProfile.mockResolvedValue(makeProfile())
+    render(<FinishProfileModal />)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(mockedGetProfile).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

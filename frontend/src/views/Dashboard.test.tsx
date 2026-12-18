@@ -12,8 +12,11 @@ import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardTransactions } from './DashboardTransactions'
 
+// The profile modal remembers per page session who saw it, so every test signs in a fresh user id.
+const session = { authenticatedUser: { id: 7, email: 'fake@example.com' } }
+let nextUserId = 700
 vi.mock('../context/AuthContext', () => ({
-  useAuthenticatedSession: () => ({ authenticatedUser: { id: 7, email: 'fake@example.com' } }),
+  useAuthenticatedSession: () => session,
 }))
 
 const API = 'http://api.test'
@@ -90,6 +93,7 @@ const useProfile = (showProfilePrompt: boolean) => {
 
 describe('Dashboard', () => {
   beforeEach(() => {
+    session.authenticatedUser.id = nextUserId++
     vi.spyOn(console, 'error').mockImplementation(() => {})
     useProfile(false)
   })
