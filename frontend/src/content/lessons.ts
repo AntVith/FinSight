@@ -254,7 +254,7 @@ export const lessons: Lesson[] = [
     body: [
       'A Trump account is a federal program for children, created in recent law and described by the IRS. It is a type of account where money can be set aside for a child over time.',
       'Programs like this can change as the IRS publishes more guidance, so this lesson covers only the basics that are confirmed and leaves out details that are still being finalized.',
-      'To set up an account, the IRS uses a form: {{fact:trump_form}}. Using the official form and the official IRS pages is the safest way to take part, because they show the current rules.',
+      'The IRS uses {{fact:trump_form}} to elect to open an initial Trump account and to elect the one-time pilot contribution. If Treasury already opened an account automatically, the form is not needed to open it. Using the official form and the official IRS pages is the safest way to take part, because they show the current rules.',
       'You do not need to be in a hurry. Nothing about a program like this should pressure you to act today. Read the IRS information first, and ignore any message that asks for money or personal details to sign up on your behalf.',
       'Scams often follow new programs. Be wary of anyone who asks for payment or your Social Security number by text or email. Go to the official site directly instead of clicking links.',
       'This tab does not decide whether your family qualifies. Eligibility depends on the rules the IRS publishes, so check the source below. If you are unsure, a qualified tax professional can help.',
@@ -267,10 +267,10 @@ export const lessons: Lesson[] = [
         explanation: 'The IRS publishes the current rules, and secondhand sources can be wrong or out of date.',
       },
       {
-        prompt: 'Which form does this lesson mention for setting up an account?',
+        prompt: 'Which form does this lesson mention for electing to open an account?',
         options: ['Form 4547', 'Form 1040 only', 'No form is used'],
         correctIndex: 0,
-        explanation: 'The IRS form named in the lesson is the one used to set up an account.',
+        explanation: 'The IRS form named in the lesson is used to elect to open an account and to elect the pilot contribution.',
       },
       {
         prompt: 'What should you do if a message asks for money to enroll your child?',
@@ -292,8 +292,8 @@ export const lessons: Lesson[] = [
     body: [
       'This lesson covers three confirmed details about Trump accounts for children. Everything else is outside this lesson, so read the official IRS pages for the full picture.',
       'First, the government seed deposit. According to the IRS, the seed is {{fact:trump_seed_eligibility}}. A Social Security number matters here, so it helps to know where your child\'s card is.',
-      'Second, the contribution limit. The IRS lists an annual limit of {{fact:trump_annual_limit}}. That limit is a ceiling, not a target. Contribute only what fits your budget after your emergency fund and bills are covered.',
-      'Third, the paperwork. The IRS form for setting up an account is {{fact:trump_form}}. Keep a copy of anything you file, and keep the confirmation in a safe place.',
+      'Second, the contribution limit. The IRS lists a limit of {{fact:trump_annual_limit}}. That limit is a ceiling, not a target. Contribute only what fits your budget after your emergency fund and bills are covered.',
+      'Third, the paperwork. You must elect the one-time contribution by submitting {{fact:trump_form}}, even if Treasury automatically opened the account. A child does not need to qualify for the contribution to have an account. Keep a copy of anything you file, and keep the confirmation in a safe place.',
       'A good first step is to gather your child\'s Social Security number and read the IRS page linked below. If you have children, you can tell us in the About you section and we will show these lessons first. That choice does not say whether you qualify for anything.',
       'Rules and limits can be updated, so check the date on this lesson and the source before you act.',
     ],
@@ -311,10 +311,10 @@ export const lessons: Lesson[] = [
         explanation: 'The limit is the most you may contribute, not what you must contribute.',
       },
       {
-        prompt: 'Which form is named for setting up an account?',
+        prompt: 'Which form is named for electing the pilot contribution?',
         options: ['Form 4547', 'Form W-2', 'Form 1099'],
         correctIndex: 0,
-        explanation: 'The IRS form named in this lesson is the one used to set up an account.',
+        explanation: 'The IRS form named in this lesson is the one used to elect the pilot contribution.',
       },
     ],
   },
@@ -361,13 +361,24 @@ export const lessons: Lesson[] = [
     title: 'Deductions vs credits: the common ones',
     track: 'taxes_and_programs',
     xp: 15,
-    factIds: [],
-    sources: [{ label: 'IRS: Credits and deductions for individuals', url: 'https://www.irs.gov/credits-deductions-for-individuals' }],
+    factIds: ['standard_deduction_single', 'standard_deduction_joint', 'standard_deduction_head_of_household'],
+    sources: [
+      { label: 'IRS: Credits and deductions for individuals', url: 'https://www.irs.gov/credits-deductions-for-individuals' },
+      {
+        label: 'IRS: 2026 tax inflation adjustments',
+        url: 'https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill',
+      },
+      {
+        label: 'IRS: Saver\'s credit',
+        url: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-savings-contributions-savers-credit',
+      },
+      { label: 'IRS: Student loan interest deduction', url: 'https://www.irs.gov/taxtopics/tc456' },
+    ],
     taxYear: TAX_YEAR,
     lastReviewed: REVIEWED_ON,
     body: [
       'Deductions and credits both lower what you owe, but in different ways. A deduction lowers the income you are taxed on. A credit lowers your tax bill directly, dollar for dollar, so a credit is usually worth more than a deduction of the same amount.',
-      'Most filers choose between the standard deduction, a flat amount that depends on your filing status, and itemizing, where you add up eligible costs yourself. You generally pick whichever is larger. Check the IRS for the current amount.',
+      'Most filers choose between the standard deduction, a flat amount that depends on your filing status, and itemizing, where you add up eligible costs yourself. You generally pick whichever is larger. For this tax year the standard deduction is {{fact:standard_deduction_single}} for single filers or married filing separately, {{fact:standard_deduction_joint}} for married filing jointly, and {{fact:standard_deduction_head_of_household}} for head of household.',
       'Some credits are refundable, meaning they can increase your refund even if you owe nothing. Others only reduce tax down to zero. The IRS pages list which is which.',
       'A few commonly discussed ones: a credit for saving toward retirement, which depends on income and filing status; a deduction for student loan interest; and credits for education costs. Each has income rules and limits, so read the IRS page before assuming you qualify.',
       'Never claim something just because a friend did. Claims you cannot support can lead to penalties. Keep records for everything you claim.',

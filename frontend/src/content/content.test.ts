@@ -139,6 +139,20 @@ describe('facts rendering', () => {
     })
   })
 
+  it('renders the confirmed 2026 standard deduction figures in the deductions lesson', () => {
+    const lesson = lessons.find((candidate) => candidate.id === 'deductions-vs-credits')!
+    const rendered = renderLessonBody(lesson).join(' ')
+    ;['$16,100', '$32,200', '$24,150'].forEach((figure) => expect(rendered).toContain(figure))
+    expect(facts.standard_deduction_joint.taxYear).toBe(2026)
+    expect(facts.standard_deduction_joint.sourceUrl).toContain('irs.gov/newsroom')
+  })
+
+  it('states the U.S. citizen condition and the Form 4547 election in Trump facts', () => {
+    expect(facts.trump_seed_eligibility.value).toContain('U.S. citizens')
+    const childrenLesson = lessons.find((candidate) => candidate.id === 'trump-account-children')!
+    expect(renderLessonBody(childrenLesson).join(' ')).toContain('elect the one-time contribution by submitting Form 4547')
+  })
+
   it('limits Trump account lessons to confirmed facts', () => {
     const trumpText = lessons
       .filter((lesson) => lesson.id.startsWith('trump-account'))
