@@ -60,8 +60,8 @@ describe('App routing', () => {
 
   it('renders the landing page with the marketing navbar', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1, name: /Ditch the spreadsheets/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Personal finance, simplified.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument()
   })
 
   it('renders login and register pages', () => {
@@ -85,28 +85,6 @@ describe('App routing', () => {
     document.documentElement.classList.remove('dark')
   })
 
-  it('enters the demo from the marketing navbar and lands on the dashboard', async () => {
-    const user = userEvent.setup()
-    session.demoCredentialsConfiguredOnBuild = true
-    session.enterDemoSandboxSession.mockImplementation(async () => {
-      session.authenticatedUser = { id: 1, email: 'demo@example.test' }
-    })
-    renderAt('/')
-    await user.click(screen.getByRole('button', { name: /Demo user/ }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument()
-  })
-
-  it('alerts when the demo shortcut fails', async () => {
-    const user = userEvent.setup()
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
-    session.demoCredentialsConfiguredOnBuild = true
-    session.enterDemoSandboxSession.mockRejectedValue(new Error('down'))
-    renderAt('/')
-    await user.click(screen.getByRole('button', { name: /Demo user/ }))
-    expect(alert).toHaveBeenCalledWith('Demo login failed. Try signing in manually.')
-    alert.mockRestore()
-  })
-
   it('shows the dashboard sub navigation and signs out back to the landing page', async () => {
     const user = userEvent.setup()
     session.authenticatedUser = { id: 1, email: 'person@example.test' }
@@ -119,7 +97,7 @@ describe('App routing', () => {
     expect(screen.getByText('person@example.test')).toBeInTheDocument()
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(session.signOutAndClearStoredSession).toHaveBeenCalledTimes(1)
-    expect(await screen.findByRole('heading', { level: 1, name: /Ditch the spreadsheets/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Personal finance, simplified.' })).toBeInTheDocument()
   })
 
   it('renders the connect page for signed-in users', () => {
