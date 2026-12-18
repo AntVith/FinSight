@@ -19,12 +19,12 @@ describe('LearnLessonCard', () => {
     renderCard(false)
     expect(screen.getByRole('link')).toHaveAttribute('href', `/dashboard/learn/${lesson.id}`)
     expect(screen.getByText('Not started')).toBeInTheDocument()
-    expect(screen.queryByText('Suggested for you')).not.toBeInTheDocument()
+    expect(screen.queryByText('Related to your answer')).not.toBeInTheDocument()
   })
 
   it('shows completed and suggested states', () => {
     renderCard(true, true)
     expect(screen.getByText('Completed')).toBeInTheDocument()
-    expect(screen.getByText('Suggested for you')).toBeInTheDocument()
+    expect(screen.getByText('Related to your answer')).toBeInTheDocument()
   })
 })

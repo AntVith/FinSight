@@ -67,4 +67,16 @@ describe('AboutYouCtas', () => {
     expect(screen.queryByText('Do you have children?')).not.toBeInTheDocument()
     expect(value.updateProfile).not.toHaveBeenCalled()
   })
+
+  it('keeps the about-you anchor and lets questions be reopened after skipping all', async () => {
+    const user = userEvent.setup()
+    renderCtas()
+    for (let remaining = 3; remaining > 0; remaining -= 1) {
+      await user.click(screen.getAllByRole('button', { name: 'Skip for now' })[0])
+    }
+    expect(screen.queryByText('Do you have children?')).not.toBeInTheDocument()
+    expect(document.getElementById('about-you')).not.toBeNull()
+    await user.click(screen.getByRole('button', { name: /About you: answer optional questions/ }))
+    expect(screen.getByText('Do you have children?')).toBeInTheDocument()
+  })
 })

@@ -19,7 +19,7 @@ export const LearnLessonCard = ({ lesson, completed, recommended = false }: Prop
       <p className="text-sm text-slate-600">
         {lesson.xp} XP, {lesson.quiz.length} quiz questions
       </p>
-      {recommended && <p className="mt-1 text-xs text-emerald-700">Suggested for you</p>}
+      {recommended && <p className="mt-1 text-xs text-emerald-700">Related to your answer</p>}
     </div>
     <span
       className={`shrink-0 rounded-full px-2 py-1 text-xs ${

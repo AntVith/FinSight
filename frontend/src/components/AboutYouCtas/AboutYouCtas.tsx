@@ -147,7 +147,16 @@ export const AboutYouCtas = () => {
   ]
 
   const visibleRows = rows.filter((row) => !isSkipped(row.key))
-  if (visibleRows.length === 0) return null
+  if (visibleRows.length === 0) {
+    // Keep the anchor alive so links to #about-you still land and skipped questions can be reopened.
+    return (
+      <section id="about-you" aria-label="About you" className="space-y-1">
+        <button type="button" onClick={() => setSkipped([])} className="text-sm text-emerald-700 underline">
+          About you: answer optional questions
+        </button>
+      </section>
+    )
+  }
 
   return (
     <section id="about-you" aria-label="About you" className="space-y-3">

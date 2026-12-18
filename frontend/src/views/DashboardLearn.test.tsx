@@ -69,7 +69,7 @@ describe('DashboardLearn', () => {
     const titles = trackTitles('Taxes and programs')
     expect(titles[0]).toContain('Trump')
     expect(titles[1]).toContain('Trump')
-    expect(screen.getAllByText('Suggested for you')).toHaveLength(2)
+    expect(screen.getAllByText('Related to your answer')).toHaveLength(2)
   })
 
   it('shows a loading state', () => {
