@@ -1,8 +1,8 @@
 # Spec: Landing page redesign
 
 - Slug: landing-redesign
-- Status: draft (revision 5: numbered subhead variations, all four account types in the hero visual)
-- Mockups (open in a browser): `docs/specs/mockups/landing-redesign/landing.html` (1280), `landing-mobile.html` (390, with the working Menu button), `subheads.html` (seven numbered subhead variations, a to g, desktop plus 390 for the top ones), and `docs/specs/mockups/overview-redesign/mobile-nav.html` (the landing menu open, next to the dashboard menu). Index: `docs/specs/mockups/README.md`.
+- Status: draft (revision 6: coral numeral subhead decided, closing line updated)
+- Mockups (open in a browser): `docs/specs/mockups/landing-redesign/landing.html` (1280), `landing-mobile.html` (390, with the working Menu button), and `docs/specs/mockups/overview-redesign/mobile-nav.html` (the landing menu open, next to the dashboard menu). Index: `docs/specs/mockups/README.md`.
 - Supersedes the landing half of `docs/specs/landing-overview-redesign.md`. The Overview half is `docs/specs/overview-redesign.md`, which also holds the status palette and the shared dashboard chrome (account menu, Update data button, check-in line, over-budget alert, mobile menu).
 
 ## Decisions (made by the human)
@@ -11,7 +11,8 @@
 - The check-in line above the KPI tiles and its states are approved as they are (Overview spec).
 - No bottom tab bar on mobile. Navigation is a hamburger menu (this spec for the landing, the Overview spec for the dashboard).
 - Copy honesty rules (from the project owner): sync is manual and limited to once an hour, and only accounts linked through Plaid are included. "1 click update" is fine; never "automatic", "real time", or "all your accounts"; say "your linked accounts".
-- The subhead is the three beats "1 home base.", "1 click update.", "1 clear picture.", stacked on three lines and left aligned so the numerals line up (the human's direction, revision 5). Which of the layouts in `subheads.html` ships is the human's pick; the mockups are set to the recommendation.
+- Subhead: one giant shared coral "1" beside three stacked, left aligned lines in this order: "click update." / "clear picture." / "home base." No divider line. Coral is for that numeral only, on the landing page only.
+- Closing section sub line: "Link your accounts once and you know where you stand."
 - Everything else in the previous revision was approved ("everything else looks good"): tour, security, questions, closing, mobile menu, account menu, Update data in the tab row.
 
 ## Problem
@@ -41,7 +42,7 @@ Eight tokens; the same set is used by the Overview spec. Components reference Ta
 | `accent-strong` | `#0B7285` | Net worth line, budget progress fill, tour progress bar, account wires, focus ring |
 | `accent-soft` | `#E1F4F8` | Read-only note in the Connect panel, check-in label pill |
 | `accent-tint` | `#A9DCE6` | Past-month bars (decorative; values are printed) |
-| `accent-ink` | `#0B7285` | Eyebrows, text links on white, small arrows, the hero numeral "1" |
+| `accent-ink` | `#0B7285` | Eyebrows, text links on white, small arrows |
 | `accent-dark` | `#5CD0E6` | Primary button fill and text link on the black closing section and in dark mode |
 | `on-accent-dark` | `#0B0E1A` | Text on `accent-dark` |
 
@@ -50,7 +51,8 @@ WCAG 2.x ratios from the hex values (relative luminance with the sRGB transfer f
 | Pairing | Ratio | Target | Result |
 | --- | --- | --- | --- |
 | `on-accent` on `accent` | 5.6 | 4.5 | Pass |
-| `accent-ink` on white (includes the hero numeral "1") | 5.6 | 4.5 | Pass |
+| `accent-ink` on white | 5.6 | 4.5 | Pass |
+| Coral `--spark` `#E5533D` on white (hero numeral "1", large decorative text) | 3.7 | 3.0 | Pass |
 | `accent-ink` on gray `#F5F5F7` | 5.1 | 4.5 | Pass |
 | `accent-ink` on `accent-soft` | 4.9 | 4.5 | Pass |
 | `accent-strong` (lines, bars, focus ring) on white | 5.6 | 3.0 | Pass |
@@ -72,36 +74,14 @@ Single place to change in code: the Tailwind brand tokens in `frontend/src/index
 
 ## Hero copy
 - Headline (locked): "Personal finance, simplified."
-- Subhead: the three beats "1 home base." / "1 click update." / "1 clear picture." on three stacked lines, left aligned so the numerals share an edge, plus one support line: "Budgets, spending, and net worth, brought together from your linked accounts."
-- Seven layout variations are rendered under the locked headline in `subheads.html`, each at 1280 and the top ones at 390. The earlier eight-variant table is gone; those variants were decided.
+- Subhead (decided): one giant shared coral "1" to the left of three stacked, left aligned lines: "click update." / "clear picture." / "home base." The numeral reads once across all three: "1 click update. 1 clear picture. 1 home base." The block is shrink-wrapped and centered as a unit, with left alignment only inside it, so the headline, support line, and buttons keep the page axis. There is no divider line. Support line below it: "Budgets, spending, and net worth, brought together from your linked accounts."
+- The coral numeral is the only coral on the landing page and is not used in the app (see "Coral numeral" below).
 
-### The layout problem
-Left-aligned lines under a centered headline can look off, because the eye expects one axis. Two ways to resolve it, both mocked:
-1. **Center the block, left align inside it (recommended).** The three-line block is shrink-wrapped (`width: fit-content; margin-inline: auto`), so the numerals line up in a column while the headline, support line, and buttons keep the page axis. Everything else on the page stays centered.
-2. **Left align the whole hero.** One clean edge, and a natural spot for a side-by-side product shot, but it makes the hero the only left-aligned section on a centered page and forces the accounts-to-one-view visual into a two-column layout.
-
-### Numbered subhead variations
-| Letter | Treatment | Layout resolution |
-| --- | --- | --- |
-| a | Three lines, each with its own small lagoon numeral in a hanging column | Block centered as a unit |
-| b | One giant shared "1" in ink to the left of the three-line stack | Block centered as a unit |
-| c | One giant shared "1" in lagoon, thin vertical divider, three-line stack | Block centered as a unit |
-| d | Numerals in lagoon outlined circles | Block centered as a unit |
-| e | Plain typographic lines with muted numerals | Block centered as a unit |
-| f | Per-line numerals (as a) | Whole hero left aligned |
-| g | Giant lagoon "1" with divider (as c) | Whole hero left aligned |
-
-Ranked top 3:
-1. **c: giant shared lagoon "1" with a hairline divider, block centered as a unit (recommended).** One numeral says "one" once, so the three lines can be short ("home base.", "click update.", "clear picture.") and the hero gets a single distinctive focal object, in the Apple style of a big numeral next to short lines. Lagoon (5.6 to 1 on white) keeps the headline the loudest element. The copy stays honest. Weakness: it needs exactly three parallel beats; if a line is later edited so it no longer completes "1 ...", the idea breaks.
-2. **a: per-line numerals in a hanging column, block centered as a unit (fallback).** The literal reading of the human's first request and the clearest to scan. Weakness: three repeated numerals read more like a list than a statement, and the block is narrower than the headline.
-3. **g: whole hero left aligned with the giant numeral.** The strongest poster-like hero and the best base for a two-column hero. Third because it restructures the page for a gain that c achieves without that cost.
-
-Not recommended: b (a black numeral competes with the headline), d (circles look like ordered steps and echo the product tour), e (the muted numerals fail contrast if made legible and lose the point), f (same page-structure cost as g, with the less distinctive treatment).
-
-Recommendation: **c**. `landing.html` and `landing-mobile.html` use it. Variation a is a one-block swap if the shared numeral reads as a step number in review.
+### Coral numeral
+One custom property, `--spark: #E5533D`, used only for the hero numeral "1" in `landing.html` and `landing-mobile.html`. Contrast on white, computed with the WCAG 2.x relative luminance formula in a script: 3.73 to 1, which clears the 3.0 minimum for large display text. The numeral is decorative and `aria-hidden`; the text is exposed once through the visually hidden string. Coral stays out of the dashboard because it is close to the red over-budget status color. The lagoon tokens are unchanged.
 
 ### Accessibility and implementation notes for the subhead
-- Render the stack as a block with a visually hidden text "1 home base. 1 click update. 1 clear picture." and mark the visual numeral and the three visual lines `aria-hidden`. Screen readers then hear the three beats once, with the numeral.
+- Render the stack as a block with a visually hidden text "1 click update. 1 clear picture. 1 home base." and mark the visual numeral and the three visual lines `aria-hidden`. Screen readers then hear the three beats once, with the numeral.
 - Numerals use tabular figures. At 390 the numeral is 96px and the lines 24px; the block is about 230px wide and the support line wraps to at most 3 lines.
 - Honesty: "1 click update" describes one manual action; the support line carries "your linked accounts"; the hero visual caption and fine print carry the net worth definition.
 - Support line alternative if a shorter one is wanted: "Budgets, spending, and net worth from your linked accounts, in one place." The current line is kept because it reads warmer.
@@ -110,7 +90,7 @@ Recommendation: **c**. `landing.html` and `landing-mobile.html` use it. Variatio
 - **Hero visual** (below the buttons, above the product shot): the four account types the app supports, shown as four labeled groups on the left (Cash, Investments, Credit, Loans, seven sample accounts in total) with one dashed wire per group converging on one FinSight card on the right. The card shows net worth ($48,210, +$3,140), a split of "What you own $70,430" and "What you owe $22,220", "Updated 9:41 AM", and an "Update data" pill. Detail in "Hero visual: account types and net worth" below.
 - **Statement section**: "Money is simpler when it is all in one place." with the sub "Connect your accounts once. Update here, see where you stand, and plan the month."
 - **First tour step (Connect)**: "Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight can see activity but never move money."
-- **Closing section**: "Start with a clear picture." with the sub "Link your accounts once. One update here, and you know where you stand."
+- **Closing section**: "Start with a clear picture." with the sub "Link your accounts once and you know where you stand."
 
 ## Hero visual: account types and net worth
 The previous visual showed only checking, a credit card, and savings. The app's data model and UI support four account types, so the visual now shows all four.
@@ -205,9 +185,9 @@ None from the backend. Demo availability uses existing `VITE_DEMO_EMAIL` and `VI
 20. Given the Menu button is activated by tap, Enter, or Space, then a sheet opens listing What it does, Security, Questions, and Sign in; `aria-expanded` is `true`; focus moves to the first link; the page behind is dimmed and does not scroll.
 21. Given the sheet is open, when the X, the dimmed page, or Escape is used, then it closes and focus returns to the Menu button; when a link is chosen, then it closes and the page scrolls to the section or goes to sign in; Tab and Shift+Tab stay inside the Menu button and the links.
 22. Given a viewport of 768px or wider, then the Menu button is not rendered and the desktop link row is shown; resizing up while the sheet is open closes it.
-23. Given the hero at 1280 and 390, then the subhead is the numbered three-beat stack plus the support line, wraps to no more than 4 lines at 390 for the support line plus the stack, and the stack is the variation the human picked (recommended: c).
-24. Given the numbered stack, then the three lines are left aligned inside a block that is centered as a unit (the numerals share one left edge in variation a, and the shared numeral and the three lines share one top and bottom in variation c), and the headline, support line, and buttons remain centered.
-25. Given a screen reader, then the numbered stack is announced once as "1 home base. 1 click update. 1 clear picture." and the decorative numeral and visual lines are `aria-hidden`; the numeral's text color is `accent-ink` and meets 4.5 to 1 on white.
+23. Given the hero at 1280 and 390, then the subhead is the shared coral "1" beside the three lines "click update." / "clear picture." / "home base." plus the support line, and the support line plus the stack wrap to no more than 4 lines at 390.
+24. Given the numbered stack, then the three lines are left aligned inside a block that is centered as a unit (the shared numeral and the three lines share one top and bottom, with no divider line), and the headline, support line, and buttons remain centered.
+25. Given a screen reader, then the numbered stack is announced once as "1 click update. 1 clear picture. 1 home base." and the decorative numeral and visual lines are `aria-hidden`; the numeral's color is `--spark` (`#E5533D`) and meets 3 to 1 on white (3.7 computed); coral appears nowhere else on the page or in the app.
 26. Given the hero visual's demo data, then Cash plus Investments minus Credit minus Loans equals the net worth shown ($12,480 + $57,950 - $1,320 - $20,900 = $48,210), "What you own" is $70,430, "What you owe" is $22,220, and Cash and Credit owed equal the KPI values in the product shot below.
 27. Given the hero visual's caption and fine print, then they read exactly as written above, state that the history line leaves out investment price changes and loan interest, and contain no "automatic", "real time", or "all your accounts".
 
@@ -218,7 +198,7 @@ Agents run the real frontend (`npm run dev`) under Playwright with `/api` mocked
 - Scroll positions: top (hero with the numbered subhead and the four-group flow visual); statement; each of the 5 tour steps (screenshot after the panel transition ends); security; closing; footer.
 - Reduced motion on, once at 1280 (wires static).
 - Interaction: click a tour step; at 390 tap each tab; at 390 the Menu button closed, then open, then close with Escape (confirm focus on the button), tap a link (confirm scroll); resize from 390 to 1280 with the sheet open.
-- Checks: no horizontal overflow, no console errors, no unmocked network request; the hero numeral and the three lines are vertically aligned; the four groups and the FinSight card do not overlap at 1024.
+- Checks: no horizontal overflow, no console errors, no unmocked network request; the hero numeral and the three lines are vertically aligned and the numeral is coral; the four groups and the FinSight card do not overlap at 1024.
 
 ## Risks
 - Human gates: none required if built as scoped. No migration, no dependency, no new env var, no auth change. A real Plaid brand asset or demo video would be a new asset decision.
@@ -231,11 +211,10 @@ Agents run the real frontend (`npm run dev`) under Playwright with `/api` mocked
 - Sandbox wording: the human asked to drop sandbox framing. One quiet footer line and the "Which banks work?" answer stay because the app genuinely runs on Plaid's test banks today. Reconsider before inviting real users.
 
 ## Open questions for the human
-1. Subhead layout: confirm c (recommended, giant shared lagoon "1" with a divider) or choose a (per-line numerals) or g (left aligned hero). Each is a one-block change in the mockups.
-2. Primary CTA: lead with "Try the demo" (recommended, no signup friction) or "Create an account"?
-3. Product tour scroll-pinned on desktop with tabs on mobile (recommended) or simple tabs everywhere?
-4. Hero flow visual: the four groups with sample account names and balances (recommended), or something lighter?
-5. Investments and loans: confirm that showing them in the hero visual is acceptable before engineering confirms they link in practice (see the risk above). Product recommends yes, with the caption softened if engineering finds they do not.
+1. Primary CTA: lead with "Try the demo" (recommended, no signup friction) or "Create an account"?
+2. Product tour scroll-pinned on desktop with tabs on mobile (recommended) or simple tabs everywhere?
+3. Hero flow visual: the four groups with sample account names and balances (recommended), or something lighter?
+4. Investments and loans: confirm that showing them in the hero visual is acceptable before engineering confirms they link in practice (see the risk above). Product recommends yes, with the caption softened if engineering finds they do not.
 
 Decided by product (cosmetic, change on request): the shorter Search line until engineering confirms filters; the quiet test-bank footer line stays; the landing mobile menu mirrors the dashboard menu; the visual's order is Cash, Investments, Credit, Loans (what you own first, then what you owe); the sample subtype names (Brokerage, 401(k), Student loan, Auto loan) are illustrative.
 
