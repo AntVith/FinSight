@@ -80,7 +80,9 @@ const INSIGHT_POLL_INTERVAL_MS = 2500
 const INSIGHT_POLL_TIMEOUT_MS = 120_000
 
 export const Dashboard = () => {
-  const { pathname } = useLocation()
+  const { pathname, key: locationKey, state: locationState } = useLocation()
+  const pageHeadingRef = useRef<HTMLHeadingElement>(null)
+  const lastFocusedLocationKey = useRef(locationKey)
   const pageTitle = pathname.startsWith('/dashboard/transactions')
     ? 'Transactions'
     : pathname.startsWith('/dashboard/accounts')
@@ -88,6 +90,15 @@ export const Dashboard = () => {
       : pathname.startsWith('/dashboard/budgets')
         ? 'Budgets'
         : 'Overview'
+
+  // After a row is chosen in the mobile menu, move focus to the new page heading (not on tab clicks or first load).
+  const focusHeadingRequested =
+    typeof locationState === 'object' && locationState !== null && 'focusHeading' in locationState
+  useEffect(() => {
+    if (lastFocusedLocationKey.current === locationKey) return
+    lastFocusedLocationKey.current = locationKey
+    if (focusHeadingRequested) pageHeadingRef.current?.focus()
+  }, [locationKey, focusHeadingRequested])
 
   const [transactionsLedger, setTransactionsLedger] = useState<Transaction[]>([])
   const [accountsLedger, setAccountsLedger] = useState<Account[]>([])
@@ -291,7 +302,11 @@ export const Dashboard = () => {
             <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] sm:tracking-[0.4em] text-gray-400 dark:text-gray-500 mb-2 sm:mb-3">
               Dashboard
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white">
+            <h1
+              ref={pageHeadingRef}
+              tabIndex={-1}
+              className="outline-none text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white"
+            >
               {pageTitle}
             </h1>
           </div>

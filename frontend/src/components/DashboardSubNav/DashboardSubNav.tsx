@@ -16,11 +16,12 @@ interface Props {
 }
 
 export const DashboardSubNav = ({ children }: Props) => {
+  // Sticks under the Navbar (its height is fixed, see Navbar.tsx) and below its menus (z-40 under the navbar's z-50 wrapper).
   // Not rendered below md (rather than hidden with CSS) so the tabs leave the tab order; the mobile menu replaces them.
   const showTabStrip = useMediaQuery(MD_AND_UP_QUERY, true)
 
   return (
-    <div className="relative backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07]">
+    <div className="sticky top-[73px] md:top-[65px] z-40 backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07]">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2">
         {showTabStrip && (
           <nav aria-label="Dashboard sections" className="flex gap-1">

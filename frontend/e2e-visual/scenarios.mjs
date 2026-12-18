@@ -118,6 +118,21 @@ const landingViewportShots = [
   { name: 'landing-footer', after: scrollToFooter },
 ].map((scenario) => ({ path: '/', viewportOnly: true, viewports: LANDING_VIEWPORTS, ...scenario }))
 
+// Scrolls the page, checks the sub-header row is pinned right under the navbar, and saves a viewport-only shot.
+const scrollAndExpectPinnedSubHeader = (shotName) => async (page) => {
+  await page.evaluate(() => window.scrollTo(0, 900))
+  await page.waitForTimeout(300)
+  const geometry = await page.evaluate(() => {
+    const navbarBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? -1
+    const subHeaderTop = document.querySelector('[class*="sticky"][class*="top-[73px]"]')?.getBoundingClientRect().top ?? -1
+    return { navbarBottom, subHeaderTop, scrollY: window.scrollY }
+  })
+  if (geometry.scrollY < 100 || Math.abs(geometry.navbarBottom - geometry.subHeaderTop) > 1) {
+    throw new Error(`sub-header not pinned: ${JSON.stringify(geometry)}`)
+  }
+  await page.screenshot({ path: `e2e-visual/out/${shotName}-viewport-${page.viewportSize().width}.png` })
+}
+
 const baseScenarios = [
   { name: 'landing', path: '/', viewports: LANDING_VIEWPORTS, after: revealWholePage },
   { name: 'login', path: '/login' },
@@ -173,6 +188,11 @@ const baseScenarios = [
     after: openByName('Menu'),
   },
   {
+    name: 'chrome-sticky-scrolled',
+    path: '/dashboard',
+    after: scrollAndExpectPinnedSubHeader('chrome-sticky-scrolled'),
+  },
+  {
     name: 'chrome-update-idle',
     path: '/dashboard',
     before: seedSyncMarkers(90),
@@ -215,7 +235,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }

@@ -124,8 +124,9 @@ export const Navbar = ({
 
   return (
   <header className="relative z-10">
+    {/* Fixed bar height (72px below md, 64px from md, plus the 1px border): DashboardSubNav sticks at these offsets. */}
     <div className="relative z-30 backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07] shadow-[0_1px_0_0_rgb(255_255_255_/_0.04)_inset]">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-3.5">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 h-[72px] md:h-16">
         <div className="flex items-center gap-1.5">
           <MobileNavSheet
             items={presentationVariant === 'marketing' ? marketingSheetItems : dashboardSheetItems}
