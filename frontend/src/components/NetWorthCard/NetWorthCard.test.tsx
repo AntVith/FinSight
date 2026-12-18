@@ -1,9 +1,30 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { makeAccount, makeTransaction } from '../../test/fixtures'
 import { NetWorthCard } from './NetWorthCard'
+
+// jsdom has no layout; report a fixed size so the chart renders its axis ticks and tooltip.
+class SizedResizeObserver {
+  private readonly callback: ResizeObserverCallback
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+  }
+  observe(target: Element): void {
+    const box = [{ inlineSize: 640, blockSize: 224 }]
+    this.callback(
+      [{ target, contentRect: { width: 640, height: 224 } as DOMRectReadOnly, contentBoxSize: box, borderBoxSize: box, devicePixelContentBoxSize: box }],
+      this as unknown as ResizeObserver
+    )
+  }
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', SizedResizeObserver)
+})
 
 const NOW = new Date(2026, 11, 18, 12)
 const accounts = [makeAccount({ id: 1, type: 'depository', balance_current: 5000, balance_available: 5000 })]
@@ -61,5 +82,38 @@ describe('NetWorthCard', () => {
     ]
     render(<NetWorthCard accounts={accounts} transactions={declining} now={NOW} loading={false} />)
     expect(screen.getByText('down $900 over 6 months')).toBeInTheDocument()
+  })
+
+  it('formats axis ticks as month and day for 6M and month only for 1Y', async () => {
+    render(<NetWorthCard accounts={accounts} transactions={longHistory} now={NOW} loading={false} />)
+    const axisText = () => [...document.querySelectorAll('.recharts-cartesian-axis-tick-value')].map((node) => node.textContent ?? '')
+    expect(axisText().some((label) => /^[A-Z][a-z]{2} \d{1,2}$/.test(label))).toBe(true)
+    await userEvent.click(screen.getByRole('button', { name: '1Y' }))
+    const oneYear = axisText()
+    expect(oneYear.length).toBeGreaterThan(0)
+    expect(oneYear.every((label) => /^[A-Z][a-z]{2}$/.test(label))).toBe(true)
+  })
+
+  it('shows a tooltip with the dated net worth on hover', async () => {
+    render(<NetWorthCard accounts={accounts} transactions={longHistory} now={NOW} loading={false} />)
+    const surface = document.querySelector('.recharts-wrapper') as HTMLElement
+    fireEvent.mouseEnter(surface, { clientX: 600, clientY: 100 })
+    fireEvent.mouseMove(surface, { clientX: 600, clientY: 100 })
+    await waitFor(() => expect(document.querySelector('.recharts-tooltip-wrapper')).toHaveTextContent('Net worth'))
+    const tooltip = document.querySelector('.recharts-tooltip-wrapper')
+    expect(tooltip).toHaveTextContent(/\$[\d,]+/)
+    expect(tooltip).toHaveTextContent(/[A-Z][a-z]{2} \d{1,2}/)
+  })
+
+  it('prefixes a negative net worth with a minus sign', () => {
+    render(
+      <NetWorthCard
+        accounts={[makeAccount({ id: 1, type: 'credit', balance_current: 900 })]}
+        transactions={[]}
+        now={NOW}
+        loading={false}
+      />
+    )
+    expect(screen.getByText('-$900')).toBeInTheDocument()
   })
 })

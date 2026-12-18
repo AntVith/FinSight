@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { BudgetLine, BudgetSummary } from '../../types'
+import type { BudgetLine, BudgetSummary, CheckInParts } from '../../types'
 import { buildCheckIn, buildOverBudgetAlert } from '../../utils/checkIn'
 import { CheckInCard } from './CheckInCard'
 
@@ -107,5 +107,89 @@ describe('CheckInCard', () => {
   it('renders no alert row without an alert', () => {
     renderCard()
     expect(screen.queryByRole('group', { name: 'Budget alert' })).not.toBeInTheDocument()
+  })
+
+  describe('details columns', () => {
+    const baseParts: CheckInParts = {
+      label: 'Since Dec 11',
+      isFirstVisit: false,
+      sentence: 'You spent $412.',
+      spentAmount: 412,
+      budgetStatus: 'ok',
+      overCategories: [],
+      warningCategories: [],
+      netWorthDelta: 1240,
+      netWorthCurrent: 48210,
+    }
+    const openDetails = async (overrides: Partial<CheckInParts>) => {
+      renderCard({ checkIn: { ...baseParts, ...overrides } })
+      await userEvent.click(screen.getByRole('button', { name: /Details/ }))
+    }
+
+    it('names the baseline date in the spending detail', async () => {
+      await openDetails({})
+      expect(screen.getByText('$412 of settled spending since Dec 11.')).toBeInTheDocument()
+    })
+
+    it('uses the month wording on a first visit and handles unavailable spending', async () => {
+      await openDetails({ isFirstVisit: true, label: 'Today' })
+      expect(screen.getByText('$412 spent so far this month, settled transactions only.')).toBeInTheDocument()
+    })
+
+    it('says spending is unavailable when it is null', async () => {
+      await openDetails({ spentAmount: null })
+      expect(screen.getByText('Spending is not available right now.')).toBeInTheDocument()
+    })
+
+    it('lists over and warning categories', async () => {
+      await openDetails({
+        budgetStatus: 'over',
+        overCategories: ['Entertainment', 'Travel'],
+        warningCategories: ['Food And Drink'],
+      })
+      expect(screen.getByText('Over: Entertainment, Travel. On pace to pass the limit: Food And Drink.')).toBeInTheDocument()
+    })
+
+    it('lists only warnings, says every budget is on track, and handles no budgets', async () => {
+      const { unmount } = render(
+        <MemoryRouter>
+          <CheckInCard state="ready" checkIn={{ ...baseParts, budgetStatus: 'warning', warningCategories: ['Food And Drink'] }} alert={null} onRetry={() => {}} />
+        </MemoryRouter>
+      )
+      await userEvent.click(screen.getByRole('button', { name: /Details/ }))
+      expect(screen.getByText('On pace to pass the limit: Food And Drink.')).toBeInTheDocument()
+      unmount()
+      const ok = render(
+        <MemoryRouter>
+          <CheckInCard state="ready" checkIn={baseParts} alert={null} onRetry={() => {}} />
+        </MemoryRouter>
+      )
+      await userEvent.click(screen.getByRole('button', { name: /Details/ }))
+      expect(screen.getByText('Every budget is on track.')).toBeInTheDocument()
+      ok.unmount()
+      await openDetails({ budgetStatus: null })
+      expect(screen.getByText('No budget information to compare.')).toBeInTheDocument()
+    })
+
+    it('words net worth up, down, unchanged and without history', async () => {
+      const cases: [Partial<CheckInParts>, string][] = [
+        [{ netWorthDelta: 1240 }, 'Up $1,240. Estimated from your accounts and transactions.'],
+        [{ netWorthDelta: -180 }, 'Down $180. Estimated from your accounts and transactions.'],
+        [{ netWorthDelta: 0 }, 'Unchanged. Estimated from your accounts and transactions.'],
+        [{ netWorthDelta: null }, 'Not enough history to compare yet.'],
+        [{ isFirstVisit: true, netWorthCurrent: 48210 }, '$48,210 today. Estimated from your accounts and transactions.'],
+        [{ isFirstVisit: true, netWorthCurrent: null }, 'Net worth needs a linked account.'],
+      ]
+      for (const [overrides, expected] of cases) {
+        const view = render(
+          <MemoryRouter>
+            <CheckInCard state="ready" checkIn={{ ...baseParts, ...overrides }} alert={null} onRetry={() => {}} />
+          </MemoryRouter>
+        )
+        await userEvent.click(screen.getByRole('button', { name: /Details/ }))
+        expect(screen.getByText(expected)).toBeInTheDocument()
+        view.unmount()
+      }
+    })
   })
 })
