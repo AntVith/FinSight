@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useAuthenticatedSession } from '../context/AuthContext'
 
@@ -68,15 +68,38 @@ const recordVisit = (userId: number, now: Date): Date | null => {
 /**
  * Returns the start of the user's previous visit (null on a first visit), fixed for the whole
  * session even though the visit stamp is refreshed. Only timestamps are stored, keyed by user id.
+ * The stamp is also refreshed when the tab is hidden or closed, so a tab left open for hours does
+ * not make the next load look like a visit that never ended. Meant for routes behind sign-in, where
+ * the user is fixed for the lifetime of the component.
  */
 export const useLastVisit = (): Date | null => {
   const { authenticatedUser } = useAuthenticatedSession()
   const userId = authenticatedUser?.id ?? null
-  const [session, setSession] = useState<VisitSession | null>(null)
+  const [session] = useState<VisitSession | null>(() =>
+    userId !== null && typeof window !== 'undefined'
+      ? { userId, baseline: recordVisit(userId, new Date()) }
+      : null
+  )
 
-  if (userId !== null && session?.userId !== userId) {
-    setSession({ userId, baseline: recordVisit(userId, new Date()) })
-  }
+  useEffect(() => {
+    if (userId === null || session?.userId !== userId) return
+    const baseline = session.baseline
+    const stampLastSeen = () => {
+      writeStoredVisit(storageKeyFor(userId), {
+        baseline: baseline === null ? null : baseline.toISOString(),
+        lastSeenAt: new Date().toISOString(),
+      })
+    }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') stampLastSeen()
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('pagehide', stampLastSeen)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pagehide', stampLastSeen)
+    }
+  }, [userId, session])
 
   return userId !== null && session?.userId === userId ? session.baseline : null
 }

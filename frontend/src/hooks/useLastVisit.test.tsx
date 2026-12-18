@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthenticatedUserSnippet } from '../types'
@@ -122,5 +122,43 @@ describe('useLastVisit', () => {
     const { result } = renderHook(() => useLastVisit())
     expect(result.current).toBeNull()
     expect(window.localStorage.getItem('finsight.visit.8')).toContain('2026-12-01')
+  })
+
+  it('stamps lastSeenAt when the tab is hidden without moving the in-session baseline', () => {
+    window.localStorage.setItem(KEY, JSON.stringify({ baseline: '2026-12-11T20:00:00.000Z', lastSeenAt: '2026-12-18T11:50:00.000Z' }))
+    const { result } = renderHook(() => useLastVisit())
+    const baseline = result.current
+    vi.advanceTimersByTime(5 * 60 * MINUTE)
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? '')).toEqual({
+      baseline: '2026-12-11T20:00:00.000Z',
+      lastSeenAt: '2026-12-18T17:00:00.000Z',
+    })
+    expect(result.current).toBe(baseline)
+  })
+
+  it('stamps lastSeenAt on pagehide and ignores a visible change', () => {
+    renderHook(() => useLastVisit())
+    vi.advanceTimersByTime(10 * MINUTE)
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? '').lastSeenAt).toBe('2026-12-18T12:00:00.000Z')
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? '').lastSeenAt).toBe('2026-12-18T12:10:00.000Z')
+  })
+
+  it('stops listening after unmount', () => {
+    const { unmount } = renderHook(() => useLastVisit())
+    unmount()
+    vi.advanceTimersByTime(10 * MINUTE)
+    window.dispatchEvent(new Event('pagehide'))
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? '').lastSeenAt).toBe('2026-12-18T12:00:00.000Z')
   })
 })
