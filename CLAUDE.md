@@ -5,6 +5,7 @@ Personal finance analyzer: Plaid-linked transactions in Postgres, Claude-generat
 ## Working principles
 - Scope explicitly, edit minimally. One concern per commit.
 - Match existing patterns (hooks, context, repository layer, axios interceptors) before inventing new ones.
+- Code ships with tests. Whenever logic is added or changed and a test is feasible, add or update one in the same change (Go tests beside the package; Vitest + Testing Library for the frontend), with fake data only. Only pure config, copy, and styling are exempt. Coverage must not drop in the area touched; QA fails a change that skips feasible tests.
 - Never invent secrets. If `.env` lacks a value, surface the gap; never hardcode a placeholder.
 - Comments explain intent, never the obvious. Put assumptions in the PR description, not the diff.
 - No `console.log`, debug prints, or commented-out code in diffs.
