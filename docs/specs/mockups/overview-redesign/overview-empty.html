@@ -5,36 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight overview mockup, empty state (new user, no linked account)</title>
 <style>
-:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--acc:#2563eb}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+--acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
-.nav{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
-.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:20px;height:20px;border-radius:6px;background:var(--acc)}
-.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute)}.tabs a.on{background:var(--ink);color:#fff}
-main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+.nav{height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
+.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc)}
+.right{display:flex;align-items:center;gap:8px}
+.applinks{display:flex;gap:2px;margin-right:8px}.applinks a{padding:7px 12px;border-radius:10px;color:var(--mute);font-weight:500}.applinks a.on{color:var(--ink);background:var(--soft)}
+.icbtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--mute)}
+.avatar{background:var(--acc);color:var(--on-acc)}
+.acct{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:248px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);z-index:30}
+.menu[hidden]{display:none}
+.who{padding:10px 12px 8px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sep{height:1px;background:var(--line);margin:4px 6px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;height:40px;border:0;background:none;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.mi:hover,.mi:focus-visible{background:var(--soft)}
+.sub{background:#fff;border-bottom:1px solid var(--line);padding:0 max(24px,calc(50% - 560px));height:56px;display:flex;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute);font-size:14px;font-weight:500}.tabs a.on{background:var(--acc);color:var(--on-acc);font-weight:600}
+.sync{display:flex;align-items:center;gap:12px}.stamp{font-size:13px;color:var(--mute)}
+.upd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;border:0;background:var(--neu-bg);color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:not-allowed;white-space:nowrap}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 80px}
 h1{font-size:40px;letter-spacing:-.03em}
 .hero{background:#fff;border-radius:28px;padding:72px 24px;text-align:center;margin-top:24px}
 .hero h2{font-size:48px;letter-spacing:-.03em;line-height:1.08;max-width:640px;margin:0 auto}
 .hero p{font-size:19px;color:var(--mute);max-width:520px;margin:14px auto 28px}
-.btn{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:12px 24px;font-size:17px;font-weight:500}
-.ro{font-size:13px;color:var(--mute);margin-top:16px}
+.btn{display:inline-block;background:var(--acc);color:var(--on-acc);border-radius:99px;padding:12px 24px;font-size:17px;font-weight:600}
+.ro{font-size:13px;color:var(--mute);margin-top:16px}.ro a{color:var(--acc-ink);font-weight:500}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
-.card{background:#fff;border-radius:20px;padding:24px;opacity:.7}
-.lbl{font-size:13px;color:var(--mute);display:block}.card strong{font-size:32px;color:#c7c7cc;letter-spacing:-.03em}
+.card{background:#fff;border-radius:20px;padding:24px}
+.kpis .card{opacity:.75}
+.lbl{font-size:13px;color:var(--mute);display:block}.card strong{font-size:32px;color:#8e8e93;letter-spacing:-.03em}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.ghost{height:120px;border:1.5px dashed var(--line);border-radius:14px;margin-top:14px;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:0 24px}
+.ghost{height:120px;border:1.5px dashed #c7c7cc;border-radius:14px;margin-top:14px;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:0 24px}
 h3{font-size:19px}
 </style>
 </head>
 <body>
-<header class="nav"><div class="logo"><i></i>FinSight</div><nav class="tabs"><a class="on" href="#">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav><span style="color:var(--mute);font-size:13px">new@example.com</span></header>
+<header class="nav">
+  <div class="logo"><i></i>FinSight</div>
+  <div class="right">
+    <nav class="applinks" aria-label="Primary"><a class="on" href="#">Dashboard</a><a href="#">Connect bank</a></nav>
+    <div class="acct">
+      <button id="acctBtn" class="icbtn avatar" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+      <div id="acctMenu" class="menu" role="menu" aria-label="Account" hidden>
+        <div class="who" role="none">new@example.com</div><div class="sep" role="separator"></div>
+        <button class="mi" role="menuitem" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+      </div>
+    </div>
+    <button class="icbtn" type="button" aria-label="Switch to dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="sub">
+  <nav class="tabs" aria-label="Dashboard sections"><a class="on" href="#" aria-current="page">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav>
+  <div class="sync"><span class="stamp" role="status">Not updated yet</span><button class="upd" type="button" disabled>Update data</button></div>
+</div>
 <main>
   <h1>Overview</h1>
   <section class="hero">
     <h2>Connect an account to see your money here.</h2>
     <p>Link a bank through Plaid. It takes about a minute, and access is read-only.</p>
     <a class="btn" href="#">Connect an account</a>
-    <div class="ro">Or look around first with the demo account.</div>
+    <div class="ro">Or <a href="#">look around first with the demo account</a>.</div>
   </section>
   <div class="kpis">
     <div class="card"><span class="lbl">Cash</span><strong>$0</strong></div>
@@ -47,5 +82,15 @@ h3{font-size:19px}
     <div class="card"><h3>Budgets</h3><div class="ghost">Set a monthly limit to see how you are pacing.<br>Budgets open after you connect an account.</div></div>
   </div>
 </main>
+<script>
+(function(){
+  var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu');
+  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('[role=menuitem]').focus()}
+  function closeMenu(r){m.hidden=true;b.setAttribute('aria-expanded','false');if(r)b.focus()}
+  b.addEventListener('click',function(){m.hidden?openMenu():closeMenu(true)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))closeMenu(false)});
+  document.addEventListener('keydown',function(e){if(m.hidden)return;if(e.key==='Escape')closeMenu(true);else if(e.key==='Tab')closeMenu(false)});
+})();
+</script>
 </body>
 </html>

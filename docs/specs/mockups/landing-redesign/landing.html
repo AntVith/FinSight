@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight landing mockup, desktop 1280</title>
 <style>
-:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--bg:#fff;--soft:#f5f5f7;--acc:#2563eb;--accsoft:#e8f0fe;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--bg:#fff;--soft:#f5f5f7;
+--acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+--warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.4}
 a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,.step:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
 .nav{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 540px));background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06);font-size:13px}
 .logo{font-weight:700;font-size:16px;letter-spacing:-.01em;display:flex;gap:8px;align-items:center}
 .logo i{width:20px;height:20px;border-radius:6px;background:var(--acc);display:inline-block}
 .nav nav{display:flex;gap:28px;color:var(--mute)}
 .nav nav a:hover{color:var(--ink)}
-.btn{display:inline-block;border-radius:980px;padding:12px 24px;font-size:17px;font-weight:500;background:var(--acc);color:#fff}
+.btn{display:inline-block;border-radius:980px;padding:12px 24px;font-size:17px;font-weight:600;background:var(--acc);color:var(--on-acc)}
+.btn:hover{filter:brightness(.96)}
 .btn.sm{padding:6px 14px;font-size:13px}
-.btn.ghost{background:transparent;color:var(--acc);padding:12px 8px}
+.btn.ghost{background:transparent;color:var(--acc-ink);padding:12px 8px}
 .btn.ghost:after{content:" \203A"}
 .hero{text-align:center;padding:96px 24px 0}
 h1{font-size:88px;line-height:1.02;letter-spacing:-.035em;font-weight:700;max-width:960px;margin:0 auto}
@@ -32,15 +36,16 @@ h1{font-size:88px;line-height:1.02;letter-spacing:-.035em;font-weight:700;max-wi
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .k small,.cap{font-size:12px;color:var(--mute);display:block}
 .k strong{font-size:24px;letter-spacing:-.02em}
+.dl{font-size:13px;font-weight:600}.dl b{color:var(--acc-ink);font-size:10px;vertical-align:1px}
 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
 .sec{padding:160px 24px;text-align:center}
 .sec.soft{background:var(--soft)}
 h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-width:880px;margin:0 auto}
 .sec p.sub{font-size:24px;color:var(--mute);max-width:640px;margin:20px auto 0}
-.eyebrow{font-size:17px;font-weight:600;color:var(--acc);margin-bottom:12px}
+.eyebrow{font-size:17px;font-weight:600;color:var(--acc-ink);margin-bottom:12px}
 .reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.panel{transition:none}}
 .tour{height:640vh;position:relative;background:var(--soft)}
 .tourin{position:sticky;top:52px;height:calc(100vh - 52px);min-height:640px;display:grid;grid-template-columns:420px 1fr;gap:64px;align-items:center;max-width:1200px;margin:0 auto;padding:0 40px}
 .steps{text-align:left}
@@ -57,7 +62,7 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .panel .body{flex:1;padding:28px;background:#fafafa;text-align:left;overflow:hidden}
 .prog{display:flex;gap:6px;margin-top:20px}
 .prog i{height:3px;flex:1;background:var(--line);border-radius:2px}
-.prog i.on{background:var(--ink)}
+.prog i.on{background:var(--acc-strong)}
 .modalbg{background:rgba(0,0,0,.35);height:100%;display:grid;place-items:center;border-radius:12px}
 .modal{background:#fff;border-radius:16px;width:340px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
 .modal h4{font-size:19px;letter-spacing:-.01em;margin:10px 0 4px}
@@ -65,13 +70,13 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .bank{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;text-align:left;font-size:14px}
 .bank i{width:28px;height:28px;border-radius:8px;display:inline-block}
 .secure{font-size:12px;color:var(--mute);margin-top:16px;display:flex;gap:6px;justify-content:center;align-items:center}
-.ro{background:var(--accsoft);color:#1e40af;border-radius:10px;font-size:12px;padding:8px 10px;margin-top:12px;text-align:left}
+.ro{background:var(--acc-soft);color:var(--acc-ink);border-radius:10px;font-size:12px;padding:8px 10px;margin-top:12px;text-align:left}
 .bar{height:8px;background:#ececf0;border-radius:4px;overflow:hidden;position:relative}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--acc-strong)}
 .bl{margin-bottom:16px;font-size:14px}
 .bl .r{display:flex;justify-content:space-between;margin-bottom:6px}
 .chip{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;margin-left:6px}
-.chip.ok{background:#dcfce7;color:var(--ok)}.chip.w{background:#fef3c7;color:var(--warn)}.chip.b{background:#fee2e2;color:var(--bad)}
+.chip.ok{background:var(--neu-bg);color:var(--neu)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.b{background:var(--bad-bg);color:var(--bad)}
 .tx{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 .tx small{color:var(--mute);display:block;font-size:12px}
 .search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;color:var(--mute);margin-bottom:8px}
@@ -83,7 +88,7 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .final{background:#000;color:#fff;padding:180px 24px;text-align:center}
 .final h2{color:#fff}
 .final .cta{margin-top:40px}
-.final .btn.ghost{color:#6ea8ff}
+.final .btn.ghost{color:var(--acc)}
 footer{padding:28px max(24px,calc(50% - 540px));font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--soft)}
 footer a:hover{text-decoration:underline}
 </style>
@@ -96,8 +101,8 @@ footer a:hover{text-decoration:underline}
 </header>
 
 <section class="hero">
-  <h1 class="reveal">Your home base for personal finance.</h1>
-  <p class="lede reveal">Spending, budgets, and net worth in one calm place. Simple by design.</p>
+  <h1 class="reveal">Personal finance,<br>simplified.</h1>
+  <p class="lede reveal">Budgets, transactions, and net worth in one clean view, with plain-language insights.</p>
   <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
   <div class="shotwrap reveal">
     <div class="device">
@@ -110,11 +115,11 @@ footer a:hover{text-decoration:underline}
           <div class="card k"><small>Credit owed</small><strong>$1,320</strong></div>
         </div>
         <div class="two">
-          <div class="card"><small class="cap">Net worth</small><strong style="font-size:30px;letter-spacing:-.02em">$48,210</strong> <span style="color:var(--ok);font-size:13px">+$3,140 in 6 months</span>
-            <svg viewBox="0 0 560 150" width="100%" style="margin-top:8px" role="img" aria-label="Net worth rising over six months"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".18"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24 V150 H0Z" fill="url(#g1)"/><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><circle cx="560" cy="24" r="5" fill="#2563eb"/></svg></div>
+          <div class="card"><small class="cap">Net worth</small><strong style="font-size:30px;letter-spacing:-.02em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140 in 6 months</span>
+            <svg viewBox="0 0 560 150" width="100%" style="margin-top:8px" role="img" aria-label="Net worth rising over six months"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".2"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24 V150 H0Z" fill="url(#g1)"/><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24" fill="none" stroke="#10a57c" stroke-width="3" stroke-linecap="round"/><circle cx="556" cy="24" r="5" fill="#10a57c"/></svg></div>
           <div class="card"><small class="cap" style="margin-bottom:12px">Budgets</small>
             <div class="bl"><div class="r"><span>Groceries</span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
-            <div class="bl"><div class="r"><span>Dining out <span class="chip w">On pace to go over</span></span></div><div class="bar"><i style="width:88%;background:#d97706"></i></div></div>
+            <div class="bl"><div class="r"><span>Dining out <span class="chip w">On pace to go over</span></span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div>
             <div class="bl"><div class="r"><span>Transport</span><span>$96 / $200</span></div><div class="bar"><i style="width:48%"></i></div></div>
           </div>
         </div>
@@ -132,11 +137,11 @@ footer a:hover{text-decoration:underline}
   <div class="tourin">
     <div class="steps">
       <div class="eyebrow">What FinSight does</div>
-      <div class="step on" data-i="0"><h3>Connect</h3><p>Link your bank through Plaid. Read-only, so FinSight can see activity but never move money.</p></div>
-      <div class="step" data-i="1"><h3>Plan</h3><p>Set a monthly limit for any category and see how you are pacing.</p></div>
-      <div class="step" data-i="2"><h3>Search</h3><p>Every transaction in one list. Filter by category, date, or merchant.</p></div>
-      <div class="step" data-i="3"><h3>Grow</h3><p>Watch your net worth over time, estimated from your accounts.</p></div>
-      <div class="step" data-i="4"><h3>Understand</h3><p>Plain-language summaries of what changed, so nothing surprises you.</p></div>
+      <div class="step on" data-i="0" tabindex="0"><h3>Connect</h3><p>Link your bank through Plaid. Read-only, so FinSight can see activity but never move money.</p></div>
+      <div class="step" data-i="1" tabindex="0"><h3>Plan</h3><p>Set a monthly limit for any category and see how you are pacing.</p></div>
+      <div class="step" data-i="2" tabindex="0"><h3>Search</h3><p>Every transaction in one list. Filter by category, date, or merchant.</p></div>
+      <div class="step" data-i="3" tabindex="0"><h3>Grow</h3><p>Watch your net worth over time, estimated from your accounts.</p></div>
+      <div class="step" data-i="4" tabindex="0"><h3>Understand</h3><p>Plain-language summaries of what changed, so nothing surprises you.</p></div>
       <div class="prog"><i class="on"></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="stage">
@@ -152,8 +157,8 @@ footer a:hover{text-decoration:underline}
       <div class="panel" data-i="1"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
         <div style="font-size:13px;color:var(--mute)">December budgets</div><div style="font-size:34px;font-weight:700;letter-spacing:-.025em;margin:4px 0 22px">$1,154 left</div>
         <div class="bl"><div class="r"><span>Groceries <span class="chip ok">On track</span></span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
-        <div class="bl"><div class="r"><span>Dining out <span class="chip w">On pace to go over</span></span><span>$228 / $260</span></div><div class="bar"><i style="width:88%;background:#d97706"></i></div></div>
-        <div class="bl"><div class="r"><span>Entertainment <span class="chip b">Over by $12</span></span><span>$112 / $100</span></div><div class="bar"><i style="width:100%;background:#dc2626"></i></div></div>
+        <div class="bl"><div class="r"><span>Dining out <span class="chip w">On pace to go over</span></span><span>$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div>
+        <div class="bl"><div class="r"><span>Entertainment <span class="chip b">Over by $12</span></span><span>$112 / $100</span></div><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div></div>
         <div class="bl"><div class="r"><span>Transport <span class="chip ok">On track</span></span><span>$96 / $200</span></div><div class="bar"><i style="width:48%"></i></div></div>
       </div></div></div>
       <div class="panel" data-i="2"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
@@ -165,8 +170,8 @@ footer a:hover{text-decoration:underline}
         <div class="tx"><span>Corner Coffee<small>Dec 4, Food and drink</small></span><span>$5.40</span></div>
       </div></div></div>
       <div class="panel" data-i="3"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
-        <div style="font-size:13px;color:var(--mute)">Net worth, estimated</div><div style="font-size:44px;font-weight:700;letter-spacing:-.03em">$48,210</div><div style="color:var(--ok);font-size:14px">+$3,140 over 6 months</div>
-        <svg viewBox="0 0 600 260" width="100%" style="margin-top:16px" role="img" aria-label="Net worth line, six months"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".2"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40 V260 H0Z" fill="url(#g2)"/><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/><circle cx="600" cy="40" r="6" fill="#2563eb"/></svg>
+        <div style="font-size:13px;color:var(--mute)">Net worth, estimated</div><div style="font-size:44px;font-weight:700;letter-spacing:-.03em">$48,210</div><div class="dl" style="font-size:14px"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</div>
+        <svg viewBox="0 0 600 260" width="100%" style="margin-top:16px" role="img" aria-label="Net worth line, six months"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".22"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40 V260 H0Z" fill="url(#g2)"/><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40" fill="none" stroke="#10a57c" stroke-width="3.5" stroke-linecap="round"/><circle cx="594" cy="40" r="6" fill="#10a57c"/></svg>
       </div></div></div>
       <div class="panel" data-i="4"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
         <div style="font-size:13px;color:var(--mute);margin-bottom:12px">This month</div>
@@ -214,7 +219,8 @@ footer a:hover{text-decoration:underline}
   function set(i){steps.forEach(function(s,k){s.classList.toggle('on',k===i)});panels.forEach(function(p,k){p.classList.toggle('on',k===i)});bars.forEach(function(b,k){b.classList.toggle('on',k<=i)})}
   function onScroll(){var r=tour.getBoundingClientRect(),total=tour.offsetHeight-window.innerHeight,p=Math.min(.999,Math.max(0,-r.top/total));set(Math.floor(p*steps.length))}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
-  steps.forEach(function(s,k){s.addEventListener('click',function(){var total=tour.offsetHeight-window.innerHeight;window.scrollTo({top:tour.offsetTop+total*(k+.5)/steps.length})})});
+  function jump(k){var total=tour.offsetHeight-window.innerHeight;window.scrollTo({top:tour.offsetTop+total*(k+.5)/steps.length})}
+  steps.forEach(function(s,k){s.addEventListener('click',function(){jump(k)});s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(k)}})});
 })();
 </script>
 </body>

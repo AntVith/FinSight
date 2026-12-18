@@ -5,16 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight overview mockup, desktop 1280</title>
 <style>
-:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--acc:#2563eb;--acc2:#bfd3fb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+--acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+--warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
-.nav{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
-.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:20px;height:20px;border-radius:6px;background:var(--acc)}
-.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute);font-size:14px}.tabs a.on{background:var(--ink);color:#fff}
-.user{color:var(--mute);font-size:13px}
-main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
-h1{font-size:40px;letter-spacing:-.03em;line-height:1.1}
-.asof{color:var(--mute);margin:6px 0 28px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+/* Top bar: logo, app links, account menu, theme toggle */
+.nav{height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
+.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc)}
+.right{display:flex;align-items:center;gap:8px}
+.applinks{display:flex;gap:2px;margin-right:8px}.applinks a{padding:7px 12px;border-radius:10px;color:var(--mute);font-weight:500}.applinks a.on{color:var(--ink);background:var(--soft)}
+.icbtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--mute)}
+.avatar{background:var(--acc);color:var(--on-acc)}
+.avatar:hover{filter:brightness(.96)}
+.acct{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:248px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);z-index:30}
+.menu[hidden]{display:none}
+.who{padding:10px 12px 8px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sep{height:1px;background:var(--line);margin:4px 6px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;height:40px;border:0;background:none;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.mi:hover,.mi:focus-visible{background:var(--soft)}
+/* Sub-header row: section tabs left, update status and button right */
+.sub{background:#fff;border-bottom:1px solid var(--line);padding:0 max(24px,calc(50% - 560px));height:56px;display:flex;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute);font-size:14px;font-weight:500}.tabs a.on{background:var(--acc);color:var(--on-acc);font-weight:600}
+.sync{display:flex;align-items:center;gap:12px}
+.stamp{font-size:13px;color:var(--mute)}
+.upd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--on-acc);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.upd:hover{filter:brightness(.96)}
+.upd.busy{background:var(--acc-soft);color:var(--acc-ink);cursor:default}
+.upd.cool{background:var(--neu-bg);color:var(--mute);cursor:not-allowed}
+.sp{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sp{animation:none;border-top-color:currentColor;opacity:.6}}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 80px}
+h1{font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:24px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .lbl{font-size:13px;color:var(--mute);display:block}
@@ -24,21 +50,21 @@ h1{font-size:40px;letter-spacing:-.03em;line-height:1.1}
 .row.two{grid-template-columns:1fr 1fr}
 .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
 .big{font-size:48px;letter-spacing:-.035em;font-weight:700;line-height:1.1}
-.delta{color:var(--ok);font-size:14px;font-weight:600}
-.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}.seg button{border:0;background:none;font:inherit;font-size:13px;padding:5px 14px;border-radius:99px;color:var(--mute)}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.delta{color:var(--ink);font-size:14px;font-weight:600}.delta b{color:var(--acc-ink);font-size:10px;vertical-align:1px}
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}.seg button{border:0;background:none;font:inherit;font-size:13px;padding:5px 14px;border-radius:99px;color:var(--mute);cursor:pointer}.seg button.on{background:var(--acc);color:var(--on-acc);font-weight:600}
 .est{font-size:12px;color:var(--mute);background:var(--soft);border-radius:99px;padding:2px 9px;margin-left:8px;font-weight:500}
 h3{font-size:19px;letter-spacing:-.015em}
-.link{color:var(--acc);font-size:13px}
+.link{color:var(--acc-ink);font-size:13px;font-weight:500}
 .bl{margin-bottom:18px}.bl .r{display:flex;justify-content:space-between;margin-bottom:7px;align-items:center}.bl .nm{font-weight:600}
-.bar{height:10px;background:#ececf0;border-radius:5px;position:relative}.bar i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.bar{height:10px;background:#ececf0;border-radius:5px;position:relative}.bar i{display:block;height:100%;border-radius:5px;background:var(--acc-strong)}
 .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5;left:58%}
-.chip{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;margin-left:8px}.chip.ok{background:#dcfce7;color:var(--ok)}.chip.w{background:#fef3c7;color:var(--warn)}.chip.b{background:#fee2e2;color:var(--bad)}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;margin-left:8px}.chip.ok{background:var(--neu-bg);color:var(--neu)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.b{background:var(--bad-bg);color:var(--bad)}
 .amt{color:var(--mute);font-size:13px}.proj{font-size:12px;color:var(--warn);margin-top:5px}
 .total{margin:10px 0 24px}.total strong{font-size:30px;letter-spacing:-.03em}
 .foot{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin:0 0 4px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.l1:before{background:var(--acc2)}.l2:before{background:var(--acc)}.l3:before{border:1.5px dashed var(--acc);background:none}
-.cat{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:13px;margin-top:9px}.cat .bar{height:8px}.cat .bar i{background:var(--acc)}.cat span:last-child{text-align:right;color:var(--mute)}
+.l1:before{background:var(--acc-tint)}.l2:before{background:var(--acc-strong)}.l3:before{border:1.5px dashed var(--acc-strong);background:none}
+.cat{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:13px;margin-top:9px}.cat .bar{height:8px}.cat span:last-child{text-align:right;color:var(--mute)}
 .ins{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:16px}.ins div{font-size:15px}.ins b{display:block}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 .sum{font-size:20px;letter-spacing:-.01em;margin:10px 0 4px;max-width:760px}
@@ -46,11 +72,30 @@ h3{font-size:19px;letter-spacing:-.015em}
 </style>
 </head>
 <body>
-<header class="nav"><div class="logo"><i></i>FinSight</div>
-<nav class="tabs"><a class="on" href="#">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav><div class="user">demo@example.com</div></header>
+<header class="nav">
+  <div class="logo"><i></i>FinSight</div>
+  <div class="right">
+    <nav class="applinks" aria-label="Primary"><a class="on" href="#">Dashboard</a><a href="#">Connect bank</a></nav>
+    <div class="acct">
+      <button id="acctBtn" class="icbtn avatar" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+      <div id="acctMenu" class="menu" role="menu" aria-label="Account" hidden>
+        <div class="who" role="none" title="demo@example.com">demo@example.com</div>
+        <div class="sep" role="separator"></div>
+        <button class="mi" role="menuitem" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+      </div>
+    </div>
+    <button class="icbtn" type="button" aria-label="Switch to dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="sub">
+  <nav class="tabs" aria-label="Dashboard sections"><a class="on" href="#" aria-current="page">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav>
+  <div class="sync">
+    <span class="stamp" id="stamp" role="status">Updated 9:41 AM</span>
+    <button id="upd" class="upd" type="button" title="Click to try the busy and cooldown states"><svg id="updIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span id="updLabel">Update data</span></button>
+  </div>
+</div>
 <main>
   <h1>Overview</h1>
-  <p class="asof">Updated today at 9:41 AM</p>
 
   <div class="kpis">
     <div class="card kpi"><span class="lbl">Cash</span><strong>$12,480</strong><small>2 accounts</small></div>
@@ -61,15 +106,15 @@ h3{font-size:19px;letter-spacing:-.015em}
 
   <section class="card row" style="display:block;margin-top:16px" aria-labelledby="nw">
     <div class="head">
-      <div><span class="lbl" id="nw">Net worth <span class="est">Estimated</span></span><div class="big">$48,210</div><span class="delta">+$3,140 over 6 months</span></div>
-      <div class="seg" role="group" aria-label="Range"><button>3M</button><button class="on">6M</button><button>1Y</button></div>
+      <div><span class="lbl" id="nw">Net worth <span class="est">Estimated</span></span><div class="big">$48,210</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span></div>
+      <div class="seg" role="group" aria-label="Range"><button type="button">3M</button><button type="button" class="on" aria-pressed="true">6M</button><button type="button">1Y</button></div>
     </div>
     <svg viewBox="0 0 1000 220" width="100%" role="img" aria-label="Net worth over the last 6 months, rising from 45,070 to 48,210 dollars">
-      <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".16"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".2"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs>
       <g stroke="#ececf0"><line x1="0" y1="40" x2="1000" y2="40"/><line x1="0" y1="110" x2="1000" y2="110"/><line x1="0" y1="180" x2="1000" y2="180"/></g>
       <path d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30 V220 H0Z" fill="url(#nwg)"/>
-      <path d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="1000" cy="30" r="6" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+      <path d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30" fill="none" stroke="#10a57c" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="994" cy="30" r="6" fill="#10a57c" stroke="#fff" stroke-width="3"/>
       <g fill="#6e6e73" font-size="12"><text x="0" y="210">Jul</text><text x="200" y="210">Aug</text><text x="400" y="210">Sep</text><text x="600" y="210">Oct</text><text x="800" y="210">Nov</text><text x="965" y="210">Dec</text></g>
     </svg>
     <p class="note" style="margin-top:6px">Estimated from your accounts and transactions. Investment price changes and loan interest are not included.</p>
@@ -80,8 +125,8 @@ h3{font-size:19px;letter-spacing:-.015em}
       <div class="head"><h3 id="bud">Budgets</h3><a class="link" href="#">Manage budgets</a></div>
       <div class="total"><strong>$2,846</strong> <span class="amt">of $4,000 used, 42% of the month gone</span></div>
       <div class="bl"><div class="r"><span><span class="nm">Groceries</span><span class="chip ok">On track</span></span><span class="amt">$412 / $600</span></div><div class="bar"><i style="width:69%"></i><u></u></div></div>
-      <div class="bl"><div class="r"><span><span class="nm">Dining out</span><span class="chip w">On pace to go over</span></span><span class="amt">$228 / $260</span></div><div class="bar"><i style="width:88%;background:#d97706"></i><u></u></div><div class="proj">Projected $392 by month end</div></div>
-      <div class="bl"><div class="r"><span><span class="nm">Entertainment</span><span class="chip b">Over by $12</span></span><span class="amt">$112 / $100</span></div><div class="bar"><i style="width:100%;background:#dc2626"></i><u></u></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Dining out</span><span class="chip w">On pace to go over</span></span><span class="amt">$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i><u></u></div><div class="proj">Projected $392 by month end</div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Entertainment</span><span class="chip b">Over by $12</span></span><span class="amt">$112 / $100</span></div><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i><u></u></div></div>
       <div class="bl"><div class="r"><span><span class="nm">Transport</span><span class="chip ok">On track</span></span><span class="amt">$96 / $200</span></div><div class="bar"><i style="width:48%"></i><u></u></div></div>
       <div class="foot"><span>Not in a budget</span><span>$612 this month</span></div>
     </section>
@@ -91,18 +136,18 @@ h3{font-size:19px;letter-spacing:-.015em}
       <div class="legend"><span class="l1">Past months</span><span class="l2">December so far</span><span class="l3">On pace</span></div>
       <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Monthly spending, July to December. December is $2,846 so far, on pace for $3,600.">
         <g stroke="#ececf0"><line x1="0" y1="190" x2="520" y2="190"/><line x1="0" y1="106" x2="520" y2="106" stroke-dasharray="3 5"/></g>
-        <g fill="#bfd3fb"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
-        <rect x="451" y="39" width="44" height="151" rx="8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <rect x="451" y="71" width="44" height="119" rx="8" fill="#2563eb"/>
-        <g font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="600"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text><text x="473" y="31" fill="#2563eb">on pace $3.6k</text></g>
-        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text x="473" y="210" fill="#2563eb" font-weight="700">Dec</text></g>
+        <g fill="#a9e9d1"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
+        <rect x="451" y="39" width="44" height="151" rx="8" fill="none" stroke="#10a57c" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <rect x="451" y="71" width="44" height="119" rx="8" fill="#10a57c"/>
+        <g font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="600"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text><text x="473" y="31" fill="#0b7a5c">on pace $3.6k</text></g>
+        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text x="473" y="210" fill="#0b7a5c" font-weight="700">Dec</text></g>
       </svg>
       <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><span class="lbl">December by category</span>
         <div class="cat"><span>Housing</span><div class="bar"><i style="width:100%"></i></div><span>$1,050</span></div>
         <div class="cat"><span>Groceries</span><div class="bar"><i style="width:39%"></i></div><span>$412</span></div>
         <div class="cat"><span>Dining out</span><div class="bar"><i style="width:22%"></i></div><span>$228</span></div>
         <div class="cat"><span>Transport</span><div class="bar"><i style="width:9%"></i></div><span>$96</span></div>
-        <div class="cat"><span>Everything else</span><div class="bar"><i style="width:98%;background:var(--acc2)"></i></div><span>$1,060</span></div>
+        <div class="cat"><span>Everything else</span><div class="bar"><i style="width:98%;background:var(--acc-tint)"></i></div><span>$1,060</span></div>
       </div>
     </section>
   </div>
@@ -111,12 +156,42 @@ h3{font-size:19px;letter-spacing:-.015em}
     <span class="lbl" id="insx">Insights</span>
     <p class="sum">You are spending a little faster than usual, mostly on dining out.</p>
     <div class="ins">
-      <div><span class="dot" style="background:var(--warn)"></span><b>Dining out is up 22%</b>On pace to pass your limit by about $40.</div>
-      <div><span class="dot" style="background:var(--ok)"></span><b>Groceries are steady</b>Matches your three month average.</div>
-      <div><span class="dot" style="background:var(--acc)"></span><b>New subscription</b>$9.99 from Streamly on Dec 2.</div>
+      <div><span class="dot" style="background:var(--warn-bar)"></span><b style="display:inline">Dining out is up 22%</b><br>On pace to pass your limit by about $40.</div>
+      <div><span class="dot" style="background:#8e8e93"></span><b style="display:inline">Groceries are steady</b><br>Matches your three month average.</div>
+      <div><span class="dot" style="background:var(--acc-strong)"></span><b style="display:inline">New subscription</b><br>$9.99 from Streamly on Dec 2.</div>
     </div>
     <p class="note">Summaries describe your data. They are not financial advice.</p>
   </section>
 </main>
+
+<script>
+(function(){
+  /* Account menu: click toggles, Escape and outside click close, arrows move, focus returns to the button. */
+  var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu'),items=[].slice.call(m.querySelectorAll('[role=menuitem]'));
+  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');items[0].focus()}
+  function closeMenu(returnFocus){m.hidden=true;b.setAttribute('aria-expanded','false');if(returnFocus)b.focus()}
+  b.addEventListener('click',function(){m.hidden?openMenu():closeMenu(true)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))closeMenu(false)});
+  document.addEventListener('keydown',function(e){if(m.hidden)return;var i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){closeMenu(true)}
+    else if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus()}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}
+    else if(e.key==='Tab'){closeMenu(false)}});
+  /* Update data: idle, then busy, then a one hour cooldown with a countdown. Mockup only. */
+  var u=document.getElementById('upd'),l=document.getElementById('updLabel'),ic=document.getElementById('updIcon'),st=document.getElementById('stamp');
+  var spin='<span class="sp"></span>';
+  u.addEventListener('click',function(){
+    if(u.disabled)return;
+    u.disabled=true;u.className='upd busy';ic.outerHTML=spin;l.textContent='Updating\u2026';
+    setTimeout(function(){
+      var left=3599;u.className='upd cool';u.setAttribute('aria-disabled','true');st.textContent='Updated just now';
+      var sp=u.querySelector('.sp');if(sp)sp.remove();
+      (function tick(){var mm=Math.floor(left/60),ss=left%60;l.textContent='Next update in '+mm+'m '+ss+'s';if(left-->0)setTimeout(tick,1000)})();
+    },2600);
+  });
+})();
+</script>
 </body>
 </html>
