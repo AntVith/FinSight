@@ -1,7 +1,7 @@
 # Spec: Learn tab (financial literacy)
 
 - Slug: financial-literacy-tab
-- Status: draft. Migration 006 (progress plus profile including income band) APPROVED by the human. Financial data read for the panel still PENDING; it is the last build step.
+- Status: draft. Migration 006 (progress plus profile including income band) APPROVED by the human. Financial data read for the panel APPROVED by the human (GET /api/budgets, GET /api/insights/trends, GET /api/accounts only; browser-side only).
 - Supersedes: fin-literacy-tax-programs, fin-literacy-fundamentals, fin-literacy-gamification-architecture
 
 ## Problem
@@ -49,7 +49,7 @@ Frontend behavior
 - Levels from cumulative XP, shown with a sprout SVG in the Learn tab and `AccountMenu`: 1 Sprout, 2 Seedling, 3 Sapling, 4 Young tree, 5 Money tree. Badges only for learning milestones (first lesson, track finished, quiz passed first try).
 - Profile sorts and highlights lessons (Trump account lessons first when `has_children` is true).
 
-"Your numbers" panel (financial data read: HUMAN GATE, PENDING approval; last build step)
+"Your numbers" panel (financial data read: HUMAN GATE, APPROVED for the three endpoints below; last build step)
 Built from data the Overview and Budgets tabs already fetch, plus the user-typed income. Computed in the browser; never sent to the server or Claude. Exact reads for approval:
 - `GET /api/budgets` (`BudgetSummary`): `month`, `unbudgeted_spent`, per line `category_primary`, `monthly_limit`, `spent`.
 - `GET /api/insights/trends` (`InsightTrends`): `months[].month`, `months[].total`, `months[].categories[].category_primary` and `total`.
@@ -84,7 +84,7 @@ No reward for spending or linking accounts; no XP tied to Plaid data; no streaks
 17. Repo checks pass (`go build`, `gofmt -l`, `go vet`, `go test`, `npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched areas does not drop; no `fetch`, `axios.create`, `localStorage`, or `console.log` added.
 
 ## Risks
-- Human gates: migration 006 (progress plus profile including income band) is APPROVED; the financial data read for the panel is PENDING and is the last build step. Stored income is sensitive financial data under the CLAUDE.md gate, reduced by using a band. No dependency, auth, env var, or deploy change planned.
+- Human gates: migration 006 (progress plus profile including income band) is APPROVED; the financial data read for the panel is APPROVED for the three listed endpoints only and is the last build step. Stored income is sensitive financial data under the CLAUDE.md gate, reduced by using a band. No dependency, auth, env var, or deploy change planned.
 - Profile data (income, children, loans) is sensitive even self-declared: nullable, deletable, not logged, not sent to Claude.
 - Tax accuracy with no professional review: wrong or stale content can harm users. Mitigated by disclaimer, stamps, KeyFact-only figures, primary-source-only facts, and the freshness test; not eliminated.
 - Trump account facts were seen only via secondary coverage and IRS FAQ snippets; every published fact must be re-confirmed on irs.gov. The program name is politically charged; use the official IRS term neutrally.
