@@ -3,13 +3,14 @@
 - Role: product
 - Task: Revised spec after scope change: email stays unique, field-by-field fintech signup research, SMS 2FA workflow
 - Branch: agent/signup-phone-2fa
-- Commit SHA(s): pending: committed by CEO
+- Commit SHA(s): 3f49d70
 - Status: done
 
 ## Files changed
 ```
-docs/specs/signup-phone-2fa.md
-ledger/entries/20261218-174027-product-signup-phone-2fa.md
+ docs/specs/signup-phone-2fa.md                     | 169 +++++++++++++++++++++
+ .../20261218-174027-product-signup-phone-2fa.md    |  33 ++++
+ 2 files changed, 202 insertions(+)
 ```
 
 ## Commands run
