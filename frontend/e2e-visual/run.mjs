@@ -2,6 +2,7 @@
 // Usage (from frontend/): npm run shots -- [--only <substring>] [--viewports 1280,390] [--out <dir>]
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
+import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
@@ -16,8 +17,6 @@ import {
 } from './fixtures.mjs'
 import { scenarios } from './scenarios.mjs'
 
-const PORT = 5199
-const APP_ORIGIN = `http://localhost:${PORT}`
 const MOCK_API_HOST = 'api.mock.test'
 const FALLBACK_CHROMIUM = '/opt/pw-browsers/chromium'
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -28,6 +27,8 @@ const readArg = (flag) => {
   return index >= 0 ? process.argv[index + 1] : undefined
 }
 
+const PORT = Number(readArg('--port') ?? process.env.SHOTS_PORT ?? 5199)
+const APP_ORIGIN = `http://localhost:${PORT}`
 const onlyFilter = readArg('--only')
 const viewportOverride = readArg('--viewports')
   ?.split(',')
@@ -37,26 +38,50 @@ const outDir = path.resolve(readArg('--out') ?? path.join(here, 'out'))
 
 let devServer = null
 
-const stopDevServer = () => {
+const killServerGroup = (signal) => {
   if (!devServer || devServer.pid === undefined) return
   try {
     // Negative pid signals the process group created for this child only.
-    process.kill(-devServer.pid, 'SIGTERM')
+    process.kill(-devServer.pid, signal)
   } catch {
     // Already gone.
   }
+}
+
+const stopDevServer = async () => {
+  if (!devServer) return
+  const exitedPromise = new Promise((resolve) => {
+    if (devServer.exitCode !== null) resolve()
+    else devServer.once('exit', resolve)
+  })
+  killServerGroup('SIGTERM')
+  await Promise.race([exitedPromise, new Promise((resolve) => setTimeout(resolve, 3000))])
+  // Vite may outlive npm; make sure the whole group we created is gone.
+  killServerGroup('SIGKILL')
   devServer = null
 }
 
-process.on('exit', stopDevServer)
+process.on('exit', () => killServerGroup('SIGKILL'))
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    stopDevServer()
-    process.exit(130)
+    stopDevServer().finally(() => process.exit(130))
   })
 }
 
+const portIsInUse = (host) =>
+  new Promise((resolve) => {
+    const socket = net.connect({ host, port: PORT })
+    socket.once('connect', () => {
+      socket.destroy()
+      resolve(true)
+    })
+    socket.once('error', () => resolve(false))
+  })
+
 const startDevServer = async () => {
+  if ((await portIsInUse('127.0.0.1')) || (await portIsInUse('::1'))) {
+    throw new Error(`port ${PORT} is already in use; stop that process or pass --port <free port>`)
+  }
   devServer = spawn('npm', ['run', 'dev', '--', '--port', String(PORT), '--strictPort'], {
     cwd: frontendDir,
     detached: true,
@@ -84,8 +109,12 @@ const startDevServer = async () => {
     if (exited) throw new Error(`dev server exited early (port ${PORT} busy?):\n${serverLog}`)
     try {
       const response = await fetch(`${APP_ORIGIN}/`)
-      if (response.ok) return
-    } catch {
+      if (response.ok) {
+        if (exited || devServer.exitCode !== null) throw new Error('dev server exited right after start')
+        return
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('dev server exited')) throw error
       // Not ready yet.
     }
     await new Promise((resolve) => setTimeout(resolve, 300))
@@ -252,12 +281,12 @@ const main = async () => {
 }
 
 main()
-  .then((code) => {
-    stopDevServer()
+  .then(async (code) => {
+    await stopDevServer()
     process.exit(code)
   })
-  .catch((error) => {
+  .catch(async (error) => {
     console.error(error.message)
-    stopDevServer()
+    await stopDevServer()
     process.exit(1)
   })

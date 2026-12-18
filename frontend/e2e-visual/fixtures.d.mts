@@ -31,7 +31,7 @@ export interface ApiResult {
 export const buildAccounts: () => Account[]
 export const buildItems: () => LinkedItem[]
 export const buildTransactionLedger: (nowIso?: string) => Transaction[]
-export const buildBudgetSummary: (month?: string) => BudgetSummary
+export const buildBudgetSummary: (month?: string, limits?: Record<string, number>) => BudgetSummary
 export const buildInsight: (overrides?: Partial<Insight>) => Insight
 export const buildInsightHistory: () => InsightHistoryItem[]
 export const buildInsightTrends: () => InsightTrends

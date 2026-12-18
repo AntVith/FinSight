@@ -10,6 +10,8 @@
 //   expectConsoleErrors  true when the scenario forces API errors on purpose
 //   allowPending  true to screenshot while mocked requests are still in flight (loading states)
 
+import { buildBudgetSummary } from './fixtures.mjs'
+
 const DEFAULT_VIEWPORTS = [1280, 390]
 
 const baseScenarios = [
@@ -46,14 +48,7 @@ const baseScenarios = [
     name: 'dashboard-budgets-over',
     path: '/dashboard/budgets',
     data: {
-      budgets: {
-        month: '2026-06',
-        unbudgeted_spent: 420,
-        budgets: [
-          { category_primary: 'FOOD_AND_DRINK', monthly_limit: 300, spent: 512.4, remaining: -212.4, percent_used: 171, projected_spend: 1024.8, status: 'over' },
-          { category_primary: 'ENTERTAINMENT', monthly_limit: 40, spent: 58.74, remaining: -18.74, percent_used: 147, projected_spend: 117.48, status: 'over' },
-        ],
-      },
+      budgets: buildBudgetSummary('2026-06', { FOOD_AND_DRINK: 300, ENTERTAINMENT: 10, TRANSPORTATION: 40 }),
     },
   },
 ]

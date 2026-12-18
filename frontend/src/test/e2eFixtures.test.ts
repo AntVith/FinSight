@@ -10,7 +10,7 @@ import {
 } from '../../e2e-visual/fixtures.mjs'
 
 describe('visual harness fixtures', () => {
-  it('covers the five account shapes with typed balances', () => {
+  it('covers four account types with typed balances', () => {
     const accounts = buildAccounts()
     expect(new Set(accounts.map((account) => account.type))).toEqual(
       new Set(['depository', 'credit', 'investment', 'loan'])
@@ -40,6 +40,11 @@ describe('visual harness fixtures', () => {
   it('has one ok, one warning and one over budget line', () => {
     const statuses = buildBudgetSummary().budgets.map((line) => line.status).sort()
     expect(statuses).toEqual(['ok', 'over', 'warning'])
+    const food = buildBudgetSummary().budgets.find((line) => line.category_primary === 'FOOD_AND_DRINK')
+    const ledgerFood = buildTransactionLedger()
+      .filter((row) => row.Date.startsWith('2026-06') && row.CategoryPrimary === 'FOOD_AND_DRINK')
+      .reduce((sum, row) => sum + row.Amount, 0)
+    expect(food?.spent).toBeCloseTo(ledgerFood, 2)
   })
 
   it('routes every app endpoint and returns null for unknown paths', () => {

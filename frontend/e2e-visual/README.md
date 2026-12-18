@@ -14,7 +14,7 @@ npm run shots -- --out /tmp/shots          # output directory
 
 Screenshots land in `frontend/e2e-visual/out/<scenario>-<width>.png` (gitignored). The run prints a summary table and exits non-zero if any scenario has an unmocked `/api` call, a request leaving localhost, a console or page error, a failed request, or horizontal overflow.
 
-Setup: `npm ci` needs `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` (the harness uses a preinstalled chromium; it falls back to `/opt/pw-browsers/chromium` if present). Do not run `playwright install` in CI.
+Setup: `npm ci` is enough; `playwright` has no install script and downloads no browser. The harness uses a preinstalled chromium (it falls back to `/opt/pw-browsers/chromium` if present). Do not run `playwright install` here. Use `--port <n>` or `SHOTS_PORT` if 5199 is taken; the harness refuses to start when the port is busy.
 
 ## Add a scenario
 

@@ -30,7 +30,7 @@ export const buildAccount = (overrides = {}) => ({
   ...overrides,
 })
 
-/** Four account types: checking, savings, credit card, brokerage, student loan. */
+/** Five accounts across four types: checking and savings, credit card, brokerage, student loan. */
 export const buildAccounts = () => [
   buildAccount(),
   buildAccount({
@@ -141,30 +141,42 @@ export const buildTransactionLedger = (nowIso = FROZEN_NOW_ISO) => {
   return rows.sort((a, b) => (a.Date < b.Date ? 1 : -1))
 }
 
-const budgetLine = (category, limit, spent, projected) => {
-  const percentUsed = Math.round((spent / limit) * 100)
-  const status = spent > limit ? 'over' : projected > limit ? 'warning' : 'ok'
-  return {
-    category_primary: category,
-    monthly_limit: limit,
-    spent,
-    remaining: Math.round((limit - spent) * 100) / 100,
-    percent_used: percentUsed,
-    projected_spend: projected,
-    status,
-  }
-}
+const DEFAULT_BUDGET_LIMITS = { TRANSPORTATION: 200, FOOD_AND_DRINK: 600, ENTERTAINMENT: 15 }
 
-/** One ok, one on pace to go over (warning), one already over. */
-export const buildBudgetSummary = (month = '2026-06') => ({
-  month,
-  unbudgeted_spent: 185,
-  budgets: [
-    budgetLine('TRANSPORTATION', 200, 52.4, 104.8),
-    budgetLine('FOOD_AND_DRINK', 600, 374.2, 748.4),
-    budgetLine('ENTERTAINMENT', 40, 58.74, 117.48),
-  ],
-})
+const round2 = (value) => Math.round(value * 100) / 100
+
+/**
+ * Budgets derived from the fixture ledger so Budgets and Transactions agree.
+ * Projection is linear from the day of month in FROZEN_NOW_ISO. With the
+ * defaults: one ok (transport), one on pace to go over (food), one over
+ * (entertainment).
+ */
+export const buildBudgetSummary = (month = '2026-06', limits = DEFAULT_BUDGET_LIMITS) => {
+  const now = new Date(FROZEN_NOW_ISO)
+  const daysInMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate()
+  const spentByCategory = {}
+  for (const transaction of buildTransactionLedger()) {
+    if (transaction.Date.slice(0, 7) !== month || transaction.Amount <= 0) continue
+    spentByCategory[transaction.CategoryPrimary] =
+      (spentByCategory[transaction.CategoryPrimary] ?? 0) + transaction.Amount
+  }
+  const lines = Object.entries(limits).map(([category, limit]) => {
+    const spent = round2(spentByCategory[category] ?? 0)
+    const projected = round2((spent / now.getUTCDate()) * daysInMonth)
+    return {
+      category_primary: category,
+      monthly_limit: limit,
+      spent,
+      remaining: round2(limit - spent),
+      percent_used: Math.round((spent / limit) * 100),
+      projected_spend: projected,
+      status: spent > limit ? 'over' : projected > limit ? 'warning' : 'ok',
+    }
+  })
+  const budgetedTotal = lines.reduce((sum, line) => sum + line.spent, 0)
+  const outflowTotal = Object.values(spentByCategory).reduce((sum, value) => sum + value, 0)
+  return { month, unbudgeted_spent: round2(outflowTotal - budgetedTotal), budgets: lines }
+}
 
 export const buildInsight = (overrides = {}) => ({
   ID: 1,
