@@ -32,3 +32,6 @@ none (no Bash available; Read, Grep, Glob, WebSearch only)
 
 ## Suggested next step
 - Human answers open questions 1 to 3 and 5; then engineering-manager plans.
+
+## Follow-up revision
+- Human decided to store the date of birth, not an age bracket. CEO edited the spec directly (docs only), commit d820596. No commands run beyond grep checks.
