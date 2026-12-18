@@ -27,14 +27,15 @@ export const LessonQuiz = ({ questions, onPassed }: Props) => {
 
   return (
     <section aria-label="Quiz" className="space-y-5">
-      <h2 className="text-lg font-semibold text-slate-900">Quick quiz</h2>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Quick quiz</h2>
       {questions.map((question, questionIndex) => (
         <fieldset key={question.prompt} className="space-y-2">
-          <legend className="font-medium text-slate-900">{question.prompt}</legend>
+          <legend className="font-medium text-slate-900 dark:text-white">{question.prompt}</legend>
           {question.options.map((option, optionIndex) => (
-            <label key={option} className="flex items-center gap-2 text-slate-800">
+            <label key={option} className="flex items-center gap-2 text-slate-800 dark:text-gray-200">
               <input
                 type="radio"
+                className="accent-emerald-600 dark:accent-emerald-500 dark:[color-scheme:dark]"
                 name={`quiz-${questionIndex}`}
                 checked={selections[questionIndex] === optionIndex}
                 onChange={() => select(questionIndex, optionIndex)}
@@ -43,10 +44,10 @@ export const LessonQuiz = ({ questions, onPassed }: Props) => {
             </label>
           ))}
           {checked && selections[questionIndex] !== question.correctIndex && (
-            <p className="text-sm text-amber-800">Not quite. Try another answer.</p>
+            <p className="text-sm text-amber-800 dark:text-amber-200">Not quite. Try another answer.</p>
           )}
           {checked && selections[questionIndex] === question.correctIndex && (
-            <p className="text-sm text-emerald-800">{question.explanation}</p>
+            <p className="text-sm text-emerald-800 dark:text-emerald-300">{question.explanation}</p>
           )}
         </fieldset>
       ))}
@@ -58,7 +59,7 @@ export const LessonQuiz = ({ questions, onPassed }: Props) => {
       >
         Check answers
       </button>
-      {checked && allCorrect && <p role="status" className="text-emerald-800">All correct. Nice work.</p>}
+      {checked && allCorrect && <p role="status" className="text-emerald-800 dark:text-emerald-300">All correct. Nice work.</p>}
     </section>
   )
 }

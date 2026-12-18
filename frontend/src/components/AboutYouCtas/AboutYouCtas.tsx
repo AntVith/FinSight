@@ -29,23 +29,23 @@ interface RowProps {
 }
 
 const CtaRow = ({ title, prompt, answer, editing, onEdit, onRemove, onSkip, children }: RowProps) => (
-  <li className="rounded-lg border border-slate-200 bg-white p-4">
-    <p className="font-medium text-slate-900">{title}</p>
+  <li className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-4">
+    <p className="font-medium text-slate-900 dark:text-white">{title}</p>
     {answer !== null && !editing ? (
       <div className="mt-1 flex flex-wrap items-center gap-3">
-        <span className="text-slate-700">{answer}</span>
-        <button type="button" onClick={onEdit} className="text-sm text-emerald-700 underline">
+        <span className="text-slate-700 dark:text-gray-300">{answer}</span>
+        <button type="button" onClick={onEdit} className="text-sm text-emerald-700 dark:text-emerald-400 underline">
           Edit
         </button>
-        <button type="button" onClick={onRemove} className="text-sm text-slate-600 underline">
+        <button type="button" onClick={onRemove} className="text-sm text-slate-600 dark:text-gray-400 underline">
           Remove
         </button>
       </div>
     ) : (
       <div className="mt-1 space-y-2">
-        <p className="text-sm text-slate-600">{prompt}</p>
+        <p className="text-sm text-slate-600 dark:text-gray-400">{prompt}</p>
         {children}
-        <button type="button" onClick={onSkip} className="text-sm text-slate-600 underline">
+        <button type="button" onClick={onSkip} className="text-sm text-slate-600 dark:text-gray-400 underline">
           Skip for now
         </button>
       </div>
@@ -75,14 +75,14 @@ export const AboutYouCtas = () => {
       <button
         type="button"
         onClick={() => void save({ [key]: true })}
-        className="rounded-md border border-slate-300 px-3 py-1 text-sm"
+        className="rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-3 py-1 text-sm"
       >
         Yes
       </button>
       <button
         type="button"
         onClick={() => void save({ [key]: false })}
-        className="rounded-md border border-slate-300 px-3 py-1 text-sm"
+        className="rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-3 py-1 text-sm"
       >
         No
       </button>
@@ -110,7 +110,7 @@ export const AboutYouCtas = () => {
             id="learn-income-band"
             value={pendingBand}
             onChange={(event) => setPendingBand(event.target.value as IncomeBand | '')}
-            className="rounded-md border border-slate-300 px-2 py-1"
+            className="rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-2 py-1"
           >
             <option value="">Choose a range</option>
             {BAND_OPTIONS.map((band) => (
@@ -151,7 +151,7 @@ export const AboutYouCtas = () => {
     // Keep the anchor alive so links to #about-you still land and skipped questions can be reopened.
     return (
       <section id="about-you" aria-label="About you" className="space-y-1">
-        <button type="button" onClick={() => setSkipped([])} className="text-sm text-emerald-700 underline">
+        <button type="button" onClick={() => setSkipped([])} className="text-sm text-emerald-700 dark:text-emerald-400 underline">
           About you: answer optional questions
         </button>
       </section>
@@ -160,8 +160,8 @@ export const AboutYouCtas = () => {
 
   return (
     <section id="about-you" aria-label="About you" className="space-y-3">
-      <h2 className="text-lg font-semibold text-slate-900">About you</h2>
-      <p className="text-sm text-slate-600">All optional. You can change or remove any answer at any time.</p>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">About you</h2>
+      <p className="text-sm text-slate-600 dark:text-gray-400">All optional. You can change or remove any answer at any time.</p>
       <ul className="space-y-3">
         {visibleRows.map((row) => (
           <CtaRow

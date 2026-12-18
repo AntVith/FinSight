@@ -18,8 +18,8 @@ export const DashboardLearnLesson = () => {
   if (!lesson) {
     return (
       <div className="space-y-3">
-        <h1 className="text-2xl font-semibold text-slate-900">We could not find that lesson</h1>
-        <Link to="/dashboard/learn" className="text-emerald-700 underline">
+        <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">We could not find that lesson</h2>
+        <Link to="/dashboard/learn" className="text-emerald-700 dark:text-emerald-400 underline">
           Back to Learn
         </Link>
       </div>
@@ -31,18 +31,18 @@ export const DashboardLearnLesson = () => {
 
   return (
     <article className="space-y-6">
-      <Link to="/dashboard/learn" className="text-sm text-emerald-700 underline">
+      <Link to="/dashboard/learn" className="text-sm text-emerald-700 dark:text-emerald-400 underline">
         Back to Learn
       </Link>
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">{lesson.title}</h1>
-        <p className="text-sm text-slate-600">{lessonStamp(lesson)}</p>
-        <p className="text-sm text-slate-600">{LEARN_DISCLAIMER}</p>
+        <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">{lesson.title}</h2>
+        <p className="text-sm text-slate-600 dark:text-gray-400">{lessonStamp(lesson)}</p>
+        <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
       </header>
 
       {status === 'loading' && <p role="status">Loading your progress…</p>}
       {status === 'error' && (
-        <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900">
+        <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
           We could not load your saved progress, so completion may not be remembered.{' '}
           <button type="button" onClick={reload} className="underline">
             Try again
@@ -50,12 +50,12 @@ export const DashboardLearnLesson = () => {
         </p>
       )}
       {saveError && (
-        <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900">
+        <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
           {saveError}
         </p>
       )}
 
-      <div className="space-y-3 text-slate-800">
+      <div className="space-y-3 text-slate-800 dark:text-gray-200">
         {renderLessonBody(lesson).map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -64,19 +64,19 @@ export const DashboardLearnLesson = () => {
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
       {completed ? (
-        <p role="status" className="text-emerald-800">
+        <p role="status" className="text-emerald-800 dark:text-emerald-300">
           Lesson completed. You earned {lesson.xp} XP.
         </p>
       ) : (
         <LessonQuiz questions={lesson.quiz} onPassed={() => void completeLesson(lesson.id)} />
       )}
 
-      <footer className="text-sm text-slate-600">
+      <footer className="text-sm text-slate-600 dark:text-gray-400">
         <p>Sources</p>
         <ul>
           {lesson.sources.map((source) => (
             <li key={source.url}>
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 dark:text-emerald-400 underline">
                 {source.label}
               </a>
             </li>

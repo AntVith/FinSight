@@ -70,17 +70,25 @@ describe('DashboardLearn', () => {
     expect(screen.getByText('Completed')).toBeInTheDocument()
   })
 
-  it('keeps catalog order when has_children is not true', () => {
+  it('has no related group when has_children is not true', () => {
     renderLearn()
+    expect(screen.queryByRole('region', { name: 'Related to your answer' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Related to your answer')).not.toBeInTheDocument()
     expect(trackTitles('Taxes and programs')[0]).toContain('Trump')
+    expect(lessonLinks()).toHaveLength(lessons.length)
   })
 
-  it('moves Trump account lessons first when has_children is true', () => {
+  it('puts Trump account lessons in a leading group without duplicates when has_children is true', () => {
     renderLearn({ profile: { monthly_income_band: null, has_children: true, has_student_loans: null } })
-    const titles = trackTitles('Taxes and programs')
-    expect(titles[0]).toContain('Trump')
-    expect(titles[1]).toContain('Trump')
-    expect(screen.getAllByText('Related to your answer')).toHaveLength(2)
+    const sections = screen.getAllByRole('region').filter((region) => region.tagName === 'SECTION')
+    const groupNames = sections.map((section) => section.getAttribute('aria-label'))
+    expect(groupNames.indexOf('Related to your answer')).toBeLessThan(groupNames.indexOf('Money foundations'))
+    const related = trackTitles('Related to your answer')
+    expect(related).toHaveLength(2)
+    related.forEach((title) => expect(title).toContain('Trump'))
+    expect(screen.getAllByText('Related to your answer').length).toBeGreaterThanOrEqual(3)
+    trackTitles('Taxes and programs').forEach((title) => expect(title).not.toContain('Trump'))
+    expect(lessonLinks()).toHaveLength(lessons.length)
   })
 
   it('shows a loading state', () => {

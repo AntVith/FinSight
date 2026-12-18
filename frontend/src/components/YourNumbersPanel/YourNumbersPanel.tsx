@@ -37,13 +37,13 @@ const ShareRow = ({ label, actual, target }: RowProps) => {
   const fill = target > 0 ? Math.min(100, Math.round((actual / target) * 100)) : 0
   return (
     <li className="space-y-1">
-      <div className="flex justify-between text-sm text-slate-700">
+      <div className="flex justify-between text-sm text-slate-700 dark:text-gray-300">
         <span>{label}</span>
         <span>
           {formatCurrency(actual)} of about {formatCurrency(target)}
         </span>
       </div>
-      <div className="h-2 w-full rounded-full bg-slate-200">
+      <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-gray-800">
         <div className="h-2 rounded-full bg-emerald-500" style={{ width: `${fill}%` }} />
       </div>
     </li>
@@ -80,11 +80,11 @@ export const YourNumbersPanel = () => {
   }
 
   return (
-    <section aria-label="Your numbers" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-      <h2 className="text-lg font-semibold text-slate-900">Your numbers</h2>
+    <section aria-label="Your numbers" className="space-y-3 rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-4">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Your numbers</h2>
       {status === 'loading' && <p role="status">Loading your numbers…</p>}
       {status === 'error' && (
-        <div role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900">
+        <div role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
           We could not load your numbers.{' '}
           <button type="button" onClick={reload} className="underline">
             Try again
@@ -93,7 +93,7 @@ export const YourNumbersPanel = () => {
       )}
       {status === 'ready' && (
         <>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-gray-400">
             {isReal
               ? 'Here is how your average monthly spending compares with a 50/30/20 split. Targets are approximate and based on your income range.'
               : split
@@ -101,21 +101,21 @@ export const YourNumbersPanel = () => {
                 : 'Sample figures for a $5,000 monthly income. Link an account and add your income range to see your own.'}
           </p>
           {!isReal && (
-            <p className="text-sm font-medium text-slate-700">Sample figures, not your data</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-gray-300">Sample figures, not your data</p>
           )}
           <ul className="space-y-3">
             <ShareRow label="Needs" actual={figures.needs} target={figures.targetNeeds} />
             <ShareRow label="Wants" actual={figures.wants} target={figures.targetWants} />
             <ShareRow label="Savings" actual={figures.savings} target={figures.targetSavings} />
           </ul>
-          <p className="text-sm text-slate-700">Runway: {runwayText(figures.runway)}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm text-slate-700 dark:text-gray-300">Runway: {runwayText(figures.runway)}</p>
+          <p className="text-xs text-slate-500 dark:text-gray-400">
             Needs covers {formatCategoryName('RENT_AND_UTILITIES')}, {formatCategoryName('FOOD_AND_DRINK')},{' '}
             {formatCategoryName('TRANSPORTATION')}, {formatCategoryName('MEDICAL')}. Dining out counts as needs
             under {formatCategoryName('FOOD_AND_DRINK')}. Everything else counts as wants. Runway uses checking and savings balances.
           </p>
           {!split && (
-            <Link to="/dashboard/learn#about-you" className="text-sm text-emerald-700 underline">
+            <Link to="/dashboard/learn#about-you" className="text-sm text-emerald-700 dark:text-emerald-400 underline">
               Add your income to maximize your learn experience
             </Link>
           )}
