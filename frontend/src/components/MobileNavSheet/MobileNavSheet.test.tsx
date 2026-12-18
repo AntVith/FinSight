@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { installViewport, resizeViewport } from '../../test/viewport'
+import { installViewport, resizeViewport, resetViewport } from '../../test/viewport'
 import { MobileNavSheet } from './MobileNavSheet'
 import type { MobileNavItem } from './MobileNavSheet'
 
@@ -35,7 +35,7 @@ const menuButton = () => screen.getByRole('button', { name: 'Menu' })
 
 describe('MobileNavSheet', () => {
   beforeEach(() => installViewport(390))
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => resetViewport())
 
   it('renders a labelled hamburger that starts closed', () => {
     renderSheet()

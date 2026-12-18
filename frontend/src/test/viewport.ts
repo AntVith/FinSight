@@ -42,3 +42,9 @@ export const resizeViewport = (width: number): void => {
     listeners.forEach((listener) => listener())
   })
 }
+
+// Removes the stub so the app falls back to its no-matchMedia (desktop) default.
+export const resetViewport = (): void => {
+  listeners.clear()
+  vi.stubGlobal('matchMedia', undefined)
+}

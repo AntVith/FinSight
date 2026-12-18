@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
+
+import { MD_AND_UP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 
 const tabs = [
   { label: 'Overview', to: '/dashboard', end: true },
@@ -7,29 +10,43 @@ const tabs = [
   { label: 'Budgets', to: '/dashboard/budgets', end: false },
 ] as const
 
-export const DashboardSubNav = () => (
-  <div className="backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07]">
-    <nav
-      aria-label="Dashboard sections"
-      className="max-w-7xl mx-auto flex gap-1 px-4 sm:px-6 lg:px-8"
-    >
-      {tabs.map(({ label, to, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            [
-              'px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
-              isActive
-                ? 'border-brand-600 text-brand-700 dark:text-brand-300 dark:border-brand-400'
-                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200',
-            ].join(' ')
-          }
-        >
-          {label}
-        </NavLink>
-      ))}
-    </nav>
-  </div>
-)
+interface Props {
+  /** Right-aligned actions in the tab row, for example the Update data control. */
+  children?: ReactNode
+}
+
+export const DashboardSubNav = ({ children }: Props) => {
+  // Not rendered below md (rather than hidden with CSS) so the tabs leave the tab order; the mobile menu replaces them.
+  const showTabStrip = useMediaQuery(MD_AND_UP_QUERY, true)
+
+  return (
+    <div className="relative backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07]">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-2">
+        {showTabStrip && (
+          <nav aria-label="Dashboard sections" className="flex gap-1">
+            {tabs.map(({ label, to, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  [
+                    'px-4 py-1.5 text-sm font-medium rounded-full transition-colors whitespace-nowrap',
+                    isActive
+                      ? 'bg-brand-600 text-white'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5',
+                  ].join(' ')
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+        {children && (
+          <div className="flex w-full md:w-auto items-center justify-between gap-3 md:ml-auto">{children}</div>
+        )}
+      </div>
+    </div>
+  )
+}

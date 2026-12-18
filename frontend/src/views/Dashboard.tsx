@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { fetchAccounts, fetchInsights, fetchTransactions, syncTransactions } from '../api/client'
+import { DashboardSubNav } from '../components/DashboardSubNav/DashboardSubNav'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
 import { useSyncRateLimit } from '../hooks/useSyncRateLimit'
 import type { Account, Insight, Transaction } from '../types'
@@ -52,6 +53,28 @@ const insightPhaseMarqueePhrases = [
   'Finding unusual charges…',
   'Drafting recommendations…',
 ] as const
+
+const formatUpdatedTime = (date: Date | null): string =>
+  date
+    ? `Updated ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+    : 'Not updated yet'
+
+const RefreshGlyph = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="14"
+    height="14"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.25"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <path d="M21 3v6h-6" />
+  </svg>
+)
 
 const INSIGHT_POLL_INTERVAL_MS = 2500
 const INSIGHT_POLL_TIMEOUT_MS = 120_000
@@ -183,15 +206,66 @@ export const Dashboard = () => {
 
   const anySyncPulseActive = transactionSyncBusy || insightsRefreshBusy
   const liveMarqueePhrases = transactionSyncBusy ? syncPhaseMarqueePhrases : insightPhaseMarqueePhrases
+  const updateButtonDisabled = !canSync || anySyncPulseActive
+
+  const updateButtonAppearance = anySyncPulseActive
+    ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200'
+    : !canSync
+      ? 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400'
+      : 'bg-brand-600 text-white hover:bg-brand-700'
+
+  const updateDataControl = (
+    <>
+      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+        {formatUpdatedTime(lastSyncedAt)}
+      </span>
+      <button
+        type="button"
+        onClick={() => void handleUpdateData()}
+        disabled={updateButtonDisabled}
+        title={
+          anySyncPulseActive
+            ? 'Pulling the latest transactions and refreshing insights…'
+            : 'You can refresh about once per hour.'
+        }
+        className={`inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed ${updateButtonAppearance}`}
+      >
+        {anySyncPulseActive ? (
+          <>
+            <span
+              aria-hidden
+              className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0"
+            />
+            Updating…
+          </>
+        ) : !canSync ? (
+          `Next update in ${timeUntilSync}`
+        ) : (
+          <>
+            <RefreshGlyph />
+            Update data
+          </>
+        )}
+      </button>
+      {anySyncPulseActive && (
+        <span role="status" className="sr-only">
+          <RotatingStatusMarquee phrases={liveMarqueePhrases} />
+        </span>
+      )}
+    </>
+  )
 
   if (ledgerShellBusy && transactionsLedger.length === 0) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center px-6">
-        <div className="text-center space-y-3">
-          <span className="inline-flex w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-500 dark:text-gray-400 tracking-tight">Loading your dashboard…</p>
+      <>
+        <DashboardSubNav>{updateDataControl}</DashboardSubNav>
+        <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center px-6">
+          <div className="text-center space-y-3">
+            <span className="inline-flex w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
+            <p className="text-gray-500 dark:text-gray-400 tracking-tight">Loading your dashboard…</p>
+          </div>
         </div>
-      </div>
+      </>
     )
   }
 
@@ -209,9 +283,10 @@ export const Dashboard = () => {
 
   return (
     <>
+      <DashboardSubNav>{updateDataControl}</DashboardSubNav>
       <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
-        <header className="flex flex-col md:flex-row md:items-start md:justify-between gap-5 md:gap-6">
+        <header>
           <div>
             <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] sm:tracking-[0.4em] text-gray-400 dark:text-gray-500 mb-2 sm:mb-3">
               Dashboard
@@ -219,30 +294,6 @@ export const Dashboard = () => {
             <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white">
               {pageTitle}
             </h1>
-          </div>
-          <div className="flex flex-col items-stretch md:items-end gap-3 w-full md:w-auto">
-            <button
-              type="button"
-              onClick={() => void handleUpdateData()}
-              disabled={!canSync || anySyncPulseActive}
-              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold shadow-brand-950/35 shadow-xl disabled:opacity-60 disabled:cursor-not-allowed transition-colors w-full md:w-auto md:min-w-[16rem]"
-            >
-              {anySyncPulseActive ? (
-                <>
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-                  <RotatingStatusMarquee phrases={liveMarqueePhrases} className="text-white/95 text-sm" />
-                </>
-              ) : !canSync ? (
-                `Next refresh window ${timeUntilSync}`
-              ) : (
-                'Update data'
-              )}
-            </button>
-            <span className="text-xs text-gray-400 dark:text-gray-600 text-center md:text-right">
-              {anySyncPulseActive
-                ? 'Pulling the latest transactions and refreshing insights…'
-                : 'You can refresh about once per hour.'}
-            </span>
           </div>
         </header>
 

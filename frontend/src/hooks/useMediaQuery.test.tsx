@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { installViewport, resizeViewport } from '../test/viewport'
+import { installViewport, resizeViewport, resetViewport } from '../test/viewport'
 import { MD_AND_UP_QUERY, useMediaQuery } from './useMediaQuery'
 
 const Probe = ({ fallback }: { fallback?: boolean }) => (
@@ -9,7 +9,7 @@ const Probe = ({ fallback }: { fallback?: boolean }) => (
 )
 
 describe('useMediaQuery', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => resetViewport())
 
   it('reports the current match and follows viewport changes', () => {
     installViewport(390)
