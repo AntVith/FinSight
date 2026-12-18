@@ -24,6 +24,14 @@ describe('DashboardSubNav', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
   })
 
+  it('sticks under the navbar and below its overlays, on desktop and mobile', () => {
+    installViewport(390)
+    const { container } = renderSubNav(<button type="button">Slot action</button>)
+    const row = container.firstElementChild as HTMLElement
+    expect(row).toHaveClass('sticky', 'top-[73px]', 'md:top-[65px]', 'z-40', 'backdrop-blur-2xl')
+    expect(row.className).toContain('dark:bg-[#0b0e1a]/85')
+  })
+
   it('renders the actions slot next to the tabs', () => {
     installViewport(1280)
     renderSubNav(<button type="button">Slot action</button>)
