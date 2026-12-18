@@ -163,3 +163,27 @@ export interface InsightTrendMonth {
 export interface InsightTrends {
   months: InsightTrendMonth[]
 }
+
+/** Illustrative account row shown in the landing hero visual; never fetched. */
+export interface LandingSampleAccount {
+  name: string
+  balance: number
+}
+
+export type LandingAccountGroupId = 'cash' | 'investments' | 'credit' | 'loans'
+
+/** A labeled group of sample accounts; liabilities are subtracted from net worth. */
+export interface LandingAccountGroup {
+  id: LandingAccountGroupId
+  label: string
+  kind: 'asset' | 'liability'
+  accounts: LandingSampleAccount[]
+}
+
+export type LandingTourStepId = 'connect' | 'plan' | 'search' | 'grow' | 'understand'
+
+export interface LandingTourStep {
+  id: LandingTourStepId
+  title: string
+  description: string
+}
