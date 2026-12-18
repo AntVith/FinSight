@@ -120,4 +120,11 @@ describe('Register', () => {
     await user.click(screen.getByRole('button', { name: 'Try the demo' }))
     expect(await screen.findByText('arrived at /dashboard')).toBeInTheDocument()
   })
+
+  it('does not ask for income, children, or student loans at sign-up', () => {
+    renderRegister()
+    expect(screen.queryByLabelText(/income/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/child/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/student|loan/i)).not.toBeInTheDocument()
+  })
 })

@@ -8,6 +8,7 @@ const tabs = [
   { label: 'Transactions', to: '/dashboard/transactions', end: false },
   { label: 'Accounts', to: '/dashboard/accounts', end: false },
   { label: 'Budgets', to: '/dashboard/budgets', end: false },
+  { label: 'Learn', to: '/dashboard/learn', end: false },
 ] as const
 
 interface Props {

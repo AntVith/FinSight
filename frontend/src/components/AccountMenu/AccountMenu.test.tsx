@@ -2,6 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { LearnContext } from '../../context/LearnContext'
+import type { LearnContextValue, LearnStatus } from '../../context/LearnContext'
+import { levelForXp } from '../../utils/learnLevels'
 import { AccountMenu } from './AccountMenu'
 
 const EMAIL = 'a-rather-long-address.for.testing@example.test'
@@ -108,5 +111,44 @@ describe('AccountMenu', () => {
     await user.click(screen.getByRole('button', { name: 'Account menu' }))
     expect(onOpenChange).toHaveBeenCalledWith(true)
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  describe('level icon', () => {
+    const renderWithLearn = (status: LearnStatus, xp: number) => {
+      const value: LearnContextValue = {
+        status,
+        completedLessonIds: [],
+        profile: { monthly_income_band: null, has_children: null, has_student_loans: null },
+        xp,
+        levelProgress: levelForXp(xp),
+        saveError: null,
+        completeLesson: vi.fn(),
+        resetProgress: vi.fn(),
+        updateProfile: vi.fn(),
+        clearProfile: vi.fn(),
+        reload: vi.fn(),
+      }
+      render(
+        <LearnContext.Provider value={value}>
+          <AccountMenu email={EMAIL} onLogout={vi.fn()} />
+        </LearnContext.Provider>
+      )
+    }
+
+    it('shows the current level when progress is ready', () => {
+      renderWithLearn('ready', 0)
+      expect(screen.getByRole('img', { name: levelForXp(0).level.name })).toBeInTheDocument()
+    })
+
+    it.each(['loading', 'error'] as const)('shows no icon while %s', (status) => {
+      renderWithLearn(status, 0)
+      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
+    })
+
+    it('renders without a Learn provider and without an icon', () => {
+      renderMenu()
+      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    })
   })
 })
