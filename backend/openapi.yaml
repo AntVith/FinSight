@@ -165,6 +165,7 @@ paths:
         An account whose signup was never verified receives a challenge with
         `purpose: signup`; finish it with `POST /api/auth/verify-phone`.
         Unknown email and wrong password return the identical 401.
+        Returns 429 when a code is due but the per-IP hourly text budget is spent.
       requestBody:
         required: true
         content:
