@@ -1,3 +1,5 @@
+> Superseded by `docs/specs/landing-redesign.md` and `docs/specs/overview-redesign.md`. Kept for history.
+
 # Spec: Landing page and Overview redesign
 
 - Slug: landing-overview-redesign

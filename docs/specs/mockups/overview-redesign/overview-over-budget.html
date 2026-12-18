@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight overview mockup, over-budget state</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--acc:#2563eb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
+.nav{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
+.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:20px;height:20px;border-radius:6px;background:var(--acc)}
+.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute)}.tabs a.on{background:var(--ink);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:40px;letter-spacing:-.03em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.card{background:#fff;border-radius:20px;padding:24px}
+.lbl{font-size:13px;color:var(--mute);display:block}.kpi strong{font-size:32px;letter-spacing:-.03em;display:block;margin-top:6px}.kpi small{color:var(--mute);font-size:12px}
+.kpi.alert strong{color:var(--bad)}
+.banner{display:flex;gap:14px;align-items:center;background:#fff5f5;border:1px solid #fecaca;border-radius:16px;padding:14px 18px;margin-top:16px}
+.banner b{color:var(--bad)}.banner a{margin-left:auto;color:var(--acc);font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:space-between;margin-bottom:8px}.link{color:var(--acc);font-size:13px}
+.total{margin:10px 0 24px}.total strong{font-size:30px;letter-spacing:-.03em}.amt{color:var(--mute);font-size:13px}
+.bl{margin-bottom:18px}.bl .r{display:flex;justify-content:space-between;margin-bottom:7px;align-items:center}.nm{font-weight:600}
+.bar{height:10px;background:#ececf0;border-radius:5px;position:relative}.bar i{display:block;height:100%;border-radius:5px;background:var(--acc)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5;left:58%}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;margin-left:8px}.chip.ok{background:#dcfce7;color:var(--ok)}.chip.w{background:#fef3c7;color:var(--warn)}.chip.b{background:#fee2e2;color:var(--bad)}
+.over{background:#fff5f5;border-radius:14px;padding:14px;margin:0 -14px 18px}
+.over .bar i{background:var(--bad)}
+.proj{font-size:12px;margin-top:6px;color:var(--bad)}
+.foot{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="nav"><div class="logo"><i></i>FinSight</div><nav class="tabs"><a class="on" href="#">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav><span style="color:var(--mute);font-size:13px">demo@example.com</span></header>
+<main>
+  <h1>Overview</h1>
+  <div class="kpis">
+    <div class="card kpi"><span class="lbl">Cash</span><strong>$12,480</strong><small>2 accounts</small></div>
+    <div class="card kpi"><span class="lbl">Spent this month</span><strong>$3,412</strong><small>$4,300 on pace</small></div>
+    <div class="card kpi alert"><span class="lbl">Left in budgets</span><strong>$88</strong><small>2 categories over</small></div>
+    <div class="card kpi"><span class="lbl">Credit owed</span><strong>$1,320</strong><small>1 card</small></div>
+  </div>
+  <div class="banner" role="status"><b>2 budgets are over.</b><span>Entertainment by $48, Dining out by $31.</span><a href="#">Review budgets</a></div>
+  <div class="row">
+    <section class="card">
+      <div class="head"><h3>Budgets</h3><a class="link" href="#">Manage budgets</a></div>
+      <div class="total"><strong>$3,412</strong> <span class="amt">of $3,500 used, 58% of the month gone</span></div>
+      <div class="over"><div class="bl" style="margin:0"><div class="r"><span><span class="nm">Entertainment</span><span class="chip b">Over by $48</span></span><span class="amt">$148 / $100</span></div><div class="bar"><i style="width:100%"></i><u></u></div></div></div>
+      <div class="over"><div class="bl" style="margin:0"><div class="r"><span><span class="nm">Dining out</span><span class="chip b">Over by $31</span></span><span class="amt">$291 / $260</span></div><div class="bar"><i style="width:100%"></i><u></u></div><div class="proj">Projected $502 by month end</div></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Groceries</span><span class="chip w">On pace to go over</span></span><span class="amt">$388 / $600</span></div><div class="bar"><i style="width:65%;background:#d97706"></i><u></u></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Transport</span><span class="chip ok">On track</span></span><span class="amt">$96 / $200</span></div><div class="bar"><i style="width:48%"></i><u></u></div></div>
+      <div class="foot"><span>Not in a budget</span><span>$740 this month</span></div>
+    </section>
+    <section class="card">
+      <div class="head"><h3>Spending by month</h3><span class="amt">Settled transactions</span></div>
+      <div class="legend"><span>Past months</span><span style="color:var(--acc)">December so far</span><span>Dashed: on pace</span></div>
+      <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Monthly spending. December is $3,412 so far, on pace for $4,300, the highest of the last six months.">
+        <line x1="0" y1="190" x2="520" y2="190" stroke="#ececf0"/>
+        <g fill="#bfd3fb"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
+        <rect x="451" y="9" width="44" height="181" rx="8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="451" y="47" width="44" height="143" rx="8" fill="#2563eb"/>
+        <g font-size="12" font-weight="600" text-anchor="middle"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text><text x="473" y="2" fill="#2563eb"></text></g>
+        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text x="473" y="210" fill="#2563eb" font-weight="700">Dec</text></g>
+        <text x="440" y="24" font-size="12" font-weight="600" fill="#2563eb" text-anchor="end">on pace $4.3k</text>
+      </svg>
+    </section>
+  </div>
+</main>
+</body>
+</html>
