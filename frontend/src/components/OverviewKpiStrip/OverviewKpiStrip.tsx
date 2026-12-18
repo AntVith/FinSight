@@ -21,13 +21,13 @@ interface TileProps {
 const Tile = ({ label, value, caption, over = false }: TileProps) => (
   <div className="rounded-[20px] bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-900 dark:shadow-none dark:ring-1 dark:ring-white/10">
     <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-    <p
+    <div
       className={`mt-2 text-[28px] font-semibold leading-tight tracking-tight tabular-nums sm:text-[32px] ${
         over ? 'text-status-over-ink dark:text-red-300' : 'text-gray-950 dark:text-white'
       }`}
     >
       {value}
-    </p>
+    </div>
     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{caption}</p>
   </div>
 )
