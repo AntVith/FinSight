@@ -655,3 +655,137 @@ func flipLastChar(token string) string {
 	}
 	return token[:len(token)-1] + string(replacement)
 }
+
+func TestMockStartAddPhone(t *testing.T) {
+	now := time.Date(2026, 6, 15, 12, 0, 0, 0, time.UTC)
+	boom := errors.New("boom")
+	cases := []struct {
+		name    string
+		arrange func(mock sqlmock.Sqlmock)
+		phone   string
+		wantErr error
+		sends   int
+	}{
+		{"sends a code without storing the number", func(mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+			expectSend(mock, 8)
+		}, fakePhoneNational, nil, 1},
+		{"user lookup fails", func(mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnError(boom)
+		}, fakePhoneNational, boom, 0},
+		{"user is gone", func(mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(sqlmock.NewRows(detailColumns))
+		}, fakePhoneNational, ErrInvalidChallenge, 0},
+		{"already verified", func(mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
+		}, fakePhoneNational, ErrPhoneAlreadyVerified, 0},
+		{"invalid number", func(mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+		}, "123", phone.ErrInvalid, 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			service, sender := mockedService(t, now)
+			tc.arrange(useMockDB(t))
+			pending, err := service.StartAddPhone(context.Background(), 8, tc.phone)
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("got %v, want %v", err, tc.wantErr)
+				}
+			} else if err != nil || pending.ChallengeToken != "" || pending.MaskedPhone == "" {
+				t.Fatalf("got %+v %v", pending, err)
+			}
+			if len(sender.Sent()) != tc.sends {
+				t.Fatalf("sends = %d, want %d", len(sender.Sent()), tc.sends)
+			}
+		})
+	}
+}
+
+func TestMockVerifyAddPhone(t *testing.T) {
+	now := time.Date(2026, 6, 15, 12, 0, 0, 0, time.UTC)
+	boom := errors.New("boom")
+	const setPhoneQuery = `SET phone_e164 = \$2, phone_verified_at = \$3`
+	cases := []struct {
+		name    string
+		arrange func(service *Service, mock sqlmock.Sqlmock)
+		phone   string
+		wantErr error
+	}{
+		{"stores the verified number", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+			mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 8, purposeAddPhone, "123456", 0, now))
+			mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
+			mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(setPhoneQuery).WillReturnResult(sqlmock.NewResult(0, 1))
+		}, fakePhoneNational, nil},
+		{"storing fails", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+			mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 8, purposeAddPhone, "123456", 0, now))
+			mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
+			mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(setPhoneQuery).WillReturnError(boom)
+		}, fakePhoneNational, boom},
+		{"lookup fails", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnError(boom)
+		}, fakePhoneNational, boom},
+		{"user is gone", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(sqlmock.NewRows(detailColumns))
+		}, fakePhoneNational, ErrInvalidCode},
+		{"already verified", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
+		}, fakePhoneNational, ErrPhoneAlreadyVerified},
+		{"unparseable number looks like a wrong code", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+		}, "123", ErrInvalidCode},
+		{"wrong code", func(service *Service, mock sqlmock.Sqlmock) {
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+			mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 8, purposeAddPhone, "654321", 0, now))
+			mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
+		}, fakePhoneNational, ErrInvalidCode},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			service, _ := mockedService(t, now)
+			tc.arrange(service, useMockDB(t))
+			err := service.VerifyAddPhone(context.Background(), 8, tc.phone, "123456")
+			if tc.wantErr == nil && err != nil || tc.wantErr != nil && !errors.Is(err, tc.wantErr) {
+				t.Fatalf("got %v, want %v", err, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestMockVerifyPhoneAndLoginVerifyStoreFailures(t *testing.T) {
+	now := time.Date(2026, 6, 15, 12, 0, 0, 0, time.UTC)
+	boom := errors.New("boom")
+	t.Run("marking the phone verified fails", func(t *testing.T) {
+		service, _ := mockedService(t, now)
+		token := service.signChallenge(9, purposeSignup, now.Add(time.Minute))
+		mock := useMockDB(t)
+		mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 9, fakePhone, false, fakePassword))
+		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 9, purposeSignup, "123456", 0, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
+		mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
+		mock.ExpectExec(`SET phone_verified_at = \$2`).WillReturnError(boom)
+		if _, err := service.VerifyPhone(context.Background(), token, "123456"); !errors.Is(err, boom) {
+			t.Fatalf("got %v", err)
+		}
+	})
+	t.Run("login code failure is propagated", func(t *testing.T) {
+		service, _ := mockedService(t, now)
+		token := service.signChallenge(8, purposeLogin, now.Add(time.Minute))
+		mock := useMockDB(t)
+		mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
+		mock.ExpectQuery(activeCodeQuery).WillReturnRows(sqlmock.NewRows(verificationColumns))
+		if _, err := service.VerifyLoginChallenge(context.Background(), token, "123456"); !errors.Is(err, ErrInvalidCode) {
+			t.Fatalf("got %v", err)
+		}
+	})
+	t.Run("random codes are six digits", func(t *testing.T) {
+		code, err := randomCode()
+		if err != nil || len(code) != codeDigits {
+			t.Fatalf("got %q %v", code, err)
+		}
+	})
+}
