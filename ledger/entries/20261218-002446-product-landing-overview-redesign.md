@@ -3,26 +3,26 @@
 - Role: product
 - Task: Spec and static mockups for landing page rework, Overview net worth and budgets, and Spending by month chart redesign
 - Branch: agent/landing-overview-redesign
-- Commit SHA(s): CEO fills after commit
+- Commit SHA(s): ea762ca (start d399207)
 - Status: done
 
 ## Files changed
 ```
-CEO fills after commit. Files written:
-docs/specs/landing-overview-redesign.md
-docs/specs/mockups/landing-overview-redesign/landing.html
-docs/specs/mockups/landing-overview-redesign/landing-mobile.html
-docs/specs/mockups/landing-overview-redesign/overview.html
-ledger/entries/20261218-002446-product-landing-overview-redesign.md
+docs/specs/landing-overview-redesign.md | 132 +++
+ .../landing-overview-redesign/landing-mobile.html | 75 +++
+ .../mockups/landing-overview-redesign/landing.html | 176 +++
+ .../landing-overview-redesign/overview.html | 163 +++
+ ledger entry | 37 +++
+ 5 files changed, 583 insertions(+)
 ```
 
 ## Commands run
 ```
-none (no Bash available; only Read, Grep, Glob, Write)
+none by product (no Bash). CEO rendered the three mockups with Playwright at 1280 and 390 wide: no horizontal overflow, 0 em-dashes in spec or mockups.
 ```
 
 ## Not done / skipped
-- Mockups not opened in a browser or screenshotted (no Bash); layout unverified visually.
+- Mockups were not viewed by product; CEO viewed landing and overview screenshots.
 - Did not confirm transactions carry an account reference (needed for net worth derivation); flagged for engineering.
 
 ## Research used
