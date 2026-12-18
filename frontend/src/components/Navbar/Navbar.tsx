@@ -1,4 +1,9 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+
+import { AccountMenu } from '../AccountMenu/AccountMenu'
+import { MobileNavSheet } from '../MobileNavSheet/MobileNavSheet'
+import type { MobileNavItem } from '../MobileNavSheet/MobileNavSheet'
 
 interface NavbarShellSurfaceProperties {
   presentationVariant: 'marketing' | 'application'
@@ -61,12 +66,6 @@ const MoonIconGlyph = (
   </svg>
 )
 
-const computeInitialsFromMailbox = (mailbox: string): string => {
-  const beforeAt = mailbox.split('@')[0] ?? ''
-  const compact = beforeAt.replace(/[^a-zA-Z0-9]/g, '')
-  return (compact.slice(0, 2) || 'FS').toUpperCase()
-}
-
 const BrandWordmarkWithGlyph = () => (
   <Link to="/" className="group flex items-center gap-2.5">
     <span
@@ -87,6 +86,23 @@ const BrandWordmarkWithGlyph = () => (
   </Link>
 )
 
+const dashboardSheetItems: MobileNavItem[] = [
+  { label: 'Overview', to: '/dashboard', end: true },
+  { label: 'Transactions', to: '/dashboard/transactions' },
+  { label: 'Accounts', to: '/dashboard/accounts' },
+  { label: 'Budgets', to: '/dashboard/budgets' },
+  { label: 'Connect bank', to: '/connect', secondary: true },
+]
+
+const marketingSheetItems: MobileNavItem[] = [
+  { label: 'What it does', to: '/#what-it-does' },
+  { label: 'Security', to: '/#security' },
+  { label: 'Questions', to: '/#questions' },
+  { label: 'Sign in', to: '/login', trackCurrent: false },
+]
+
+type OverlayKind = 'account' | 'menu'
+
 const applicationNavLinkClassResolver = ({ isActive }: { isActive: boolean }): string =>
   [
     'relative text-sm font-medium px-3 py-2 rounded-lg transition-colors',
@@ -104,11 +120,26 @@ export const Navbar = ({
   sandboxDemoShortcutEnabled = false,
   sandboxDemoBusy = false,
   onSandboxDemoShortcutTriggered,
-}: NavbarShellSurfaceProperties) => (
-  <nav>
-    <div className="relative backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07] shadow-[0_1px_0_0_rgb(255_255_255_/_0.04)_inset]">
+}: NavbarShellSurfaceProperties) => {
+  // One overlay at a time: the account menu and the mobile sheet share this slot.
+  const [activeOverlay, setActiveOverlay] = useState<OverlayKind | null>(null)
+  const overlayOpenChangeHandler = (kind: OverlayKind) => (open: boolean) =>
+    setActiveOverlay((current) => (open ? kind : current === kind ? null : current))
+
+  return (
+  <header className="relative z-10">
+    <div className="relative z-30 backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07] shadow-[0_1px_0_0_rgb(255_255_255_/_0.04)_inset]">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-3.5">
-        <BrandWordmarkWithGlyph />
+        <div className="flex items-center gap-1.5">
+          <MobileNavSheet
+            items={presentationVariant === 'marketing' ? marketingSheetItems : dashboardSheetItems}
+            ariaLabel={presentationVariant === 'marketing' ? 'Site' : 'Dashboard sections'}
+            roomy={presentationVariant === 'marketing'}
+            open={activeOverlay === 'menu'}
+            onOpenChange={overlayOpenChangeHandler('menu')}
+          />
+          <BrandWordmarkWithGlyph />
+        </div>
 
         <div className="flex items-center gap-2">
           {presentationVariant === 'marketing' && (
@@ -135,7 +166,7 @@ export const Navbar = ({
               )}
               <Link
                 to="/login"
-                className="text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="hidden md:inline-flex text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 Log in
               </Link>
@@ -160,26 +191,13 @@ export const Navbar = ({
               </div>
 
               {authenticatedUserMailbox && (
-                <div className="hidden sm:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-gray-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.03]">
-                  <span
-                    aria-hidden
-                    className="grid place-items-center w-7 h-7 rounded-full text-[10px] font-semibold tracking-wider text-white bg-gradient-to-br from-brand-500 to-brand-700 ring-1 ring-white/15"
-                  >
-                    {computeInitialsFromMailbox(authenticatedUserMailbox)}
-                  </span>
-                  <span className="text-xs text-gray-600 dark:text-gray-300 truncate max-w-[12rem]">
-                    {authenticatedUserMailbox}
-                  </span>
-                </div>
+                <AccountMenu
+                  email={authenticatedUserMailbox}
+                  onLogout={() => onTerminateSessionClicked?.()}
+                  open={activeOverlay === 'account'}
+                  onOpenChange={overlayOpenChangeHandler('account')}
+                />
               )}
-
-              <button
-                type="button"
-                onClick={() => onTerminateSessionClicked?.()}
-                className="text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                Sign out
-              </button>
             </>
           )}
 
@@ -204,5 +222,6 @@ export const Navbar = ({
         className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent"
       />
     </div>
-  </nav>
-)
+  </header>
+  )
+}

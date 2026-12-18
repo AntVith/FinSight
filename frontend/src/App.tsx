@@ -1,7 +1,6 @@
 import { useCallback, useContext, useState } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
-import { DashboardSubNav } from './components/DashboardSubNav/DashboardSubNav'
 import { Navbar } from './components/Navbar/Navbar'
 import { RequireAuthenticatedRouteBoundary } from './components/RequireAuth/RequireAuth'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary/RouteErrorBoundary'
@@ -78,7 +77,6 @@ export const AppRoutesTree = () => {
             presentationVariant === 'marketing' ? handleMarketingSandboxShortcut : undefined
           }
         />
-        {locationPathname.startsWith('/dashboard') && <DashboardSubNav />}
       </div>
       <RouteErrorBoundary>
         <Routes>

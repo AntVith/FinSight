@@ -112,9 +112,12 @@ describe('App routing', () => {
     session.authenticatedUser = { id: 1, email: 'person@example.test' }
     renderAt('/dashboard')
     expect(await screen.findByRole('navigation', { name: 'Dashboard sections' })).toBeInTheDocument()
-    expect(screen.getByText('person@example.test')).toBeInTheDocument()
+    expect(screen.queryByText('person@example.test')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Update data' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+    expect(screen.getByText('person@example.test')).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(session.signOutAndClearStoredSession).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('heading', { level: 1, name: /Ditch the spreadsheets/ })).toBeInTheDocument()
   })
