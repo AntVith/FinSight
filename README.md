@@ -35,7 +35,7 @@ FinSight links your bank with Plaid, syncs every transaction into PostgreSQL wit
 | **Transaction sync** | Streaming sync into Postgres. Idempotent upserts driven by `plaid_transaction_id`. Cursors persisted per item. |
 | **Spending dashboard** | Category breakdown, top merchants, money-flow ribbon, full transaction ledger with month/amount filters. |
 | **AI narration** | Claude generates summary + top categories + anomalies + recommendations. Runs async, polled with cancellation + backoff. |
-| **Auth** | Email/password registration, bcrypt at rest, HS256 access JWTs (15 min), opaque SHA-256 refresh tokens (7 days), single-flight refresh on 401. |
+| **Auth** | Email/password registration confirmed by an SMS code, SMS two-factor login for accounts with a verified phone, bcrypt at rest, HS256 access JWTs (15 min), opaque SHA-256 refresh tokens (7 days), single-flight refresh on 401. |
 | **Demo lane** | Seed command provisions the demo user, links First Platypus Bank, runs a sync, generates initial insights. |
 
 ## Tech stack
@@ -88,6 +88,22 @@ go run ./cmd/seeddemo --force-relink
 
 `ENCRYPTION_KEY` must be exactly 32 characters (`openssl rand -base64 24`). Changing it without `--force-relink` leaves encrypted Plaid tokens unreadable.
 
+#### Signup and login with SMS verification
+
+Signup collects first and last name, email, password, a US or Canadian phone number, date of birth (18+), required terms acceptance, and two unticked optional consents (`age_consent_personalization`, `marketing_consent`). Email stays the unique identifier; several accounts may share a phone number.
+
+| Step | Route (all public, per-IP limited) | Result |
+|---|---|---|
+| Register | `POST /api/auth/register` | `201` with `status: challenge_required`, `purpose: signup`, `challenge_token`, `masked_phone`. No tokens; a 6-digit code is texted. |
+| Confirm signup | `POST /api/auth/verify-phone` `{challenge_token, code}` | `200` with tokens (`status: authenticated`). |
+| Resend | `POST /api/auth/resend-code` `{challenge_token}` | `200` with a fresh challenge; `429` with `Retry-After` inside the 30 s cooldown or past 5 sends per phone per hour. |
+| Login | `POST /api/auth/login` | `200` with tokens when the account has no verified phone (legacy and demo accounts), otherwise `200` with `status: challenge_required`, `purpose: login` and a code texted to the masked number. |
+| Confirm login | `POST /api/auth/login/verify` `{challenge_token, code}` | `200` with tokens. |
+
+Codes are 6 digits, stored hashed, single use, valid 10 minutes, locked after 5 wrong attempts. Wrong email and wrong password return the same `401`; wrong, expired and used codes return one generic `401`. Date of birth and the full phone number are never returned or logged; codes are never logged. Per-IP limits cover every route (10 sends per hour per IP across register and resend), plus per-phone and per-challenge limits; those limiters are process-local, while the 30 s cooldown and 5 sends per hour per phone are enforced in Postgres. Signups never verified within 24 hours are purged hourly. See `backend/openapi.yaml` for the schemas.
+
+SMS delivery is chosen by `SMS_PROVIDER`: `fake` (the default) records messages in memory and delivers nothing, so it suits tests and CI only; `twilio` sends through the Twilio Messages API and requires `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_MESSAGING_SERVICE_SID` (the server refuses to boot if any is missing, and never falls back to the fake). Set the provider on every deployed environment, because the fake means no one can receive a code. There is deliberately no way to read a code from the fake sender outside tests, so a manual end-to-end run needs Twilio test credentials. Automated tests read codes from the in-memory fake.
+
 #### Budgets
 
 `GET /api/budgets?month=YYYY-MM`, `PUT /api/budgets/{category_primary}` and `DELETE /api/budgets/{category_primary}` (all Bearer-protected, see `backend/openapi.yaml`) manage monthly category limits. Spend comes from one shared repository aggregation, `MonthlyCategorySpend`: outflows only, UTC month boundaries, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT` and `LOAN_PAYMENTS` always excluded, pending included only when the caller asks (budgets do; later history views should not). Migration `004_budgets.sql` creates `finsight.budgets`.
@@ -130,7 +146,7 @@ Tests use fake data only. Database-backed code is tested against `go-sqlmock`, n
 
 1. New Railway project → "Deploy from GitHub repo" → point at `backend/`
 2. Provision a PostgreSQL plugin; Railway will inject `DATABASE_URL`
-3. Set env vars: `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV=sandbox`, `CLAUDE_API_KEY`, `CLAUDE_MODEL`, `JWT_SECRET` (32+ random bytes), `ENCRYPTION_KEY` (exactly 32 chars), `ALLOWED_ORIGINS=https://your-frontend.vercel.app`. Optional: `REGISTRATION_ENABLED=false` to close public signup.
+3. Set env vars: `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV=sandbox`, `CLAUDE_API_KEY`, `CLAUDE_MODEL`, `JWT_SECRET` (32+ random bytes), `ENCRYPTION_KEY` (exactly 32 chars), `ALLOWED_ORIGINS=https://your-frontend.vercel.app`, `SMS_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_MESSAGING_SERVICE_SID`. Optional: `REGISTRATION_ENABLED=false` to close public signup.
 4. Optionally set `DEMO_USER_EMAIL` + `DEMO_USER_PASSWORD`, then seed against the **public** Postgres URL (not `railway run`, which injects the internal hostname): `DATABASE_URL='…' go run ./cmd/seeddemo`. Use `--force-relink` if tokens were encrypted under a previous key.
 5. Migrations apply automatically on first boot
 
@@ -147,7 +163,7 @@ FinSight/
 ├── backend/
 │   ├── api/              # chi router, CORS, handlers grouped by auth
 │   ├── cmd/
-│   │   ├── main.go       # boot: connect DB, run migrations, init Plaid + auth, listen
+│   │   ├── main.go       # boot: connect DB, run migrations, init Plaid + auth + SMS sender, listen
 │   │   └── seeddemo/     # idempotent demo user provisioner
 │   ├── db/
 │   │   ├── db.go         # connection
