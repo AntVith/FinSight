@@ -11,7 +11,7 @@
 //   expectConsoleErrors  true when the scenario forces API errors on purpose
 //   allowPending  true to screenshot while mocked requests are still in flight (loading states)
 
-import { FROZEN_NOW_ISO, buildBudgetSummary, buildTransactionLedger } from './fixtures.mjs'
+import { FROZEN_NOW_ISO, buildBudgetSummary, buildLearnProgress, buildTransactionLedger } from './fixtures.mjs'
 
 const DEFAULT_VIEWPORTS = [1280, 390]
 
@@ -286,6 +286,18 @@ const baseScenarios = [
       await page.waitForTimeout(300)
     },
   },
+  { name: 'learn-new-user', path: '/dashboard/learn' },
+  {
+    name: 'learn-progressed',
+    path: '/dashboard/learn',
+    data: {
+      learn: buildLearnProgress(
+        ['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund'],
+        { monthly_income_band: '4k_6k', has_children: true }
+      ),
+    },
+  },
+  { name: 'learn-lesson', path: '/dashboard/learn/debit-vs-credit' },
   ...landingViewportShots,
   {
     name: 'landing-reduced-motion',
@@ -309,7 +321,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets', 'learn-progressed', 'learn-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }
