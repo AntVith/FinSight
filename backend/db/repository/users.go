@@ -366,8 +366,10 @@ func IncrementProfilePromptSkipCapped(ctx context.Context, userID, maxSkips int)
 }
 
 // DeleteStaleUnverifiedSignups removes pending signups older than maxAge whose phone was
-// never verified. Age is measured by the database clock because users.created_at is a zoneless timestamp. Only rows created through signup (terms accepted) with no issued session are
-// touched, so legacy users who later add an unverified phone are never deleted.
+// never verified. Age is measured by the database clock because users.created_at is stored
+// without a time zone, so comparing it with a Go time would depend on the session zone. Only
+// rows created through signup (terms accepted) with no issued session are touched, so legacy
+// users who later add an unverified phone are never deleted.
 func DeleteStaleUnverifiedSignups(ctx context.Context, maxAge time.Duration) (int64, error) {
 	result, err := db.DB.ExecContext(ctx, `
 		DELETE FROM finsight.users u
