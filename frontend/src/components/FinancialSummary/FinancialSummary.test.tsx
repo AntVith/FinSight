@@ -17,7 +17,7 @@ describe('FinancialSummary', () => {
     expect(screen.getByText('Total Money In').nextSibling).toHaveTextContent('$400.00')
     expect(screen.getByText('Total Money Out').nextSibling).toHaveTextContent('$150.00')
     expect(screen.getByText('Net').nextSibling).toHaveTextContent('$250.00')
-    expect(screen.getByText('Net').nextSibling).toHaveClass('text-emerald-600')
+    expect(screen.getByText('Net').nextSibling).toHaveClass('text-brand-700')
     expect(screen.getByText('Transactions').nextSibling).toHaveTextContent('3')
   })
 

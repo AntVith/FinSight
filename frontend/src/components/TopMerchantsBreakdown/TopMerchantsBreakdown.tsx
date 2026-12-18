@@ -111,7 +111,7 @@ export const TopMerchantsBreakdown = ({
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     aria-hidden
-                    className="grid place-items-center w-6 h-6 rounded-md bg-gradient-to-br from-brand-500/15 to-purple-500/10 text-[10px] font-semibold text-brand-700 dark:text-brand-300 shrink-0"
+                    className="grid place-items-center w-6 h-6 rounded-md bg-gradient-to-br from-brand-500/15 to-brand-300/10 text-[10px] font-semibold text-brand-700 dark:text-brand-300 shrink-0"
                   >
                     {rowIndex + 1}
                   </span>
@@ -129,7 +129,7 @@ export const TopMerchantsBreakdown = ({
               </div>
               <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-700/60 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-brand-500 via-brand-600 to-purple-600 transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all duration-700"
                   style={{ width: `${widthPercent}%` }}
                 />
               </div>

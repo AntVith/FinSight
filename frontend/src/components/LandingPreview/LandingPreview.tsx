@@ -25,7 +25,7 @@ export const LandingProductPreviewRibbon = ({
 
   return (
     <div className="space-y-10">
-      <div className="surface-card p-8 shadow-[0_20px_60px_-15px_rgb(79_70_229_/_0.12)]">
+      <div className="surface-card p-8 shadow-[0_20px_60px_-15px_rgb(11_114_133_/_0.12)]">
         <FinancialSummary
           introductoryCaptionRibbon="Forecasted KPI tiles"
           transactions={previewTransactions}

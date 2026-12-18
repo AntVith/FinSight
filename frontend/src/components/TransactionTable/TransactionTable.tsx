@@ -93,7 +93,7 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
   const visibleTransactions = filtered.slice(0, visibleCount)
 
   const inputClass =
-    'text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-50 rounded-lg px-3 py-2 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full'
+    'text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-50 rounded-lg px-3 py-2 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500 w-full'
 
   return (
     <div>
@@ -101,7 +101,7 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 font-medium transition-colors"
+            className="text-sm text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200 font-medium transition-colors"
           >
             Clear filters
           </button>
@@ -196,8 +196,8 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
           value={amountRange}
           onChange={(value) => setAmountRange(value as [number, number])}
           styles={{
-            track: { backgroundColor: '#4f46e5' },
-            handle: { borderColor: '#4f46e5' },
+            track: { backgroundColor: '#0b7285' },
+            handle: { borderColor: '#0b7285' },
           }}
         />
       </div>
@@ -242,7 +242,7 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
                     </td>
                     <td
                       className={`px-4 py-3 text-right font-semibold font-mono tabular-nums ${
-                        t.Amount > 0 ? 'text-red-500' : 'text-emerald-600'
+                        t.Amount > 0 ? 'text-red-500' : 'text-brand-700 dark:text-brand-300'
                       }`}
                     >
                       {formatCurrency(t.Amount)}
@@ -253,7 +253,7 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
                           Pending
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-400">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-300">
                           Posted
                         </span>
                       )}
@@ -280,7 +280,7 @@ export const TransactionTable = ({ transactions, accounts = [] }: Props) => {
         {visibleCount < filtered.length && (
           <button
             onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-            className="flex items-center gap-1 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 font-medium transition-colors"
+            className="flex items-center gap-1 text-sm text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200 font-medium transition-colors"
           >
             Show more ▼
           </button>
