@@ -100,7 +100,8 @@ paths:
       description: |
         Public (no bearer token): it completes signup. A code works once, expires
         after 10 minutes and is locked after 5 wrong attempts. Wrong, expired,
-        used, locked and forged-challenge failures all return the same 401.
+        used, locked and forged-challenge failures all return the same 400 (not 401,
+        so the client's token-refresh handling is never triggered).
       requestBody:
         required: true
         content:
@@ -115,9 +116,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthTokenEnvelope'
         '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/InvalidCode'
+          $ref: '#/components/responses/InvalidCodeBadRequest'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -128,7 +127,8 @@ paths:
       description: |
         Invalidates the previous code. Allowed 30 seconds after the last send and
         at most 5 times per phone per hour (across accounts). Both limits return 429
-        with a Retry-After header.
+        with a Retry-After header. A forged or invalid challenge returns 400 with the
+        generic code error body.
       requestBody:
         required: true
         content:
@@ -147,9 +147,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChallengeEnvelope'
         '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/InvalidCode'
+          $ref: '#/components/responses/InvalidCodeBadRequest'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
@@ -1413,6 +1411,15 @@ components:
 
     InvalidCode:
       description: Wrong, expired, used or locked code, or an invalid challenge (one generic body)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: That code is not correct or has expired.
+
+    InvalidCodeBadRequest:
+      description: Wrong, expired, used or locked code, or an invalid challenge (one generic body; 400 so the client does not try a token refresh)
       content:
         application/json:
           schema:
