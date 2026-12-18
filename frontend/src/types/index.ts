@@ -221,3 +221,32 @@ export interface OverBudgetAlert {
   /** Rows beyond the display cap; the UI renders "and N more". */
   hiddenCount: number
 }
+
+export interface OverviewKpis {
+  cash: number
+  cashAccountCount: number
+  /** Settled outflows dated in the current month. */
+  spentThisMonth: number
+  /** Linear month-end projection of `spentThisMonth`. */
+  projectedMonthEnd: number
+  /** Total budget limits minus total spent, floored at zero; null when there are no budgets. */
+  leftInBudgets: number | null
+  budgetedLimitTotal: number
+  daysLeftInMonth: number
+  overBudgetCount: number
+  creditOwed: number
+  creditCardCount: number
+}
+
+export interface SpendingMonthBar {
+  monthKey: string
+  /** Short month name, for example "Dec". */
+  label: string
+  /** Long month name, for the drill-in heading. */
+  longLabel: string
+  total: number
+  isCurrent: boolean
+  /** Month-end projection; null for past months. */
+  projected: number | null
+  categories: InsightTrendCategory[]
+}
