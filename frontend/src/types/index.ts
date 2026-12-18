@@ -163,3 +163,61 @@ export interface InsightTrendMonth {
 export interface InsightTrends {
   months: InsightTrendMonth[]
 }
+
+/** Range choices for the derived net worth history. */
+export type NetWorthRange = '3M' | '6M' | '1Y'
+
+export interface NetWorthPoint {
+  /** Local calendar day, YYYY-MM-DD. */
+  date: string
+  value: number
+}
+
+export interface NetWorthSummary {
+  assets: number
+  liabilities: number
+  netWorth: number
+}
+
+export interface NetWorthSeries {
+  range: NetWorthRange
+  points: NetWorthPoint[]
+  currentNetWorth: number
+  /** Current minus the first point; null when fewer than two points exist. */
+  delta: number | null
+  /** False when the synced history is too short to draw a line. */
+  hasEnoughHistory: boolean
+}
+
+export type CheckInBudgetStatus = 'over' | 'warning' | 'ok'
+
+export interface CheckInParts {
+  /** "Since Dec 11" or "Today". */
+  label: string
+  isFirstVisit: boolean
+  /** Null when no clause could be built. */
+  sentence: string | null
+  /** Settled spending: since the baseline, or this month on a first visit. */
+  spentAmount: number | null
+  budgetStatus: CheckInBudgetStatus | null
+  overCategories: string[]
+  warningCategories: string[]
+  /** Net worth change since the baseline; null when history is too short. */
+  netWorthDelta: number | null
+  netWorthCurrent: number | null
+}
+
+export interface OverBudgetAlertRow {
+  category: string
+  overBy: number
+  limit: number
+  text: string
+}
+
+export interface OverBudgetAlert {
+  count: number
+  sentence: string
+  rows: OverBudgetAlertRow[]
+  /** Rows beyond the display cap; the UI renders "and N more". */
+  hiddenCount: number
+}
