@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight subhead options under the locked headline</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-ink:#6d28d9;--on-acc:#ffffff}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4}
+header{padding:48px max(24px,calc(50% - 560px)) 8px}
+header h1{font-size:34px;letter-spacing:-.03em}
+header p{color:var(--mute);margin-top:8px;max-width:760px}
+.list{display:grid;gap:20px;padding:24px max(24px,calc(50% - 560px)) 40px}
+.opt{background:#fff;border-radius:24px;padding:48px 32px 40px;text-align:center;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.num{position:absolute;left:20px;top:18px;font-size:13px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:99px;padding:3px 12px}
+.rank{position:absolute;right:20px;top:18px;font-size:12px;font-weight:700;color:#fff;background:var(--ink);border-radius:99px;padding:3px 12px}
+h2{font-size:72px;line-height:1.02;letter-spacing:-.035em;max-width:820px;margin:0 auto}
+.sub{font-size:26px;line-height:1.25;color:var(--mute);max-width:760px;margin:20px auto 0;letter-spacing:-.01em}
+.cta{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:28px}
+.btn{display:inline-block;border-radius:980px;padding:12px 24px;font-size:17px;font-weight:600;background:var(--acc);color:var(--on-acc)}
+.ghost{color:var(--acc-ink);font-size:17px;font-weight:600}.ghost:after{content:" \203A"}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.why{padding:0 max(24px,calc(50% - 560px)) 64px}
+.why .box{background:#fff;border-radius:24px;padding:28px;max-width:900px}
+.why h3{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}.why ol{padding-left:20px}.why li{margin:10px 0;font-size:15px}
+.why p{color:var(--mute);font-size:13px;margin-top:12px}
+@media (max-width:700px){h2{font-size:44px}.sub{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Subhead options</h1>
+  <p>The headline is locked: "Personal finance, simplified." Each block below shows it once with a different subhead and the same two buttons. Every option says "update", never "automatic" (sync is manual, once per hour), and avoids "all" (only accounts linked through Plaid are included).</p>
+</header>
+<main class="list" id="list"></main>
+<section class="why"><div class="box">
+  <h3>Ranking</h3>
+  <ol>
+    <li><b>Option 1.</b> The only option that carries every piece of the message in one pass: home base, update here, no checking each account, the whole picture. Two short sentences; the first names the idea, the second gives the benefit. Wraps to three lines at 28px.</li>
+    <li><b>Option 4.</b> The shortest way to say it (12 words) with both "home base" and the no-checking idea. Loses "whole picture", but is easiest to read in one glance and fits one line on a phone.</li>
+    <li><b>Option 2.</b> The most direct statement of the benefit, in the human's own words. Loses "home base", and opens with a command ("Stop checking") that can read as scolding.</li>
+  </ol>
+  <p>Recommendation: option 1. If the human finds it long, option 4 is the shortened form and works as the mobile subhead (the mobile mockup already uses it). Honesty note: "the whole picture" means the accounts the user linked through Plaid, which the Connect step and the Security section make clear. Do not change "update" to "sync automatically".</p>
+</div></section>
+<script>
+(function(){
+  var S=[
+   ["Your home base for money. Update here instead of checking each account, and see the whole picture.",1],
+   ["Stop checking every account. Update your data here and get the whole picture.",3],
+   ["Your home base for budgets, spending, and net worth. One update, one clear picture.",0],
+   ["One home base for your money. Update here instead of checking each account.",2],
+   ["Link your accounts once. Update here, and see spending, budgets, and net worth together.",0],
+   ["Your accounts, one home base. Update once and see where you stand.",0],
+   ["No more logging in to each account. Update your data here and see the whole picture.",0],
+   ["Check in here, not everywhere. One update shows your spending, budgets, and net worth.",0],
+   ["The home base for the money you have linked. One update, the whole picture.",0],
+   ["Your home base for personal finance. Update once, see what you linked together, and plan the month.",0]
+  ];
+  var el=document.getElementById('list');
+  S.forEach(function(s,i){
+    var d=document.createElement('section');d.className='opt';d.setAttribute('aria-label','Subhead option '+(i+1));
+    d.innerHTML='<span class="num">Option '+(i+1)+'</span>'+(s[1]?'<span class="rank">Rank '+(s[1]===3?3:s[1]===2?2:1)+'</span>':'')+'<h2>Personal finance, simplified.</h2><p class="sub"></p><div class="cta"><a class="btn" href="#">Try the demo</a><a class="ghost" href="#">Create an account</a></div><p class="note">'+s[0].split(' ').length+' words</p>';
+    d.querySelector('.sub').textContent=s[0];el.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

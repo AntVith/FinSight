@@ -1,15 +1,15 @@
 # Spec: Landing page redesign
 
 - Slug: landing-redesign
-- Status: draft (revision 2: mint accent, headline options)
-- Mockups (open in a browser): `docs/specs/mockups/landing-redesign/landing.html` (1280), `landing-mobile.html` (390), `headlines.html` (all headline options side by side). Index: `docs/specs/mockups/README.md`.
-- Supersedes the landing half of `docs/specs/landing-overview-redesign.md`. The Overview half is `docs/specs/overview-redesign.md`, which also holds the full token table, status palette, and the shared dashboard chrome (account menu, Update data button).
+- Status: draft (revision 3: ten accent colors, locked headline with subhead options, accounts-to-one-view visual)
+- Mockups (open in a browser): `docs/specs/mockups/landing-redesign/landing.html` (1280), `landing-mobile.html` (390), `subheads.html` (the locked headline with 10 subhead options), `headlines.html` (archive of the 14 headline options, superseded: the headline is locked and the file still shows the old mint). Colors: `docs/specs/mockups/colors/colors.html`. Index: `docs/specs/mockups/README.md`.
+- Supersedes the landing half of `docs/specs/landing-overview-redesign.md`. The Overview half is `docs/specs/overview-redesign.md`, which also holds the full color tables, the status palette, and the shared dashboard chrome (account menu, Update data button, check-in line).
 
 ## Problem
-The current landing page leads with "Ditch the spreadsheets" and a technical sentence about Plaid and Claude, so a first-time visitor cannot tell in one glance that FinSight is a place to understand and plan personal finance. It spends a third of its length on a tech-stack section aimed at engineers and never shows the product doing anything. The bar is the clarity of apple.com: huge confident type, few words per screen, one idea per section, product imagery doing the explaining.
+The current landing page leads with "Ditch the spreadsheets" and a technical sentence about Plaid and Claude, so a first-time visitor cannot tell in one glance that FinSight is a place to understand and plan personal finance. It spends a third of its length on a tech-stack section aimed at engineers and never shows the product doing anything. It also never says the thing that makes the product worth using: you no longer have to open each account in a different place.
 
 ## Goal
-In five seconds a visitor knows what FinSight is (one calm place for spending, budgets, and net worth) and can start. By the end of the scroll they have seen how accounts connect, how budgets work, how transactions are searched, net worth, and insights.
+In five seconds a visitor knows what FinSight is (a home base for personal finance: spending, budgets, and net worth) and why it is easier (update here instead of checking each account). By the end of the scroll they have seen how accounts connect, how budgets work, how transactions are searched, net worth, and insights.
 
 ## Audience
 Primary: people who want a simple way to understand their money. Secondary: reviewers and engineers, served by footer links only (View source, Talk to the engineer), not by a tech-stack section.
@@ -17,89 +17,91 @@ Primary: people who want a simple way to understand their money. Secondary: revi
 ## Design principles
 1. One idea per screen. Each section has one headline and at most one sentence.
 2. Type does the talking: 88px hero and 64px section headlines on desktop (44px and 36px on mobile), tight tracking, system font stack, weight 700 for headlines.
-3. The product is the imagery. Every visual is built from real UI patterns (cards, budget bars, transaction rows, net worth line) with demo numbers. No stock art, no gradient blobs, no illustrations.
-4. Restraint: white and light gray surfaces, near-black ink, one mint accent, one black closing section.
+3. The product is the imagery. Every visual is built from real UI patterns (account rows, cards, budget bars, transaction rows, net worth line) with demo numbers. No stock art, no gradient blobs, no illustrations.
+4. Restraint: white and light gray surfaces, near-black ink, one accent color, one black closing section.
 5. Whitespace: 160px of vertical padding between sections on desktop, 88px on mobile.
-6. Motion with purpose: content fades up once as it enters (Intersection Observer); the product tour is scroll-driven. Everything respects `prefers-reduced-motion`. No animation library.
-7. Real, not staged: no sandbox badge, no "not real" section. Describe only what exists today. Do not claim automation that is manual today (the Update data button is a manual action, limited to once per hour).
+6. Motion with purpose: content fades up once as it enters (Intersection Observer); the product tour is scroll-driven; the account wires in the hero visual animate gently. Everything respects `prefers-reduced-motion`. No animation library.
+7. Real, not staged: no sandbox badge, no "not real" section. Describe only what exists today. Do not claim automation that is manual today: the Update data button is a manual action limited to once per hour, so copy says "update", never "automatic". Only accounts linked through Plaid are included, so copy never says "all your accounts".
 
-## Design tokens: mint accent
-Mint is light, so it is a fill with dark ink on top, never white text. Darker tokens carry text and thin marks on white. The full table, contrast ratios, and dark-mode rules are in `docs/specs/overview-redesign.md`; the summary:
+## Accent color
+The human rejected mint and the earlier blue, so product proposes ten different directions, each with a full token set and computed contrast. The complete tables (tokens, hex, ratios, collision with status colors) are in `docs/specs/overview-redesign.md`; the visual comparison, with one live miniature of the real UI per color, is `docs/specs/mockups/colors/colors.html`.
 
-| Token | Hex | Used for on the landing |
-| --- | --- | --- |
-| `accent` | `#34D8A4` | Primary buttons ("Try the demo", "Get started"), active tour tab pill on mobile, logo tile; on the black closing section also the "Create an account" link |
-| `on-accent` | `#0B1F1A` | Text on any `accent` fill. 9.4 to 1 on `accent`; white on `accent` is 1.8 to 1 and is never used |
-| `accent-strong` | `#10A57C` | Net worth line, budget progress fill, tour progress bar, focus ring (3.1 to 1 on white) |
-| `accent-soft` | `#DDF8EE` | Read-only note in the Connect panel |
-| `accent-tint` | `#A9E9D1` | Past-month bars when charts appear |
-| `accent-ink` | `#0B7A5C` | Eyebrows, text links ("Create an account" on white), small arrows. 5.3 to 1 on white, 4.9 to 1 on `#F5F5F7`, 4.7 to 1 on `accent-soft` |
+Names: 1 Deep indigo, 2 Ultraviolet, 3 Coral, 4 Amber gold, 5 Lagoon teal, 6 Rose, 7 Forest, 8 Graphite and spark, 9 Cobalt, 10 Plum.
 
-Budget status in the tour uses the shared palette: On track is a neutral chip (green is not used), "On pace to go over" is amber, "Over by $12" is red; positive deltas are ink text with a small `accent-ink` arrow.
+Ranked top 3 (reasons in the Overview spec): **1 Ultraviolet** `#7C3AED`, **2 Lagoon teal** `#0B7285`, **3 Plum** `#7A2E65`. All three carry white text on the fill at AA or better, have no hue overlap with amber or red, and work on the black closing section through a lighter on-dark token. The mockups are set to Ultraviolet in one `:root` block per file; `?accent=violet`, `lagoon`, or `plum` on `landing.html` previews the others, and `docs/specs/mockups/colors/landing-<name>.html` opens each directly.
 
-Single place to change: the app's Tailwind brand tokens in `frontend/src/index.css` (`@theme`, `--color-brand-*`). Components use `brand-*` utilities, not raw hex. Changing them recolors the whole app, so existing white-on-brand fills and purple gradients must be audited (see the Overview spec, Risks).
+How the landing uses the tokens (names, not hex, so the choice stays a one-block change):
+| Token | Used for on the landing |
+| --- | --- |
+| `accent` | Primary buttons, nav "Get started", logo tile, active tour tab pill on mobile, "Update data" chip inside the hero visual |
+| `on-accent` | Text on any `accent` fill. White for dark fills (Ultraviolet, Plum, Lagoon); near-black for light fills |
+| `accent-strong` | Net worth line, budget progress fill, tour progress bar, account wires, focus ring |
+| `accent-soft` | Read-only note in the Connect panel |
+| `accent-tint` | Past-month bars when charts appear |
+| `accent-ink` | Eyebrows, text links ("Create an account" on white), small arrows |
+| `accent-dark`, `on-accent-dark` | Primary button and text link on the black closing section |
+
+Budget status uses the shared palette: On track is a neutral chip, "On pace to go over" is amber, "Over by $12" is red; positive deltas are ink text with a small `accent-ink` arrow. Single place to change in code: the Tailwind brand tokens in `frontend/src/index.css` (`@theme`, `--color-brand-*`); components use `brand-*` utilities, never raw hex.
+
+## Hero copy
+- Headline (locked by the human): "Personal finance, simplified."
+- Subhead: ten options are rendered under the locked headline in `subheads.html`, ranked below. The mockups use option 1.
+
+### Subhead options
+Every option says "update" (not "automatic") and avoids "all" and "everything linked" claims. Word counts are in `subheads.html`.
+| # | Subhead |
+| --- | --- |
+| 1 | Your home base for money. Update here instead of checking each account, and see the whole picture. |
+| 2 | Stop checking every account. Update your data here and get the whole picture. |
+| 3 | Your home base for budgets, spending, and net worth. One update, one clear picture. |
+| 4 | One home base for your money. Update here instead of checking each account. |
+| 5 | Link your accounts once. Update here, and see spending, budgets, and net worth together. |
+| 6 | Your accounts, one home base. Update once and see where you stand. |
+| 7 | No more logging in to each account. Update your data here and see the whole picture. |
+| 8 | Check in here, not everywhere. One update shows your spending, budgets, and net worth. |
+| 9 | The home base for the money you have linked. One update, the whole picture. |
+| 10 | Your home base for personal finance. Update once, see what you linked together, and plan the month. |
+
+Ranked top 3:
+1. **Option 1.** It carries the whole message in one pass: home base, update here, no checking each account, the whole picture. Two short sentences, the first names the idea and the second gives the benefit. It uses the human's own wording. Weakness: three lines at 28px; "the whole picture" means the accounts the user linked, which the Connect step and Security section make clear.
+2. **Option 4.** The shortest version that keeps both "home base" and the no-checking idea (12 words). Loses "whole picture". Fits one or two lines, so it is the mobile subhead in `landing-mobile.html`.
+3. **Option 2.** The most direct statement of the benefit. Loses "home base", and opening with "Stop" can read as scolding.
+
+Recommendation: option 1 on desktop, option 4 on mobile if the human wants it shorter there.
+
+## The "one update, whole picture" message elsewhere
+- **Hero visual** (below the buttons, above the product shot): a checking account ($8,240), a credit card ($1,320 owed), and a savings account ($4,240) listed on the left; three dashed wires, gently animated, converge on one FinSight card on the right showing net worth ($48,210), "Updated 9:41 AM", and an "Update data" pill. Caption: "Three accounts. One update. One view." The numbers match the product shot below (Cash $12,480 is checking plus savings; Credit owed $1,320). On mobile the three accounts sit in a row, the wires converge downward, and the FinSight card is below. Static fallback under reduced motion. The wires are decorative (`aria-hidden`); the group has an `aria-label` describing the flow.
+- **Statement section**: "Money is simpler when it is all in one place." with the sub "Connect your accounts once. Update here, see where you stand, and plan the month."
+- **First tour step (Connect)**: "Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight can see activity but never move money."
+- **Closing section**: "Start with a clear picture." with the sub "Link your accounts once. One update here, and you know where you stand."
 
 ## Section structure and copy
-Desktop headings below; copy is final unless the human edits it. No em-dashes anywhere. The hero headline and subhead come from "Headline options" below; the mockups use the top-ranked pair.
-
-1. **Nav** (sticky, translucent blur): logo, "What it does", "Security", "Questions", "Sign in", mint pill button "Get started". Signed-out only; it carries no email or account menu. (The signed-in account menu is specified in the Overview spec.)
-2. **Hero**: headline and subhead per the recommendation (mockup: "Personal finance, simplified." with "Budgets, transactions, and net worth in one clean view, with plain-language insights."). Buttons "Try the demo" (primary mint, shown only when demo credentials are configured on the build, else primary becomes "Create an account") and text link "Create an account". Below, a large framed product shot of the real Overview (KPI strip, net worth line, budgets) at about 1120px wide. On mobile the subhead may drop its second clause.
-3. **Statement**: "Money is simpler when it is all in one place." Sub: "Connect your accounts once. See everything, understand it, and plan the month."
-4. **Product tour** (scroll-pinned, 5 steps; the heart of the page). Left: step list with one active step expanded; right: framed product panel that swaps. Progress bar under the list. Clicking a step scrolls to it. On mobile: a horizontally scrolling tab strip (active tab is a mint pill) and one panel at a time.
-   - Connect: "Link your bank through Plaid. Read-only, so FinSight can see activity but never move money." Panel: Plaid Link style modal ("Choose your bank", three generic institutions, a read-only note, "Secured by Plaid"). It is an illustration of the flow, not the real Plaid UI; no Plaid logo asset is used unless Plaid's brand guidelines are confirmed.
-   - Plan: "Set a monthly limit for any category and see how you are pacing." Panel: budget lines with status chips (On track, On pace to go over, Over by $12).
-   - Search: "Every transaction in one list. Filter by category, date, or merchant." Panel: search field with results. Engineering must confirm which filters exist today and trim this sentence to match.
+Copy is final unless the human edits it. No em-dashes anywhere.
+1. **Nav** (sticky, translucent blur): logo, "What it does", "Security", "Questions", "Sign in", accent pill "Get started". Signed-out only; no email or account menu.
+2. **Hero**: locked headline, chosen subhead, buttons "Try the demo" (primary, only when demo credentials are configured on the build, else primary becomes "Create an account") and text link "Create an account". Then the accounts-to-one-view visual, then a large framed product shot of the real Overview (KPI strip, net worth line, budgets) about 1120px wide.
+3. **Statement**: as above.
+4. **Product tour** (scroll-pinned, 5 steps). Left: step list with one active step expanded; right: framed product panel that swaps. Progress bar under the list. Clicking a step scrolls to it. On mobile: a horizontally scrolling tab strip (active tab is an accent pill) and one panel at a time.
+   - Connect: text above. Panel: Plaid Link style modal ("Choose your bank", three generic institutions, a read-only note, "Secured by Plaid"). An illustration, not the real Plaid UI; no Plaid logo asset unless Plaid's brand guidelines are confirmed.
+   - Plan: "Set a monthly limit for any category and see how you are pacing." Panel: budget lines with status chips.
+   - Search: "Every transaction in one list. Filter by category, date, or merchant." Engineering must confirm which filters exist; until then ship "Every transaction in one list, searchable."
    - Grow: "Watch your net worth over time, estimated from your accounts." Panel: net worth line.
    - Understand: "Plain-language summaries of what changed, so nothing surprises you." Panel: three insight cards plus "Summaries describe your data. They are not financial advice."
-5. **Security**: eyebrow "Security", headline "Connected, never in control." Sub "Accounts link through Plaid. FinSight gets read-only access and never sees your bank password." Three short columns: Read-only; Encrypted tokens ("Access tokens are stored encrypted and never shown in logs."); Plain summaries.
-6. **Questions** (three, no accordion): Can I try it first? ("Yes. The demo opens a ready-made account, no signup needed."); Is this financial advice? ("No. Summaries describe your own data."); Which banks work? ("Banks supported by Plaid. Today FinSight runs against Plaid's test banks.").
-7. **Closing**: black section, "Start with a clear picture." Same two actions; the primary is mint with `on-accent` text, the link is `accent`.
+5. **Security**: eyebrow "Security", headline "Connected, never in control." Sub "Accounts link through Plaid. FinSight gets read-only access and never sees your bank password." Three columns: Read-only; Encrypted tokens; Plain summaries.
+6. **Questions** (three, no accordion): Can I try it first?; Is this financial advice?; Which banks work? ("Banks supported by Plaid. Today FinSight runs against Plaid's test banks.").
+7. **Closing**: black section, headline and sub above, same two actions; the primary uses `accent-dark` with `on-accent-dark` text, the link uses `accent-dark`.
 8. **Footer**: copyright, "View source", "Talk to the engineer", and one quiet line: "Currently connected to Plaid's test banks. No real accounts are used."
 
-Removed: sandbox badge, "Real vs not real" section, tech-stack pills, "Built like a product" cards, dashed product placeholder, amber "Demo login is not configured" banner in the hero (when demo is not configured, simply show "Create an account" as primary).
-
-## Headline options
-All 14 are rendered in `docs/specs/mockups/landing-redesign/headlines.html`, each with its recommended subhead, both buttons, and the mint accent, so they can be compared by eye. Options 1 to 11 are the human's list (option 1 is the human's own idea); 12 to 14 were added by product.
-
-Subhead raw material, with two honesty fixes. "Everything else is automatic" is not true today (syncing is a manual, once-an-hour action), and "in minutes" is an unverifiable number, so both are reworded.
-- A: "Link your accounts once. Everything else is automatic." becomes "Link your accounts once, then see spending, budgets, and net worth together."
-- B: "Budgets, transactions, and net worth in one clean view, with plain-language insights." (kept as written; every part exists today)
-- C: "Connect your banks securely and get a clear picture in minutes." becomes "Connect your banks securely and see spending, budgets, and net worth together."
-- D: "One place for your accounts, your plan, and what changed this week." becomes "...and what changed." (insights are not weekly)
-
-| # | Headline | Recommended subhead | Tone |
-| --- | --- | --- | --- |
-| 1 | Personal finance, simplified. | Budgets, transactions, and net worth in one clean view, with plain-language insights. | Plain and direct; names the category in four words. |
-| 2 | All your money. One calm place. | Link your accounts once, then see spending, budgets, and net worth together. | Warm and confident; two beats like a keynote. |
-| 3 | Know where you stand. | Your accounts, your plan, and what changed, in one clean view. | Reassuring and personal; needs the subhead to name the category. |
-| 4 | Your money, in focus. | Budgets, transactions, and net worth, brought into one clear picture. | Polished, a little camera-brand; familiar phrasing. |
-| 5 | Finally, a clear view of your money. | Connect your banks securely and see spending, budgets, and net worth together. | Relieved and empathetic; long, wraps to three lines. |
-| 6 | See it. Plan it. Grow it. | Transactions, budgets, and net worth in one place, with insights in plain language. | Energetic, action-first; "Grow it" hints at returns the app does not manage. |
-| 7 | Money, made clear. | Link your accounts once. Everything lives in one view. | Crisp and neutral; safe but generic. |
-| 8 | Your whole financial life, at a glance. | Accounts, budgets, and net worth together, with plain-language insights. | Ambitious; "whole" promises more than linked banks cover. |
-| 9 | The clearest view of your money. | Connect your banks securely and see where everything stands. | Confident; an unverifiable superlative. |
-| 10 | Everything money, in one place. | One place for your accounts, your plan, and what changed. | Casual and functional; closest to "home base". |
-| 11 | Money finally makes sense. | Plain-language insights on top of a clean view of every account. | Bold, a little salesy; implies the visitor is confused today. |
-| 12 | Finance, without the noise. | Budgets, transactions, and net worth, shown plainly. | Calm and editorial; speaks to people tired of cluttered apps. |
-| 13 | A calmer way to see your money. | Connect your accounts once and keep spending, budgets, and net worth in one place. | Gentle; keeps the calm idea without claiming "all". |
-| 14 | Your money, plainly. | One clean view of your accounts, your budgets, and what changed. | Understated and quick; pairs well with the product shot below. |
-
-### Ranked top 3
-1. **Personal finance, simplified.** (human's idea, option 1). It passes the five-second test on its own: it names the category and the promise, with no metaphor to decode. It matches how the human described the product. It makes no claim the product cannot keep, and it wraps into two balanced lines at 88px. Weakness: "simplified" is a common word in this space, so the product shot and subhead must do the differentiating.
-2. **All your money. One calm place.** (option 2). The best voice of the set: two short beats, and it carries the "one home" and "calm" ideas in six words. Weakness: "All your money" overstates what a visitor will have linked (cash, cards, maybe investments), and it does not name the category by itself.
-3. **Know where you stand.** (option 3). The strongest emotional hook and the most Apple-like cadence. Weakness: without the subhead it could be a fitness or career app, so it only works if the subhead names budgets, accounts, and net worth right under it.
-
-Recommendation: ship option 1 with subhead B. It is the clearest and the safest to verify. Keep option 2 as the closing-section variant if the human wants warmth later ("All your money. One calm place." is a good final headline above "Start with a clear picture."). The mockups `landing.html` and `landing-mobile.html` use option 1.
+Removed: sandbox badge, "Real vs not real" section, tech-stack pills, "Built like a product" cards, dashed product placeholder, amber "Demo login is not configured" banner.
 
 ## Scope
 - Rework `Landing.tsx`, `LandingPreview`, `LandingNarrativeStack`, `data/landingMock`, and their tests.
-- New small components under `src/components/` (for example `LandingTour`, `RevealOnScroll`) following one folder per component; Intersection Observer in a hook under `src/hooks/`.
+- New small components under `src/components/` (for example `LandingTour`, `LandingAccountsFlow`, `RevealOnScroll`), one folder each; Intersection Observer in a hook under `src/hooks/`. The flow visual is plain markup plus an SVG, with CSS animation.
 - Product panels reuse real component visuals with synthetic data; no API calls on the landing page.
-- Marketing nav in `Navbar.tsx`: mint "Get started" button with `on-accent` text. The rest of the Navbar work (account menu) is in the Overview spec.
+- Marketing nav in `Navbar.tsx`: accent "Get started" button. The rest of the Navbar work (account menu) is in the Overview spec.
 - Dark mode: new sections keep `dark:` variants; the closing section is already dark. Mockups show light only.
 
 ## Non-goals
-- No new dependencies, fonts, icon libraries, or animation libraries (CSS transitions, `position: sticky`, Intersection Observer only).
+- No new dependencies, fonts, icon libraries, or animation libraries (CSS transitions and keyframes, `position: sticky`, Intersection Observer only).
 - No changes to auth, Plaid Link hook, token handling, or deploy config.
 - No claims of real money movement, guaranteed bank coverage, pricing, regulated advice, or automatic syncing.
 - No Apple branding, assets, or fonts.
@@ -109,48 +111,54 @@ None from the backend. Demo availability uses existing `VITE_DEMO_EMAIL` and `VI
 
 ## Acceptance criteria
 1. Given a signed-out visitor at 1280 and 390 wide, when `/` loads, then the first viewport shows the headline, subhead, and a primary button, with no horizontal scroll.
-2. Given the landing DOM text, when scanned in a test, then it has no em-dash, no "sandbox demo" badge, no "not real" heading, and no unverifiable numeric claim.
-3. Given the page, then sections appear in this order: hero with product shot, statement, tour, security, questions, closing, footer; there are no tech-stack pills.
+2. Given the landing DOM text, when scanned in a test, then it has no em-dash, no "sandbox demo" badge, no "not real" heading, no "automatic" or "automatically", no "all your accounts", and no unverifiable numeric claim.
+3. Given the page, then sections appear in this order: hero (headline, subhead, buttons, accounts-to-one-view visual, product shot), statement, tour, security, questions, closing, footer; there are no tech-stack pills.
 4. Given the tour at 1280, when the visitor scrolls through it, then exactly one of the 5 steps and one panel is active at a time, in order, the progress bar advances, and clicking a step makes it active.
 5. Given 390 wide, when a tab is tapped, then its panel and caption replace the previous ones; the tab strip scrolls horizontally without page overflow.
-6. Given `prefers-reduced-motion: reduce`, then reveal and panel animations do not play and all content is visible.
+6. Given `prefers-reduced-motion: reduce`, then reveal, panel, and wire animations do not play and all content is visible.
 7. Given `demoCredentialsConfiguredOnBuild` is false, then the primary button is "Create an account" and no warning banner shows; when true, "Try the demo" signs in as today.
-8. Given keyboard only, then every step, tab, and button is reachable and shows a visible focus ring; tour panels have accessible names; product illustrations have `aria-label` or `aria-hidden` as appropriate.
+8. Given keyboard only, then every step, tab, and button is reachable and shows a visible focus ring; tour panels have accessible names; the flow visual has an `aria-label` and its wires are `aria-hidden`.
 9. Given a Lighthouse or axe check on `/`, then there are no critical accessibility violations and text contrast meets WCAG AA.
 10. Given the repo, when `cd frontend && npx tsc -b && npm run lint && npm run build` run, then all pass and `git diff` shows no changes to `package.json` or `package-lock.json`, no `fetch`, `axios.create`, `any`, or `localStorage`.
 11. Given the final screenshots set (below), then the human can compare each against the mockups before approving the PR.
-12. Given the chosen headline (the human's pick from "Headline options"), then the hero `h1` and subhead match that row exactly, and the page `<title>` and Open Graph title use the same headline.
-13. Given the landing buttons and pills, then every mint (`accent`) fill uses `on-accent` text, none uses white text, and every mint-colored text or link on a white or light gray surface uses `accent-ink`.
+12. Given the locked headline, then the hero `h1` reads exactly "Personal finance, simplified." and the subhead matches the option the human picked; the page `<title>` and Open Graph title use the same headline.
+13. Given the landing buttons and pills, then every `accent` fill uses `on-accent` text, and every accent-colored text or link on a white or light gray surface uses `accent-ink`. Whatever color is chosen, the ratios in the Overview spec tables hold for it.
 14. Given the Plan panel and the hero product shot, then On track is a neutral chip, warnings are amber, over is red, positive deltas use no green, and every status has a text label.
 15. Given the landing source, then it contains no raw hex for the accent; colors come from the Tailwind `brand-*` tokens in `src/index.css`.
 16. Given the signed-out nav, then it shows no email and no account menu.
+17. Given the hero at 1280, then the accounts-to-one-view visual shows three account rows (checking, credit card, savings) with demo balances, three wires, and one FinSight card, with the caption "Three accounts. One update. One view."; at 390 the rows sit side by side above the card and nothing overflows.
+18. Given the first tour step and the closing section, then each contains the "one update" idea in the wording above, and neither uses "automatic".
 
 ## How to verify visually
 Agents run the real frontend (`npm run dev`) under Playwright with `/api` mocked using sandbox fixtures, and attach screenshots to the PR. Do not design the harness here; capture:
 - Routes and states: `/` signed out with demo configured, and with demo not configured; light and dark mode.
 - Viewports: 1280x800, 1024x768, 390x844.
-- Scroll positions: top; statement; each of the 5 tour steps (screenshot after the panel transition ends); security; closing; footer.
-- Reduced motion on, once at 1280.
+- Scroll positions: top (hero with the flow visual); statement; each of the 5 tour steps (screenshot after the panel transition ends); security; closing; footer.
+- Reduced motion on, once at 1280 (wires static).
 - Interaction: click a tour step; at 390 tap each tab.
+- The chosen accent color, plus one screenshot in each of the other top 3 colors to confirm the swap is a token change only.
 - Checks: no horizontal overflow, no console errors, no unmocked network request.
 
 ## Risks
-- Human gates: none required if built as scoped. No migration, no dependency, no new env var, no auth change. If the human wants a real Plaid brand asset or a real demo video, that is a new asset decision.
-- Honesty: the Connect panel is an illustration; keep the label "Secured by Plaid" accurate and avoid implying a specific bank is supported. A later `/about` page is the place for engineering detail. Subheads avoid "automatic" and "in minutes" for the same reason.
-- Mint contrast: white text on mint fails (1.8 to 1), and mint text on white fails. Reviewers should reject either; the token table is the rule.
-- Sticky pinned tours can feel hijacked on slow devices; mitigated by native scrolling (no scroll-jacking), click-to-jump, and reduced-motion fallback.
+- Human gates: none required if built as scoped. No migration, no dependency, no new env var, no auth change. A real Plaid brand asset or demo video would be a new asset decision.
+- Honesty: the Connect panel and the hero visual are illustrations with sample accounts; keep "Secured by Plaid" accurate and imply no specific bank. "The whole picture" covers only linked accounts, so the Connect step and Security section must stay as written. Subheads avoid "automatic" because syncing is manual and limited to once per hour.
+- Color: coral, amber gold, rose, and the graphite spark sit near the red or amber status colors; they are not recommended (see the Overview spec). Light fills (coral, gold) need dark text; white on them fails.
+- Sticky pinned tours can feel hijacked on slow devices; mitigated by native scrolling, click-to-jump, and a reduced-motion fallback.
 - Reviewer: the README still says "Personal finance, decoded by AI"; align in a separate docs change.
-- Sandbox wording: the human asked to drop sandbox framing. One quiet footer line and the "Which banks work?" answer stay, because the app genuinely runs on Plaid's test banks today and a first real user could be misled otherwise. Reconsider before inviting real users.
+- Sandbox wording: the human asked to drop sandbox framing. One quiet footer line and the "Which banks work?" answer stay because the app genuinely runs on Plaid's test banks today. Reconsider before inviting real users.
 
 ## Open questions for the human
-1. Hero headline: pick one from the table (recommended: 1, "Personal finance, simplified.", with subhead B). Should option 2 become the closing headline?
-2. Primary CTA: lead with "Try the demo" (recommended, no signup friction) or "Create an account"?
-3. Product tour as scroll-pinned (recommended on desktop, tabs on mobile) or simple tabs on every viewport (simpler to build and test)?
-4. Search copy: confirm what filters exist, or keep the line to "Every transaction in one list, searchable." Recommended: the shorter line until engineering confirms.
-5. Keep the quiet test-bank footer line and FAQ answer until real banks are live? Recommended: yes.
+1. Accent color: pick from the ten (recommended: Ultraviolet, then Lagoon teal, then Plum).
+2. Subhead: pick from the ten (recommended: option 1 on desktop, option 4 on mobile).
+3. Primary CTA: lead with "Try the demo" (recommended, no signup friction) or "Create an account"?
+4. Product tour scroll-pinned on desktop with tabs on mobile (recommended) or simple tabs everywhere?
+5. Hero flow visual: keep it with sample account names and balances (recommended; it is the clearest way to show "one update, whole picture") or replace it with a plain line of text?
+
+Decided by product (cosmetic, change on request): the shorter Search line until engineering confirms filters; the quiet test-bank footer line stays.
 
 ## Recommended extras
 Each can be accepted or dropped on its own.
-- **Auth pages match the landing** (Login, Register): same type scale, centered single card, mint demo button. Rationale: the first click after the landing should not feel like a different product.
+- **Auth pages match the landing** (Login, Register): same type scale, centered single card, accent demo button. Rationale: the first click after the landing should not feel like a different product.
 - **Public `/about` page** for the engineering story (stack, source). Rationale: removes the tech-stack section from the landing without losing it for reviewers.
 - **Open Graph preview image and page title** from the hero. Rationale: shared links look professional. Needs a static image asset only.
+- **"What changed" email or notification** after an update (roadmap, not built, not advertised). Rationale: extends the home-base idea to people who do not open the site daily.

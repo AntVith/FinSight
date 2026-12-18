@@ -6,7 +6,8 @@
 <title>FinSight overview mockup, desktop 1280</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
---acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
@@ -40,7 +41,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sp{animation:none;border-top-color:currentColor;opacity:.6}}
 main{max-width:1120px;margin:0 auto;padding:36px 24px 80px}
-h1{font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:24px}
+h1{font-size:40px;letter-spacing:-.03em;line-height:1.1;margin-bottom:20px}
+/* Check-in line: one sentence since the last visit, detail on demand */
+.ci{background:#fff;border-radius:20px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ci-row{display:flex;align-items:center;gap:14px}
+.since{flex:none;font-size:12px;font-weight:600;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.ci-text{flex:1;font-size:17px;letter-spacing:-.01em;line-height:1.35}.ci-text b{font-weight:600}
+.ci-more{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--acc-ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:6px 4px}
+.ci-more svg{transition:transform .2s}.ci-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.ci-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:14px}
+.ci-detail[hidden]{display:none}.ci-detail b{display:block;margin-bottom:2px}.ci-detail span{color:var(--mute)}
+.ci-detail a{grid-column:1/-1;color:var(--acc-ink);font-weight:500;font-size:13px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .lbl{font-size:13px;color:var(--mute);display:block}
@@ -69,7 +80,12 @@ h3{font-size:19px;letter-spacing:-.015em}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 .sum{font-size:20px;letter-spacing:-.01em;margin:10px 0 4px;max-width:760px}
 .note{color:var(--mute);font-size:12px;margin-top:14px}
+.ln{fill:none;stroke:var(--acc-strong);stroke-linecap:round}
+.past{fill:var(--acc-tint)}.cur{fill:var(--acc-strong)}.pace{fill:none;stroke:var(--acc-strong);stroke-width:1.5;stroke-dasharray:4 4}
+.t-ink{fill:var(--acc-ink)}
 </style>
+<script>/* Preview helper only: ?accent=violet|lagoon|plum swaps the token block above. Not part of the design. */
+(function(){var P={violet:["#7c3aed","#7c3aed","#f3eeff","#d9c9fb","#6d28d9","#ffffff","#c4a8ff","#0b0e1a"],lagoon:["#0b7285","#0b7285","#e1f4f8","#a9dce6","#0b7285","#ffffff","#5cd0e6","#0b0e1a"],plum:["#7a2e65","#9b3f85","#f8ecf4","#ddb3d1","#7a2e65","#ffffff","#e7a0d2","#0b0e1a"]},N=["acc","acc-strong","acc-soft","acc-tint","acc-ink","on-acc","acc-dark","on-acc-dark"],k=new URLSearchParams(location.search).get("accent");if(P[k])N.forEach(function(n,i){document.documentElement.style.setProperty("--"+n,P[k][i])})})();</script>
 </head>
 <body>
 <header class="nav">
@@ -97,6 +113,20 @@ h3{font-size:19px;letter-spacing:-.015em}
 <main>
   <h1>Overview</h1>
 
+  <section class="ci" aria-label="Check-in since your last visit">
+    <div class="ci-row">
+      <span class="since">Since Dec 11</span>
+      <p class="ci-text">You spent <b>$412</b>, <b>dining out</b> is on pace to pass its limit, and <b>net worth is up $1,240</b>.</p>
+      <button id="ciMore" class="ci-more" type="button" aria-expanded="false" aria-controls="ciDetail">Details <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div id="ciDetail" class="ci-detail" hidden>
+      <div><b>Spending</b><span>$412 across 23 transactions, mostly groceries and dining out.</span></div>
+      <div><b>Budgets</b><span>Dining out is at $228 of $260 and on pace for $392. Entertainment is $12 over.</span></div>
+      <div><b>Net worth</b><span>Up $1,240 to $48,210. Estimated from your accounts and transactions.</span></div>
+      <a href="#insights">See insights below</a>
+    </div>
+  </section>
+
   <div class="kpis">
     <div class="card kpi"><span class="lbl">Cash</span><strong>$12,480</strong><small>2 accounts</small></div>
     <div class="card kpi"><span class="lbl">Spent this month</span><strong>$2,846</strong><small>$3,600 on pace</small></div>
@@ -110,11 +140,11 @@ h3{font-size:19px;letter-spacing:-.015em}
       <div class="seg" role="group" aria-label="Range"><button type="button">3M</button><button type="button" class="on" aria-pressed="true">6M</button><button type="button">1Y</button></div>
     </div>
     <svg viewBox="0 0 1000 220" width="100%" role="img" aria-label="Net worth over the last 6 months, rising from 45,070 to 48,210 dollars">
-      <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".2"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-strong);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--acc-strong);stop-opacity:0"/></linearGradient></defs>
       <g stroke="#ececf0"><line x1="0" y1="40" x2="1000" y2="40"/><line x1="0" y1="110" x2="1000" y2="110"/><line x1="0" y1="180" x2="1000" y2="180"/></g>
       <path d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30 V220 H0Z" fill="url(#nwg)"/>
-      <path d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30" fill="none" stroke="#10a57c" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="994" cy="30" r="6" fill="#10a57c" stroke="#fff" stroke-width="3"/>
+      <path class="ln" stroke-width="3.5" d="M0 150 C80 146 140 156 220 132 S350 128 430 112 S560 112 640 86 S780 70 860 54 S950 40 1000 30"/>
+      <circle cx="994" cy="30" r="6" style="fill:var(--acc-strong)" stroke="#fff" stroke-width="3"/>
       <g fill="#6e6e73" font-size="12"><text x="0" y="210">Jul</text><text x="200" y="210">Aug</text><text x="400" y="210">Sep</text><text x="600" y="210">Oct</text><text x="800" y="210">Nov</text><text x="965" y="210">Dec</text></g>
     </svg>
     <p class="note" style="margin-top:6px">Estimated from your accounts and transactions. Investment price changes and loan interest are not included.</p>
@@ -136,11 +166,11 @@ h3{font-size:19px;letter-spacing:-.015em}
       <div class="legend"><span class="l1">Past months</span><span class="l2">December so far</span><span class="l3">On pace</span></div>
       <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Monthly spending, July to December. December is $2,846 so far, on pace for $3,600.">
         <g stroke="#ececf0"><line x1="0" y1="190" x2="520" y2="190"/><line x1="0" y1="106" x2="520" y2="106" stroke-dasharray="3 5"/></g>
-        <g fill="#a9e9d1"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
-        <rect x="451" y="39" width="44" height="151" rx="8" fill="none" stroke="#10a57c" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <rect x="451" y="71" width="44" height="119" rx="8" fill="#10a57c"/>
-        <g font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="600"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text><text x="473" y="31" fill="#0b7a5c">on pace $3.6k</text></g>
-        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text x="473" y="210" fill="#0b7a5c" font-weight="700">Dec</text></g>
+        <g class="past"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
+        <rect class="pace" x="451" y="39" width="44" height="151" rx="8"/>
+        <rect class="cur" x="451" y="71" width="44" height="119" rx="8"/>
+        <g font-size="12" fill="#1d1d1f" text-anchor="middle" font-weight="600"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text><text class="t-ink" x="473" y="31">on pace $3.6k</text></g>
+        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text class="t-ink" x="473" y="210" font-weight="700">Dec</text></g>
       </svg>
       <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px"><span class="lbl">December by category</span>
         <div class="cat"><span>Housing</span><div class="bar"><i style="width:100%"></i></div><span>$1,050</span></div>
@@ -152,7 +182,7 @@ h3{font-size:19px;letter-spacing:-.015em}
     </section>
   </div>
 
-  <section class="card" style="margin-top:16px" aria-labelledby="insx">
+  <section class="card" id="insights" style="margin-top:16px" aria-labelledby="insx">
     <span class="lbl" id="insx">Insights</span>
     <p class="sum">You are spending a little faster than usual, mostly on dining out.</p>
     <div class="ins">
@@ -166,6 +196,9 @@ h3{font-size:19px;letter-spacing:-.015em}
 
 <script>
 (function(){
+  /* Check-in details toggle */
+  var cm=document.getElementById('ciMore'),cd=document.getElementById('ciDetail');
+  cm.addEventListener('click',function(){var open=cd.hidden;cd.hidden=!open;cm.setAttribute('aria-expanded',open?'true':'false')});
   /* Account menu: click toggles, Escape and outside click close, arrows move, focus returns to the button. */
   var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu'),items=[].slice.call(m.querySelectorAll('[role=menuitem]'));
   function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');items[0].focus()}

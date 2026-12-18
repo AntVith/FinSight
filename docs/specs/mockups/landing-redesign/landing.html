@@ -6,7 +6,8 @@
 <title>FinSight landing mockup, desktop 1280</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--bg:#fff;--soft:#f5f5f7;
---acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
@@ -25,8 +26,22 @@ a:focus-visible,button:focus-visible,.step:focus-visible{outline:2px solid var(-
 .btn.ghost:after{content:" \203A"}
 .hero{text-align:center;padding:96px 24px 0}
 h1{font-size:88px;line-height:1.02;letter-spacing:-.035em;font-weight:700;max-width:960px;margin:0 auto}
-.lede{font-size:28px;line-height:1.25;color:var(--mute);max-width:700px;margin:24px auto 0;font-weight:400;letter-spacing:-.01em}
+.lede{font-size:28px;line-height:1.25;color:var(--mute);max-width:760px;margin:24px auto 0;font-weight:400;letter-spacing:-.01em}
 .cta{display:flex;gap:12px;justify-content:center;margin-top:32px;align-items:center}
+/* Hero visual: several accounts flow into one FinSight view */
+.flow{display:grid;grid-template-columns:300px 150px 340px;align-items:center;justify-content:center;max-width:860px;margin:80px auto 0;padding:0 24px;text-align:left}
+.fa{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 16px;height:64px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fa+.fa{margin-top:16px}
+.fa i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.fa b{display:block;font-size:14px}.fa small{font-size:12px;color:var(--mute)}.fa em{margin-left:auto;font-style:normal;font-weight:600;font-size:15px}
+.wires{width:150px;height:224px;display:block}
+.wires path{fill:none;stroke:var(--acc-strong);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.hub{background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 60px -12px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.06)}
+.hubh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute)}
+.hubh .logo{font-size:14px;color:var(--ink)}.hubh .logo i{width:16px;height:16px;border-radius:5px}
+.hub .upd{display:inline-block;margin-top:12px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:600;border-radius:99px;padding:6px 14px}
+.flowcap{font-size:19px;color:var(--mute);margin-top:28px;letter-spacing:-.01em}
 .shotwrap{max-width:1120px;margin:72px auto 0;padding:0 24px}
 .device{background:#fff;border-radius:22px;box-shadow:0 40px 100px -20px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06);overflow:hidden}
 .chrome{height:36px;background:var(--soft);display:flex;gap:7px;align-items:center;padding:0 16px;border-bottom:1px solid var(--line)}
@@ -38,6 +53,7 @@ h1{font-size:88px;line-height:1.02;letter-spacing:-.035em;font-weight:700;max-wi
 .k strong{font-size:24px;letter-spacing:-.02em}
 .dl{font-size:13px;font-weight:600}.dl b{color:var(--acc-ink);font-size:10px;vertical-align:1px}
 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+.ln{fill:none;stroke:var(--acc-strong);stroke-linecap:round}.dt{fill:var(--acc-strong)}
 .sec{padding:160px 24px;text-align:center}
 .sec.soft{background:var(--soft)}
 h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-width:880px;margin:0 auto}
@@ -45,7 +61,7 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .eyebrow{font-size:17px;font-weight:600;color:var(--acc-ink);margin-bottom:12px}
 .reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.panel{transition:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.panel{transition:none}.wires path{animation:none}}
 .tour{height:640vh;position:relative;background:var(--soft)}
 .tourin{position:sticky;top:52px;height:calc(100vh - 52px);min-height:640px;display:grid;grid-template-columns:420px 1fr;gap:64px;align-items:center;max-width:1200px;margin:0 auto;padding:0 40px}
 .steps{text-align:left}
@@ -54,7 +70,7 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .step.on{opacity:1}
 .step h3{font-size:34px;letter-spacing:-.025em;line-height:1.1}
 .step p{font-size:17px;color:var(--mute);max-height:0;overflow:hidden;transition:max-height .5s,margin .5s;margin-top:0}
-.step.on p{max-height:120px;margin-top:10px}
+.step.on p{max-height:170px;margin-top:10px}
 .stage{position:relative;height:560px}
 .panel{position:absolute;inset:0;opacity:0;transform:scale(.97) translateY(12px);transition:all .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 .panel.on{opacity:1;transform:none;pointer-events:auto}
@@ -87,11 +103,15 @@ h2{font-size:64px;line-height:1.05;letter-spacing:-.03em;font-weight:700;max-wid
 .trio p{color:var(--mute);margin-top:8px;font-size:17px}
 .final{background:#000;color:#fff;padding:180px 24px;text-align:center}
 .final h2{color:#fff}
+.final p.sub{color:#a1a1a6;font-size:24px;margin:16px auto 0}
 .final .cta{margin-top:40px}
-.final .btn.ghost{color:var(--acc)}
+.final .btn{background:var(--acc-dark);color:var(--on-acc-dark)}
+.final .btn.ghost{background:transparent;color:var(--acc-dark)}
 footer{padding:28px max(24px,calc(50% - 540px));font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--soft)}
 footer a:hover{text-decoration:underline}
 </style>
+<script>/* Preview helper only: ?accent=violet|lagoon|plum swaps the token block above. Not part of the design. */
+(function(){var P={violet:["#7c3aed","#7c3aed","#f3eeff","#d9c9fb","#6d28d9","#ffffff","#c4a8ff","#0b0e1a"],lagoon:["#0b7285","#0b7285","#e1f4f8","#a9dce6","#0b7285","#ffffff","#5cd0e6","#0b0e1a"],plum:["#7a2e65","#9b3f85","#f8ecf4","#ddb3d1","#7a2e65","#ffffff","#e7a0d2","#0b0e1a"]},N=["acc","acc-strong","acc-soft","acc-tint","acc-ink","on-acc","acc-dark","on-acc-dark"],k=new URLSearchParams(location.search).get("accent");if(P[k])N.forEach(function(n,i){document.documentElement.style.setProperty("--"+n,P[k][i])})})();</script>
 </head>
 <body>
 <header class="nav">
@@ -102,8 +122,26 @@ footer a:hover{text-decoration:underline}
 
 <section class="hero">
   <h1 class="reveal">Personal finance,<br>simplified.</h1>
-  <p class="lede reveal">Budgets, transactions, and net worth in one clean view, with plain-language insights.</p>
+  <p class="lede reveal">Your home base for money. Update here instead of checking each account, and see the whole picture.</p>
   <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
+
+  <div class="flow reveal" role="img" aria-label="A checking account, a credit card, and a savings account flow into one FinSight view showing net worth">
+    <div>
+      <div class="fa"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></i><span><b>Checking</b><small>Everyday account</small></span><em>$8,240</em></div>
+      <div class="fa"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></i><span><b>Credit card</b><small>Balance owed</small></span><em>$1,320</em></div>
+      <div class="fa"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/></svg></i><span><b>Savings</b><small>Rainy day fund</small></span><em>$4,240</em></div>
+    </div>
+    <svg class="wires" viewBox="0 0 150 224" aria-hidden="true"><path d="M0 32 C75 32 75 112 150 112"/><path d="M0 112 L150 112"/><path d="M0 192 C75 192 75 112 150 112"/></svg>
+    <div class="hub">
+      <div class="hubh"><span class="logo"><i></i>FinSight</span><span>Updated 9:41 AM</span></div>
+      <div class="cap" style="margin-top:14px;font-size:12px;color:var(--mute)">Net worth</div>
+      <strong style="font-size:34px;letter-spacing:-.03em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
+      <svg viewBox="0 0 300 70" width="100%" style="margin-top:6px"><path class="ln" stroke-width="3" d="M0 56 C40 54 60 58 90 44 S150 38 180 30 S250 18 300 8"/><circle class="dt" cx="296" cy="8" r="4"/></svg>
+      <span class="upd">Update data</span>
+    </div>
+  </div>
+  <p class="flowcap reveal">Three accounts. One update. One view.</p>
+
   <div class="shotwrap reveal">
     <div class="device">
       <div class="chrome"><b></b><b></b><b></b></div>
@@ -116,7 +154,7 @@ footer a:hover{text-decoration:underline}
         </div>
         <div class="two">
           <div class="card"><small class="cap">Net worth</small><strong style="font-size:30px;letter-spacing:-.02em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140 in 6 months</span>
-            <svg viewBox="0 0 560 150" width="100%" style="margin-top:8px" role="img" aria-label="Net worth rising over six months"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".2"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24 V150 H0Z" fill="url(#g1)"/><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24" fill="none" stroke="#10a57c" stroke-width="3" stroke-linecap="round"/><circle cx="556" cy="24" r="5" fill="#10a57c"/></svg></div>
+            <svg viewBox="0 0 560 150" width="100%" style="margin-top:8px" role="img" aria-label="Net worth rising over six months"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-strong);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--acc-strong);stop-opacity:0"/></linearGradient></defs><path d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24 V150 H0Z" fill="url(#g1)"/><path class="ln" stroke-width="3" d="M0 120 C60 112 100 118 150 100 S240 90 290 78 S400 70 450 48 S520 30 560 24"/><circle class="dt" cx="556" cy="24" r="5"/></svg></div>
           <div class="card"><small class="cap" style="margin-bottom:12px">Budgets</small>
             <div class="bl"><div class="r"><span>Groceries</span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
             <div class="bl"><div class="r"><span>Dining out <span class="chip w">On pace to go over</span></span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div>
@@ -130,14 +168,14 @@ footer a:hover{text-decoration:underline}
 
 <section class="sec" style="padding-top:200px">
   <h2 class="reveal">Money is simpler when it is all in one place.</h2>
-  <p class="sub reveal">Connect your accounts once. See everything, understand it, and plan the month.</p>
+  <p class="sub reveal">Connect your accounts once. Update here, see where you stand, and plan the month.</p>
 </section>
 
 <section class="tour" id="tour" aria-label="Product tour">
   <div class="tourin">
     <div class="steps">
       <div class="eyebrow">What FinSight does</div>
-      <div class="step on" data-i="0" tabindex="0"><h3>Connect</h3><p>Link your bank through Plaid. Read-only, so FinSight can see activity but never move money.</p></div>
+      <div class="step on" data-i="0" tabindex="0"><h3>Connect</h3><p>Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight can see activity but never move money.</p></div>
       <div class="step" data-i="1" tabindex="0"><h3>Plan</h3><p>Set a monthly limit for any category and see how you are pacing.</p></div>
       <div class="step" data-i="2" tabindex="0"><h3>Search</h3><p>Every transaction in one list. Filter by category, date, or merchant.</p></div>
       <div class="step" data-i="3" tabindex="0"><h3>Grow</h3><p>Watch your net worth over time, estimated from your accounts.</p></div>
@@ -171,7 +209,7 @@ footer a:hover{text-decoration:underline}
       </div></div></div>
       <div class="panel" data-i="3"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
         <div style="font-size:13px;color:var(--mute)">Net worth, estimated</div><div style="font-size:44px;font-weight:700;letter-spacing:-.03em">$48,210</div><div class="dl" style="font-size:14px"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</div>
-        <svg viewBox="0 0 600 260" width="100%" style="margin-top:16px" role="img" aria-label="Net worth line, six months"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10a57c" stop-opacity=".22"/><stop offset="1" stop-color="#10a57c" stop-opacity="0"/></linearGradient></defs><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40 V260 H0Z" fill="url(#g2)"/><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40" fill="none" stroke="#10a57c" stroke-width="3.5" stroke-linecap="round"/><circle cx="594" cy="40" r="6" fill="#10a57c"/></svg>
+        <svg viewBox="0 0 600 260" width="100%" style="margin-top:16px" role="img" aria-label="Net worth line, six months"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-strong);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--acc-strong);stop-opacity:0"/></linearGradient></defs><path d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40 V260 H0Z" fill="url(#g2)"/><path class="ln" stroke-width="3.5" d="M0 200 C70 196 110 205 170 170 S260 160 320 130 S430 120 480 80 S560 50 600 40"/><circle class="dt" cx="594" cy="40" r="6"/></svg>
       </div></div></div>
       <div class="panel" data-i="4"><div class="device"><div class="chrome"><b></b><b></b><b></b></div><div class="body">
         <div style="font-size:13px;color:var(--mute);margin-bottom:12px">This month</div>
@@ -206,6 +244,7 @@ footer a:hover{text-decoration:underline}
 
 <section class="final">
   <h2 class="reveal">Start with a clear picture.</h2>
+  <p class="sub reveal">Link your accounts once. One update here, and you know where you stand.</p>
   <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
 </section>
 

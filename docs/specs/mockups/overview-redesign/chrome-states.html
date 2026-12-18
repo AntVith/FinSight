@@ -6,7 +6,9 @@
 <title>FinSight dashboard chrome: update button states and account menu</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
---acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;--neu-bg:#f0f0f3}
+/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
+--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
 .page{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
@@ -97,11 +99,11 @@ ul.rules{margin:10px 0 0 18px;color:var(--mute);font-size:13px}ul.rules li{margi
 <p class="notes">With the bottom tab bar (see the mobile overview), this row holds only status and the button. If the bottom bar is declined, the tabs return to this row as a scrolling strip and the button collapses to a 36px icon button with the accessible name "Update data".</p>
 
 <h2>2. Account menu</h2>
-<p class="cap">Replaces the inline initials, raw email, and "Sign out" button. A round mint button with a generic user glyph opens a small menu. The email is a muted label at the top; the only action today is Log out.</p>
+<p class="cap">Replaces the inline initials, raw email, and "Sign out" button. A round accent button with a generic user glyph opens a small menu. The email is a muted label at the top; the only action today is Log out.</p>
 
 <div class="lab">Desktop, closed: rest, hover, keyboard focus</div>
 <div class="frame"><div class="bar top"><div class="logo"><i></i>FinSight</div><div class="right"><span style="margin-right:8px;color:var(--mute)">Dashboard &nbsp; Connect bank</span><span class="icbtn avatar"><svg width="18" height="18" aria-hidden="true"><use href="#user"/></svg></span><span class="icbtn avatar hover"><svg width="18" height="18" aria-hidden="true"><use href="#user"/></svg></span><span class="icbtn avatar focus"><svg width="18" height="18" aria-hidden="true"><use href="#user"/></svg></span><span class="icbtn"></span></div></div></div>
-<p class="notes">Keyboard focus is a 2px mint-strong ring with a 2px offset (3.1 to 1 against white). The last circle is the existing theme toggle.</p>
+<p class="notes">Keyboard focus is a 2px ring in the strong accent token with a 2px offset (at least 3 to 1 against white). The last circle is the existing theme toggle.</p>
 
 <div class="lab">Desktop, open (focus on the first item, as on open)</div>
 <div class="frame"><div class="bar top"><div class="logo"><i></i>FinSight</div><div class="right"><span style="margin-right:8px;color:var(--mute)">Dashboard &nbsp; Connect bank</span>
@@ -116,7 +118,7 @@ ul.rules{margin:10px 0 0 18px;color:var(--mute);font-size:13px}ul.rules li{margi
 </div>
 <p class="notes">The mobile menu is 264px wide with 44px items for touch, anchored to the right edge. A long email truncates with an ellipsis; on desktop the full address shows as a tooltip.</p>
 
-<div class="callout"><b>Why a glyph, not initials.</b> Initials from an email local part ("DE" for demo@example.com) read as noise and show part of the address on screen shares. A neutral user glyph on a mint circle is calm and consistent. When a profile with a name exists, swap the glyph for initials or a photo without changing the layout.</div>
+<div class="callout"><b>Why a glyph, not initials.</b> Initials from an email local part ("DE" for demo@example.com) read as noise and show part of the address on screen shares. A neutral user glyph on an accent circle is calm and consistent. When a profile with a name exists, swap the glyph for initials or a photo without changing the layout.</div>
 
 <h2>3. Future slots (annotation only, not for the real build)</h2>
 <p class="cap">The menu is a list of items, so each new destination is one entry. This view shows where they would go. Nothing here ships until the destination page or action exists; the real-state menu above contains only the email label and Log out.</p>

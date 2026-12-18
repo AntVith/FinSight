@@ -6,7 +6,8 @@
 <title>FinSight overview mockup, over-budget state and status palette</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
---acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
@@ -30,7 +31,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline
 .sync{display:flex;align-items:center;gap:12px}.stamp{font-size:13px;color:var(--mute)}
 .upd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--on-acc);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 main{max-width:1120px;margin:0 auto;padding:36px 24px 80px}
-h1{font-size:40px;letter-spacing:-.03em;margin-bottom:24px}
+h1{font-size:40px;letter-spacing:-.03em;margin-bottom:20px}
+.ci{background:#fff;border-radius:20px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;align-items:center;gap:14px}
+.since{flex:none;font-size:12px;font-weight:600;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.ci-text{flex:1;font-size:17px;letter-spacing:-.01em;line-height:1.35}.ci-text b{font-weight:600}
+.ci-more{flex:none;color:var(--acc-ink);font-size:13px;font-weight:500}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:#fff;border-radius:20px;padding:24px}
 .lbl{font-size:13px;color:var(--mute);display:block}.kpi strong{font-size:32px;letter-spacing:-.03em;display:block;margin-top:6px}.kpi small{color:var(--mute);font-size:12px}
@@ -49,6 +54,7 @@ h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
 .foot{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-bottom:4px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .l1:before{background:var(--acc-tint)}.l2:before{background:var(--acc-strong)}.l3:before{border:1.5px dashed var(--acc-strong);background:none}
+.past{fill:var(--acc-tint)}.cur{fill:var(--acc-strong)}.pace{fill:none;stroke:var(--acc-strong);stroke-width:1.5;stroke-dasharray:4 4}.t-ink{fill:var(--acc-ink)}
 /* Design note panel, not part of the app */
 .key{margin-top:32px;border:1.5px dashed #c7c7cc;border-radius:20px;padding:24px;background:transparent}
 .key h3{font-size:15px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
@@ -82,6 +88,11 @@ h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
 </div>
 <main>
   <h1>Overview</h1>
+  <section class="ci" aria-label="Check-in since your last visit">
+    <span class="since">Since Dec 11</span>
+    <p class="ci-text">You spent <b>$1,136</b>, <b>2 budgets are over</b>, and <b>net worth is down $180</b>.</p>
+    <a class="ci-more" href="#">Details &#8964;</a>
+  </section>
   <div class="kpis">
     <div class="card kpi"><span class="lbl">Cash</span><strong>$12,480</strong><small>2 accounts</small></div>
     <div class="card kpi"><span class="lbl">Spent this month</span><strong>$3,412</strong><small>$4,300 on pace</small></div>
@@ -104,11 +115,11 @@ h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
       <div class="legend"><span class="l1">Past months</span><span class="l2">December so far</span><span class="l3">On pace</span></div>
       <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Monthly spending. December is $3,412 so far, on pace for $4,300, the highest of the last six months.">
         <line x1="0" y1="190" x2="520" y2="190" stroke="#ececf0"/>
-        <g fill="#a9e9d1"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
-        <rect x="451" y="9" width="44" height="181" rx="8" fill="none" stroke="#10a57c" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="451" y="47" width="44" height="143" rx="8" fill="#10a57c"/>
+        <g class="past"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
+        <rect class="pace" x="451" y="9" width="44" height="181" rx="8"/><rect class="cur" x="451" y="47" width="44" height="143" rx="8"/>
         <g font-size="12" font-weight="600" text-anchor="middle"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text></g>
-        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text x="473" y="210" fill="#0b7a5c" font-weight="700">Dec</text></g>
-        <text x="440" y="24" font-size="12" font-weight="600" fill="#0b7a5c" text-anchor="end">on pace $4.3k</text>
+        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text class="t-ink" x="473" y="210" font-weight="700">Dec</text></g>
+        <text class="t-ink" x="440" y="24" font-size="12" font-weight="600" text-anchor="end">on pace $4.3k</text>
       </svg>
     </section>
   </div>
@@ -116,18 +127,18 @@ h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:spac
   <aside class="key" aria-label="Design note: status palette">
     <h3>Design note: status palette (not part of the app)</h3>
     <div class="kg">
-      <div><div class="t">On track</div><span class="chip ok" style="margin:0">On track</span><div class="bar"><i style="width:48%"></i></div><p>Neutral chip, brand mint bar. Mint means progress, never "good". Text #3A3A3C on #F0F0F3, 10.0 to 1.</p></div>
+      <div><div class="t">On track</div><span class="chip ok" style="margin:0">On track</span><div class="bar"><i style="width:48%"></i></div><p>Neutral chip, brand accent bar. The accent means progress, never "good". Text #3A3A3C on #F0F0F3, 10.0 to 1.</p></div>
       <div><div class="t">Pace warning</div><span class="chip w" style="margin:0">On pace to go over</span><div class="bar"><i style="width:65%;background:var(--warn-bar)"></i></div><p>Amber. Text #92400E on #FEF3C7, 6.4 to 1. Bar #D97706 on white, 3.2 to 1.</p></div>
       <div><div class="t">Over</div><span class="chip b" style="margin:0">Over by $48</span><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div><p>Red plus a soft red row tint. Text #B91C1C on #FEE2E2, 5.3 to 1. Bar #DC2626 on white, 4.8 to 1.</p></div>
-      <div><div class="t">Positive change</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span><p>Ink text with a small mint arrow. No green. A negative change uses a gray down arrow, not red, so red keeps one meaning: over a limit.</p></div>
+      <div><div class="t">Positive change</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span><p>Ink text with a small accent arrow. No green. A negative change uses a gray down arrow, not red, so red keeps one meaning: over a limit. The check-in line says "down $180" in plain ink.</p></div>
       <div><div class="t">Insight dots</div><p style="margin-top:0"><span class="swatch" style="background:var(--warn-bar)"></span>Needs attention<br><span class="swatch" style="background:#8e8e93"></span>Steady<br><span class="swatch" style="background:var(--acc-strong)"></span>New or informational</p></div>
     </div>
   </aside>
 </main>
 <script>
 (function(){
-  var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu'),items=[].slice.call(m.querySelectorAll('[role=menuitem]'));
-  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');items[0].focus()}
+  var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu');
+  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('[role=menuitem]').focus()}
   function closeMenu(r){m.hidden=true;b.setAttribute('aria-expanded','false');if(r)b.focus()}
   b.addEventListener('click',function(){m.hidden?openMenu():closeMenu(true)});
   document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))closeMenu(false)});

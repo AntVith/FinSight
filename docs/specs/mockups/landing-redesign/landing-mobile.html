@@ -6,7 +6,8 @@
 <title>FinSight landing mockup, mobile 390</title>
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
---acc:#34d8a4;--acc-strong:#10a57c;--acc-soft:#ddf8ee;--acc-tint:#a9e9d1;--acc-ink:#0b7a5c;--on-acc:#0b1f1a;
+/* Accent tokens: the only block to edit when the color is chosen. Currently Ultraviolet. */
+--acc:#7c3aed;--acc-strong:#7c3aed;--acc-soft:#f3eeff;--acc-tint:#d9c9fb;--acc-ink:#6d28d9;--on-acc:#ffffff;--acc-dark:#c4a8ff;--on-acc-dark:#0b0e1a;
 --warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.35;width:390px;margin:0 auto;overflow-x:hidden}
@@ -20,10 +21,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline
 h1{font-size:44px;line-height:1.04;letter-spacing:-.035em}
 .lede{font-size:19px;color:var(--mute);margin-top:16px}
 .cta{display:flex;flex-direction:column;gap:2px;align-items:center;margin-top:24px}
+/* Hero visual: accounts flow into one FinSight view, stacked for mobile */
+.flow{margin-top:40px;text-align:left}
+.fr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fa{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;color:var(--mute)}
+.fa i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--mute);margin-bottom:8px}
+.fa b{display:block;color:var(--ink);font-size:13px}.fa em{display:block;font-style:normal;font-weight:600;color:var(--ink);font-size:14px;margin-top:2px}
+.wires{display:block;width:100%;height:56px}
+.wires path{fill:none;stroke:var(--acc-strong);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.hub{background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 50px -14px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06)}
+.hubh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute)}.hubh .logo{font-size:13px;color:var(--ink)}.hubh .logo i{width:14px;height:14px;border-radius:4px}
+.hub .upd{display:inline-block;margin-top:8px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:600;border-radius:99px;padding:6px 14px}
+.flowcap{text-align:center;font-size:16px;color:var(--mute);margin-top:18px}
 .shot{margin:40px 16px 0;border-radius:18px;box-shadow:0 24px 60px -16px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);background:#fafafa;padding:14px;text-align:left}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .cap{font-size:11px;color:var(--mute);display:block}
 .dl{font-size:12px;font-weight:600}.dl b{color:var(--acc-ink);font-size:9px;vertical-align:1px}
+.ln{fill:none;stroke:var(--acc-strong);stroke-linecap:round}.dt{fill:var(--acc-strong)}
 .bar{height:7px;background:#ececf0;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc-strong)}
 .sec{padding:88px 20px;text-align:center}.sec.soft{background:var(--soft)}
 h2{font-size:36px;line-height:1.08;letter-spacing:-.03em}
@@ -46,30 +61,52 @@ h2{font-size:36px;line-height:1.08;letter-spacing:-.03em}
 .tx{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.tx small{display:block;color:var(--mute);font-size:12px}
 .search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;color:var(--mute);margin-bottom:6px}
 .ins{padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:14px}.ins b{display:block}
-.final{background:#000;color:#fff;padding:96px 20px;text-align:center}.final .btn.ghost{color:var(--acc)}
+.final{background:#000;color:#fff;padding:96px 20px;text-align:center}
+.final .sub{color:#a1a1a6}
+.final .btn{background:var(--acc-dark);color:var(--on-acc-dark)}.final .btn.ghost{background:none;color:var(--acc-dark)}
 .q{text-align:left;margin-top:28px}.q h3{font-size:19px}.q p{color:var(--mute);margin:4px 0 20px}
 footer{padding:24px 20px;font-size:12px;color:var(--mute);background:var(--soft);display:grid;gap:8px}
 .reveal{opacity:0;transform:translateY(24px);transition:all .8s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.panel.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.panel.on{animation:none}.wires path{animation:none}}
 </style>
+<script>/* Preview helper only: ?accent=violet|lagoon|plum swaps the token block above. Not part of the design. */
+(function(){var P={violet:["#7c3aed","#7c3aed","#f3eeff","#d9c9fb","#6d28d9","#ffffff","#c4a8ff","#0b0e1a"],lagoon:["#0b7285","#0b7285","#e1f4f8","#a9dce6","#0b7285","#ffffff","#5cd0e6","#0b0e1a"],plum:["#7a2e65","#9b3f85","#f8ecf4","#ddb3d1","#7a2e65","#ffffff","#e7a0d2","#0b0e1a"]},N=["acc","acc-strong","acc-soft","acc-tint","acc-ink","on-acc","acc-dark","on-acc-dark"],k=new URLSearchParams(location.search).get("accent");if(P[k])N.forEach(function(n,i){document.documentElement.style.setProperty("--"+n,P[k][i])})})();</script>
 </head>
 <body>
 <header class="nav"><a class="logo" href="#"><i></i>FinSight</a><a class="btn sm" href="#">Get started</a></header>
 
 <section class="hero">
   <h1 class="reveal">Personal finance, simplified.</h1>
-  <p class="lede reveal">Budgets, transactions, and net worth in one clean view.</p>
+  <p class="lede reveal">Your home base for money. Update here instead of checking each account.</p>
   <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
+
+  <div class="flow reveal" role="img" aria-label="A checking account, a credit card, and a savings account flow into one FinSight view showing net worth">
+    <div class="fr">
+      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></i><b>Checking</b><em>$8,240</em></div>
+      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></i><b>Credit card</b><em>$1,320</em></div>
+      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/></svg></i><b>Savings</b><em>$4,240</em></div>
+    </div>
+    <svg class="wires" viewBox="0 0 358 56" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0 C60 30 179 26 179 56"/><path d="M179 0 L179 56"/><path d="M298 0 C298 30 179 26 179 56"/></svg>
+    <div class="hub">
+      <div class="hubh"><span class="logo"><i></i>FinSight</span><span>Updated 9:41 AM</span></div>
+      <div class="cap" style="margin-top:10px">Net worth</div>
+      <strong style="font-size:30px;letter-spacing:-.03em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
+      <svg viewBox="0 0 300 50" width="100%"><path class="ln" stroke-width="3" d="M0 40 C40 38 60 42 90 32 S150 28 180 22 S250 12 300 6"/><circle class="dt" cx="296" cy="6" r="4"/></svg>
+      <span class="upd">Update data</span>
+    </div>
+    <p class="flowcap">Three accounts. One update. One view.</p>
+  </div>
+
   <div class="shot reveal">
     <div class="card"><span class="cap">Net worth</span><strong style="font-size:26px;letter-spacing:-.02em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
-      <svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Net worth rising"><path d="M0 64 C40 60 60 62 90 50 S150 44 180 36 S250 22 300 12" fill="none" stroke="#10a57c" stroke-width="3" stroke-linecap="round"/><circle cx="296" cy="12" r="4" fill="#10a57c"/></svg></div>
+      <svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Net worth rising"><path class="ln" stroke-width="3" d="M0 64 C40 60 60 62 90 50 S150 44 180 36 S250 22 300 12"/><circle class="dt" cx="296" cy="12" r="4"/></svg></div>
     <div class="card"><span class="cap" style="margin-bottom:8px">Budgets</span>
       <div class="bl"><div class="r"><span>Groceries</span><span>$412 / $600</span></div><div class="bar"><i style="width:69%"></i></div></div>
       <div class="bl" style="margin:0"><div class="r"><span>Dining out</span><span>$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i></div></div></div>
   </div>
 </section>
 
-<section class="sec"><h2 class="reveal">Money is simpler when it is all in one place.</h2><p class="sub reveal">Connect once. See everything. Plan the month.</p></section>
+<section class="sec"><h2 class="reveal">Money is simpler when it is all in one place.</h2><p class="sub reveal">Connect once. Update here. Plan the month.</p></section>
 
 <section class="sec soft" style="padding-top:72px">
   <div class="eyebrow reveal">What FinSight does</div>
@@ -86,10 +123,10 @@ footer{padding:24px 20px;font-size:12px;color:var(--mute);background:var(--soft)
     <div class="panel" data-i="2"><div class="search">Search transactions: "coffee"</div>
       <div class="tx"><span>Corner Coffee<small>Dec 16</small></span><span>$5.40</span></div><div class="tx"><span>Bean Bar<small>Dec 13</small></span><span>$7.25</span></div><div class="tx"><span>Corner Coffee<small>Dec 11</small></span><span>$5.40</span></div><div class="tx"><span>Morning Roasters<small>Dec 8</small></span><span>$12.80</span></div></div>
     <div class="panel" data-i="3"><div style="font-size:12px;color:var(--mute)">Net worth, estimated</div><div style="font-size:38px;font-weight:700;letter-spacing:-.03em">$48,210</div><div class="dl" style="font-size:13px"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</div>
-      <svg viewBox="0 0 320 200" width="100%" style="margin-top:12px" role="img" aria-label="Net worth line"><path d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36 V200 H0Z" fill="#10a57c" fill-opacity=".14"/><path d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36" fill="none" stroke="#10a57c" stroke-width="3.5" stroke-linecap="round"/><circle cx="315" cy="36" r="5" fill="#10a57c"/></svg></div>
+      <svg viewBox="0 0 320 200" width="100%" style="margin-top:12px" role="img" aria-label="Net worth line"><path d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36 V200 H0Z" style="fill:var(--acc-strong);fill-opacity:.14"/><path class="ln" stroke-width="3.5" d="M0 160 C50 156 80 164 120 136 S190 126 230 100 S290 50 320 36"/><circle class="dt" cx="315" cy="36" r="5"/></svg></div>
     <div class="panel" data-i="4"><div class="ins"><b>Dining out is up 22%.</b>On pace to pass your limit by about $40.</div><div class="ins"><b>Groceries are steady.</b>Matches your three month average.</div><div class="ins"><b>A new subscription appeared.</b>$9.99 from Streamly on Dec 2.</div></div>
   </div>
-  <p class="tcap" id="tcap" aria-live="polite">Link your bank through Plaid. Read-only, so FinSight can see activity but never move money.</p>
+  <p class="tcap" id="tcap" aria-live="polite">Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight never moves money.</p>
 </section>
 
 <section class="sec"><div class="eyebrow reveal">Security</div><h2 class="reveal">Connected, never in control.</h2><p class="sub reveal">Accounts link through Plaid. FinSight gets read-only access and never sees your bank password.</p></section>
@@ -97,14 +134,14 @@ footer{padding:24px 20px;font-size:12px;color:var(--mute);background:var(--soft)
 <section class="sec soft"><h2 class="reveal">Questions</h2>
   <div class="q reveal"><h3>Can I try it first?</h3><p>Yes. The demo opens a ready-made account, no signup needed.</p><h3>Is this financial advice?</h3><p>No. Summaries describe your own data.</p><h3>Which banks work?</h3><p>Banks supported by Plaid. Today FinSight runs against Plaid's test banks.</p></div></section>
 
-<section class="final"><h2 class="reveal" style="color:#fff">Start with a clear picture.</h2><div class="cta reveal" style="margin-top:28px"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div></section>
+<section class="final"><h2 class="reveal" style="color:#fff">Start with a clear picture.</h2><p class="sub reveal">Link your accounts once. One update here, and you know where you stand.</p><div class="cta reveal" style="margin-top:28px"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div></section>
 <footer><span>&copy; 2026 FinSight &nbsp; View source &nbsp; Talk to the engineer</span><span>Currently connected to Plaid's test banks. No real accounts are used.</span></footer>
 
 <script>
 (function(){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
   document.querySelectorAll('.reveal').forEach(function(n){io.observe(n)});
-  var caps=["Link your bank through Plaid. Read-only, so FinSight can see activity but never move money.","Set a monthly limit for any category and see how you are pacing.","Every transaction in one list. Filter by category, date, or merchant.","Watch your net worth over time, estimated from your accounts.","Plain-language summaries of what changed, so nothing surprises you."];
+  var caps=["Link your accounts once through Plaid. After that, one update here replaces checking each one. Read-only, so FinSight never moves money.","Set a monthly limit for any category and see how you are pacing.","Every transaction in one list. Filter by category, date, or merchant.","Watch your net worth over time, estimated from your accounts.","Plain-language summaries of what changed, so nothing surprises you."];
   var tabs=[].slice.call(document.querySelectorAll('.tabs button')),panels=[].slice.call(document.querySelectorAll('.panel'));
   tabs.forEach(function(t,i){t.addEventListener('click',function(){tabs.forEach(function(x,k){x.classList.toggle('on',k===i);x.setAttribute('aria-selected',k===i?'true':'false')});panels.forEach(function(x,k){x.classList.toggle('on',k===i)});document.getElementById('tcap').textContent=caps[i]})});
 })();
