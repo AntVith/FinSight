@@ -14,6 +14,7 @@ a{color:var(--acc-ink)}
 .sub span{padding:6px 14px;border-radius:99px;color:var(--mute);font-size:14px}.sub .cur{background:var(--acc);color:var(--on-acc)}
 button{font:inherit;color:inherit}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn.sm{padding:4px 12px;font-size:14px;border-radius:7px;white-space:nowrap}
 .btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}
 .eyebrow{letter-spacing:.2em;font-size:12px;color:var(--mute);text-transform:uppercase}
@@ -44,6 +45,7 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 .meter{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}.meter .bar{margin:0}
 .badges{display:flex;gap:10px;flex-wrap:wrap}.badge{width:92px;text-align:center;font-size:12px}.badge b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 4px;background:var(--acc-soft);font-size:20px}.badge.off b{background:var(--soft);filter:grayscale(1);opacity:.5}.badge.off{color:var(--mute)}
 .cards{display:grid;gap:12px}.card{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:inherit}
+.card.done{padding:8px 16px;gap:12px;background:var(--soft);border-color:transparent;font-size:14px}.card.done .num{width:22px;height:22px;font-size:12px}.card.done b{font-weight:500}.card.done .xp{font-size:13px;color:var(--mute);white-space:nowrap}
 .card:hover{border-color:var(--acc)}.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}.card.done .num{background:var(--acc);color:var(--on-acc)}
 .card .grow{flex:1}.rel{font-size:12px;color:var(--acc-ink)}.foot{margin-top:32px;color:var(--mute);font-size:14px}
 .trackhead{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-bottom:16px}
@@ -63,7 +65,7 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 </div>
 
 <section class="panel" role="tabpanel" id="p-you" aria-labelledby="t-you" tabindex="0">
- <div class="resume"><div class="grow"><div class="mute">Pick up where you left off</div><h3>Spot scams and protect your accounts</h3><div class="mute">Money foundations, 15 XP, 3 quiz questions</div></div><a class="btn pri" href="#" data-go="p-mf">Continue lesson</a></div>
+ <div class="resume"><div class="grow"><div class="mute">Pick up where you left off</div><h3>Spot scams and protect your accounts</h3><div class="mute">Money foundations, 15 XP, 3 quiz questions</div></div><a class="btn pri sm" href="#" data-go="p-mf">Continue</a></div>
  <div class="grid">
   <div style="display:grid;gap:20px;align-content:start">
    <div class="box"><div class="hero"><div class="plantbig" data-plant="2" data-size="96" id="bigplant"></div>
@@ -72,18 +74,18 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
     <div class="ladder" id="ladder"></div>
     <p class="mute" style="margin:14px 0 0">XP comes only from finishing lessons and quizzes. Never from spending or linking accounts.</p></div>
    <div class="box"><h2>Badges</h2><p class="mute" style="margin-top:0">Learning milestones only.</p><div class="badges">
-    <div class="badge"><b aria-hidden="true">1</b>First lesson</div><div class="badge"><b aria-hidden="true">P</b>Passed first try</div><div class="badge off"><b aria-hidden="true">T</b>Track finished<br>Not yet</div></div></div>
-  </div>
-  <div style="display:grid;gap:20px;align-content:start">
-   <div class="box about" id="about-you"><h2>About you</h2><p class="mute" style="margin-top:0">All optional. Change or remove any answer at any time. Used only to tailor Learn.</p>
-    <div class="q"><div><b>Monthly income range</b><div class="mute">$4,000 to $6,000</div></div><div><a href="#">Edit</a> &middot; <a href="#">Remove</a></div></div>
-    <div class="q"><div><b>Do you have children?</b><div class="mute">Not answered</div></div><div class="chips" role="group" aria-label="Children"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip for now</a></div></div>
-    <div class="q"><div><b>Do you have student loans?</b><div class="mute">Not answered</div></div><div class="chips" role="group" aria-label="Student loans"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip for now</a></div></div></div>
+    <div class="badge"><b aria-hidden="true">1</b>First lesson</div><div class="badge off"><b aria-hidden="true">T</b>Track finished<br>Not yet</div></div></div>
    <div class="box"><h2>Your numbers</h2><p class="mute" style="margin-top:0">Average monthly spending against a 50/30/20 split. Targets are approximate.</p>
     <div class="meter"><span>Needs</span><div class="bar"><div style="width:78%"></div></div><span>$1,947 of about $2,500</span></div>
     <div class="meter"><span>Wants</span><div class="bar"><div style="width:4%"></div></div><span>$63 of about $1,500</span></div>
     <div class="meter"><span>Savings</span><div class="bar"><div style="width:100%"></div></div><span>$2,990 of about $1,000</span></div>
     <div>Runway: 8.5 months of average spending</div></div>
+  </div>
+  <div style="display:grid;gap:20px;align-content:start">
+   <div class="box about" id="about-you"><h2>About you</h2><p class="mute" style="margin-top:0">All optional. Change or remove any answer at any time. Used only to tailor Learn.</p>
+    <div class="q" style="padding:8px 0"><div><b>Monthly income range</b> <span class="mute">$4,000 to $6,000</span></div><div><a href="#">Edit</a> &middot; <a href="#">Remove</a></div></div>
+    <div class="q"><div><b>Do you have children?</b><div class="mute">Not answered</div></div><div class="chips" role="group" aria-label="Children"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip for now</a></div></div>
+    <div class="q"><div><b>Do you have student loans?</b><div class="mute">Not answered</div></div><div class="chips" role="group" aria-label="Student loans"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip for now</a></div></div></div>
    <div class="box"><h2>Picked for you</h2><p class="mute" style="margin-top:0">Based on your answers.</p><div class="cards">
     <a class="card" href="#" data-go="p-tp"><span class="num">7</span><span class="grow"><b>What a Trump account is</b><br><span class="mute">20 XP, 3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="pill">Not started</span></a>
     <a class="card" href="#" data-go="p-tp"><span class="num">8</span><span class="grow"><b>Trump accounts for children: seed money and contribution limit</b><br><span class="mute">20 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a></div></div>
@@ -93,19 +95,19 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 </section>
 
 <section class="panel" role="tabpanel" id="p-mf" aria-labelledby="t-mf" tabindex="0" hidden>
- <div class="trackhead"><div><h2>Money foundations</h2><div class="mute">Accounts, cards, budgets, safety nets, scams, and compound interest. 4 of 6 completed, 65 of 80 XP.</div></div><a class="btn pri" href="#">Continue: Spot scams and protect your accounts</a></div>
+ <div class="trackhead"><div><h2>Money foundations</h2><div class="mute">Accounts, cards, budgets, safety nets, scams, and compound interest. 4 of 6 completed, 65 of 80 XP.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">Next: Spot scams and protect your accounts</span><a class="btn pri sm" href="#">Continue</a></span></div>
  <div class="cards">
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Debit cards vs credit cards</b><br><span class="mute">10 XP, 3 quiz questions</span></span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Checking, savings, and other account types</b><br><span class="mute">10 XP, 3 quiz questions</span></span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Budgeting with the 50/30/20 rule</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Build your emergency fund</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill done">Completed</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Debit cards vs credit cards</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Checking, savings, and other account types</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Budgeting with the 50/30/20 rule</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Build your emergency fund</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
   <a class="card" href="#" style="border-color:var(--acc)"><span class="num">5</span><span class="grow"><b>Spot scams and protect your accounts</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill prog">Up next</span></a>
   <a class="card" href="#"><span class="num">6</span><span class="grow"><b>How compound interest works</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
  </div><p class="foot">General education, not tax or legal advice</p>
 </section>
 
 <section class="panel" role="tabpanel" id="p-tp" aria-labelledby="t-tp" tabindex="0" hidden>
- <div class="trackhead"><div><h2>Taxes and programs</h2><div class="mute">Trump accounts and the basics of getting ready for tax season. 0 of 4 completed.</div></div><a class="btn pri" href="#">Start: What a Trump account is</a></div>
+ <div class="trackhead"><div><h2>Taxes and programs</h2><div class="mute">Trump accounts and the basics of getting ready for tax season. 0 of 4 completed.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">First: What a Trump account is</span><a class="btn pri sm" href="#">Start</a></span></div>
  <div class="cards">
   <a class="card" href="#"><span class="num">7</span><span class="grow"><b>What a Trump account is</b><br><span class="mute">20 XP, 3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="pill">Not started</span></a>
   <a class="card" href="#"><span class="num">8</span><span class="grow"><b>Trump accounts for children: seed money and contribution limit</b><br><span class="mute">20 XP, 3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="pill">Not started</span></a>
@@ -115,7 +117,7 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 </section>
 </main>
 <script>
-// Demo thresholds only: Sprout 0, Seedling 20, Sapling 60, Young tree 100, Money tree 150.
+// Demo thresholds only: Sprout 0, Seedling 20, Sapling 60, Young tree 105, Money tree 135.
 var NAMES=["Sprout","Seedling","Sapling","Young tree","Money tree"];
 function plant(l,s){var t='#8a5a2b',g='#2f855a',h=s;
  var p={1:'<path d="M20 34V24" stroke="'+t+'" stroke-width="2.5"/><ellipse cx="15" cy="22" rx="5" ry="3" fill="'+g+'"/><ellipse cx="25" cy="21" rx="5" ry="3" fill="'+g+'"/>',
@@ -125,7 +127,7 @@ function plant(l,s){var t='#8a5a2b',g='#2f855a',h=s;
  5:'<path d="M20 35V16" stroke="'+t+'" stroke-width="5"/><circle cx="20" cy="12" r="10" fill="'+g+'"/><circle cx="11" cy="18" r="6.5" fill="#48a06f"/><circle cx="29" cy="18" r="6.5" fill="#48a06f"/><circle cx="16" cy="9" r="2.2" fill="#d69e2e"/><circle cx="25" cy="13" r="2.2" fill="#d69e2e"/><circle cx="20" cy="18" r="2.2" fill="#d69e2e"/>'}[l];
  return '<svg width="'+h+'" height="'+h+'" viewBox="0 0 40 40" aria-hidden="true">'+p+'<rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg>'}
 document.querySelectorAll('[data-plant]').forEach(function(e){e.innerHTML=plant(+e.dataset.plant,+e.dataset.size)});
-var lad=document.getElementById('ladder'),cur=2;NAMES.forEach(function(n,i){var d=document.createElement('div');d.className='step'+(i+1===cur?' on':i+1<cur?' past':'');d.innerHTML='<div class="pl">'+plant(i+1,30)+'</div>'+n+'<br>'+[0,20,60,100,150][i]+' XP';lad.appendChild(d)});
+var lad=document.getElementById('ladder'),cur=2;NAMES.forEach(function(n,i){var d=document.createElement('div');d.className='step'+(i+1===cur?' on':i+1<cur?' past':'');d.innerHTML='<div class="pl">'+plant(i+1,30)+'</div>'+n+'<br>'+[0,20,60,105,135][i]+' XP';lad.appendChild(d)});
 document.querySelectorAll('.ring').forEach(function(r){var a=r.dataset.ring.split('/'),f=a[0]/a[1],c=2*Math.PI*11;
  r.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-f)+'"/></svg><i aria-hidden="true">'+a[0]+'/'+a[1]+'</i><span class="vh">'+a[0]+' of '+a[1]+' completed</span>'});
 // ARIA tabs: automatic activation, roving tabindex, Left/Right/Home/End.

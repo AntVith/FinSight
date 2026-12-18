@@ -7,6 +7,7 @@
 .note{max-width:900px;margin:16px auto;padding:0 16px;font-size:13px;color:var(--mute)}
 .row{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;padding:16px}
 .phone{width:390px;min-height:760px;background:var(--bg);border-radius:28px;border:8px solid #1d1d1f;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}.hd b{color:var(--acc-ink)}
 .in{padding:16px}.eyebrow{letter-spacing:.2em;font-size:11px;color:var(--mute);text-transform:uppercase}h1{font-size:30px;margin:2px 0 12px}h2{font-size:18px;margin:0 0 4px}
 /* Scrollable tab strip: three tabs fit at 390 when the label wraps, but the strip scrolls and shows a fade if text is enlarged. */
@@ -18,7 +19,8 @@
 .panel[hidden]{display:none}.panel{padding-top:16px}
 .box{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.mute{color:var(--mute);font-size:13px}
 .resume{background:var(--acc-soft);border:1px solid #a9dce6;border-radius:14px;padding:14px;margin-bottom:12px}
-.go{display:block;text-align:center;background:var(--acc);color:var(--on-acc);border-radius:10px;padding:12px;text-decoration:none;margin-top:10px;min-height:44px}
+.go{display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:var(--on-acc);border-radius:8px;padding:0 16px;font-size:14px;text-decoration:none;min-height:44px}.cont{display:flex;align-items:center;gap:10px;margin:10px 0 0}.cont .mute{flex:1}
+.card.done{padding:8px 12px;min-height:44px;background:var(--soft);border-color:transparent;font-size:14px;margin-bottom:8px}.card.done .num{width:22px;height:22px;font-size:12px}.card.done .xp{font-size:12px;color:var(--mute);white-space:nowrap}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}.bar>div{height:100%;background:var(--acc)}
 .hero{display:flex;gap:14px;align-items:center}.pl{width:80px;height:80px;border-radius:50%;background:var(--acc-soft);display:grid;place-items:center;flex:none}
 .card{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit;min-height:56px}.card.next{border:2px solid var(--acc);background:var(--acc-soft)}
@@ -35,20 +37,22 @@
   <button class="tab" role="tab" aria-selected="true" data-p="0"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V18" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="#2f855a"/></svg>You</button>
   <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-p="1"><span class="ring" data-ring="4/6"></span>Money foundations</button>
   <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-p="2"><span class="ring" data-ring="0/4"></span>Taxes and programs</button></div>
- <section class="panel" role="tabpanel" tabindex="0"><div class="resume"><div class="mute">Pick up where you left off</div><b>Spot scams and protect your accounts</b><a class="go" href="#">Continue lesson</a></div>
-  <div class="box"><div class="hero"><div class="pl"><svg width="60" height="60" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V18" stroke="#8a5a2b" stroke-width="2.5"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="20" cy="12" rx="4" ry="3" fill="#48a06f"/><rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg></div><div><div class="mute">Your level</div><h2>Seedling</h2><div class="mute">50 XP, 10 XP to Sapling</div></div></div><div class="bar"><div style="width:75%"></div></div><a href="#" class="mute">See all levels and badges</a></div>
+ <section class="panel" role="tabpanel" tabindex="0"><div class="resume"><div class="mute">Pick up where you left off</div><b>Spot scams and protect your accounts</b><div class="cont"><span class="mute">Money foundations</span><a class="go" href="#">Continue</a></div></div>
+  <div class="box"><div class="hero"><div class="pl"><svg width="60" height="60" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V18" stroke="#8a5a2b" stroke-width="2.5"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="20" cy="12" rx="4" ry="3" fill="#48a06f"/><rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg></div><div><div class="mute">Your level</div><h2>Seedling</h2><div class="mute">50 XP, 10 XP to Sapling</div></div></div><div class="bar"><div style="width:75%"></div></div><a href="#" class="mute">See all levels</a></div>
+  <div class="box"><h2>Badges</h2><div class="mute">First lesson earned. Track finished: not yet.</div></div>
   <div class="box"><h2>About you</h2><div class="mute">All optional. Change or remove any answer.</div><b style="display:block;margin-top:10px">Do you have children?</b><div class="chips"><button class="chip">Yes</button><button class="chip">No</button></div><a href="#" class="mute" style="display:inline-block;padding:12px 0">Skip for now</a></div>
+  <div class="box"><h2>Picked for you</h2><div class="mute">Based on your answers.</div><a class="card" href="#" style="margin:8px 0 0"><span class="num">7</span><span class="grow">What a Trump account is<br><span class="mute">+20 XP, 3 quiz questions</span></span></a></div>
   <div class="box"><h2>Your numbers</h2><div class="mute">Sample figures for a $5,000 monthly income.</div><div class="mute" style="margin-top:8px">Needs $2,400 of about $2,500</div><div class="bar"><div style="width:96%"></div></div><a href="#" class="mute">Add your income to maximize your learn experience</a></div>
  </section>
  <section class="panel" role="tabpanel" tabindex="0" hidden>
-  <h2>Money foundations</h2><div class="mute">4 of 6 completed</div><a class="go" href="#">Continue: Spot scams</a><div style="height:12px"></div>
-  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Debit cards vs credit cards</span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Checking, savings, and other account types</span><span class="pill done">Completed</span></a>
-  <a class="card next" href="#"><span class="num">5</span><span class="grow">Spot scams and protect your accounts<br><span class="mute">+15 XP</span></span><span class="pill prog">Up next</span></a>
-  <a class="card" href="#"><span class="num">6</span><span class="grow">How compound interest works<br><span class="mute">+15 XP</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
- <section class="panel" role="tabpanel" tabindex="0" hidden><h2>Taxes and programs</h2><div class="mute">0 of 4 completed</div><a class="go" href="#">Start: What a Trump account is</a><div style="height:12px"></div>
-  <a class="card next" href="#"><span class="num">7</span><span class="grow">What a Trump account is<br><span class="mute">+20 XP</span></span><span class="pill prog">Up next</span></a>
-  <a class="card" href="#"><span class="num">8</span><span class="grow">Trump accounts for children: seed money and contribution limit<br><span class="mute">+20 XP</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
+  <h2>Money foundations</h2><div class="mute">4 of 6 completed</div><div class="cont"><span class="mute">Next: Spot scams and protect your accounts</span><a class="go" href="#">Continue</a></div><div style="height:12px"></div>
+  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Debit cards vs credit cards<span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Checking, savings, and other account types<span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card next" href="#"><span class="num">5</span><span class="grow">Spot scams and protect your accounts<br><span class="mute">+15 XP, 3 quiz questions</span></span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">6</span><span class="grow">How compound interest works<br><span class="mute">+15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
+ <section class="panel" role="tabpanel" tabindex="0" hidden><h2>Taxes and programs</h2><div class="mute">0 of 4 completed</div><div class="cont"><span class="mute">First: What a Trump account is</span><a class="go" href="#">Start</a></div><div style="height:12px"></div>
+  <a class="card next" href="#"><span class="num">7</span><span class="grow">What a Trump account is<br><span class="mute">+20 XP, 3 quiz questions</span></span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">8</span><span class="grow">Trump accounts for children: seed money and contribution limit<br><span class="mute">+20 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
 </div></div>
 
 <div class="phone" data-phone><div class="hd">&#9776; <span>Fin<b>Sight</b></span></div><div class="in"><div class="eyebrow">Dashboard</div><h1>Learn</h1>
@@ -56,11 +60,11 @@
   <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-p="0"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V18" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="#2f855a"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="#2f855a"/></svg>You</button>
   <button class="tab" role="tab" aria-selected="true" data-p="1"><span class="ring" data-ring="4/6"></span>Money foundations</button>
   <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-p="2"><span class="ring" data-ring="0/4"></span>Taxes and programs</button></div>
- <section class="panel" role="tabpanel" tabindex="0" hidden><div class="resume"><b>Spot scams and protect your accounts</b><a class="go" href="#">Continue lesson</a></div><div class="box"><h2>Seedling</h2><div class="mute">50 XP, 10 XP to Sapling</div><div class="bar"><div style="width:75%"></div></div></div></section>
- <section class="panel" role="tabpanel" tabindex="0"><h2>Money foundations</h2><div class="mute">4 of 6 completed</div><a class="go" href="#">Continue: Spot scams</a><div style="height:12px"></div>
-  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Build your emergency fund</span><span class="pill done">Completed</span></a>
-  <a class="card next" href="#"><span class="num">5</span><span class="grow">Spot scams and protect your accounts<br><span class="mute">+15 XP</span></span><span class="pill prog">Up next</span></a>
-  <a class="card" href="#"><span class="num">6</span><span class="grow">How compound interest works<br><span class="mute">+15 XP</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
+ <section class="panel" role="tabpanel" tabindex="0" hidden><div class="resume"><b>Spot scams and protect your accounts</b><div class="cont"><span class="mute">Money foundations</span><a class="go" href="#">Continue</a></div></div><div class="box"><h2>Seedling</h2><div class="mute">50 XP, 10 XP to Sapling</div><div class="bar"><div style="width:75%"></div></div></div></section>
+ <section class="panel" role="tabpanel" tabindex="0"><h2>Money foundations</h2><div class="mute">4 of 6 completed</div><div class="cont"><span class="mute">Next: Spot scams and protect your accounts</span><a class="go" href="#">Continue</a></div><div style="height:12px"></div>
+  <a class="card done" href="#"><span class="num">&#10003;</span><span class="grow">Build your emergency fund<span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
+  <a class="card next" href="#"><span class="num">5</span><span class="grow">Spot scams and protect your accounts<br><span class="mute">+15 XP, 3 quiz questions</span></span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">6</span><span class="grow">How compound interest works<br><span class="mute">+15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a><div class="foot">General education, not tax or legal advice</div></section>
  <section class="panel" role="tabpanel" tabindex="0" hidden><h2>Taxes and programs</h2><div class="mute">0 of 4 completed</div></section>
 </div></div></div>
 <script>

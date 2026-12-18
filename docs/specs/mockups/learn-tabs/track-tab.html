@@ -19,6 +19,8 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:22px;margin:0 0 4px}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar>div{height:100%;background:var(--acc)}
 .cards{display:grid;gap:12px}
 .card{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none}
+.btn.sm{padding:4px 12px;font-size:14px;border-radius:7px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card.done{padding:8px 16px;gap:12px;background:var(--soft);border-color:transparent;font-size:14px}.card.done .num{width:22px;height:22px;font-size:12px}.card.done b{font-weight:500}.card.done .xp{background:none;color:var(--mute);font-weight:400;padding:0}
 .card:hover{border-color:var(--acc)}.card.next{border:2px solid var(--acc);background:var(--acc-soft)}
 .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}.done .num{background:var(--acc);color:var(--on-acc)}
 .grow{flex:1}.xp{font-weight:600;font-size:13px;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:2px 10px;white-space:nowrap}.next .xp{background:var(--card)}
@@ -37,13 +39,13 @@ button.dk{float:right;border:1px solid var(--line);background:var(--card);border
  <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span class="ring" data-ring="0/4"></span>Taxes and programs</button>
 </div>
 <section class="panel" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
- <div class="head"><div><h2>Money foundations</h2><div class="mute">Accounts, cards, budgets, safety nets, scams, and compound interest.</div></div><a class="btn" href="#">Continue: Spot scams and protect your accounts</a></div>
+ <div class="head"><div><h2>Money foundations</h2><div class="mute">Accounts, cards, budgets, safety nets, scams, and compound interest.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">Next: Spot scams and protect your accounts</span><a class="btn sm" href="#">Continue</a></span></div>
  <div class="summary"><div class="stat"><b>4 of 6</b><span class="mute">lessons completed</span></div><div class="stat"><b>50 of 80 XP</b><span class="mute">earned in this track</span></div><div class="stat" style="flex:1;min-width:220px"><span class="mute">Track progress</span><div class="bar"><div style="width:62%"></div></div></div></div>
  <div class="cards">
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Debit cards vs credit cards</b><br><span class="mute">3 quiz questions</span></span><span class="xp">10 XP earned</span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Checking, savings, and other account types</b><br><span class="mute">3 quiz questions</span></span><span class="xp">10 XP earned</span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Budgeting with the 50/30/20 rule</b><br><span class="mute">3 quiz questions</span></span><span class="xp">15 XP earned</span><span class="pill done">Completed</span></a>
-  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Build your emergency fund</b><br><span class="mute">3 quiz questions</span></span><span class="xp">15 XP earned</span><span class="pill done">Completed</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Debit cards vs credit cards</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Checking, savings, and other account types</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Budgeting with the 50/30/20 rule</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Build your emergency fund</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
   <a class="card next" href="#"><span class="num">5</span><span class="grow"><b>Spot scams and protect your accounts</b><br><span class="mute">About 4 min read, 3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill prog">Up next</span></a>
   <a class="card" href="#"><span class="num">6</span><span class="grow"><b>How compound interest works</b><br><span class="mute">3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill">Not started</span></a>
  </div>
@@ -51,7 +53,7 @@ button.dk{float:right;border:1px solid var(--line);background:var(--card);border
  <div class="ann"><div><b>Up next, not locked</b>The next lesson is highlighted but every card stays open. No gating.</div><div><b>XP on the card</b>Earned XP once done, available XP before. Repeats add none.</div><div><b>Review is free</b>Completed cards stay readable and re-takeable for practice; they say "Completed".</div></div>
 </section>
 <section class="panel" role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>
- <div class="head"><div><h2>Taxes and programs</h2><div class="mute">Trump accounts and the basics of getting ready for tax season.</div></div><a class="btn" href="#">Start: What a Trump account is</a></div>
+ <div class="head"><div><h2>Taxes and programs</h2><div class="mute">Trump accounts and the basics of getting ready for tax season.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">First: What a Trump account is</span><a class="btn sm" href="#">Start</a></span></div>
  <div class="summary"><div class="stat"><b>0 of 4</b><span class="mute">lessons completed</span></div><div class="stat"><b>0 of 70 XP</b><span class="mute">earned in this track</span></div></div>
  <div class="cards">
   <a class="card next" href="#"><span class="num">7</span><span class="grow"><b>What a Trump account is</b><br><span class="mute">3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="xp">+20 XP</span><span class="pill prog">Up next</span></a>
