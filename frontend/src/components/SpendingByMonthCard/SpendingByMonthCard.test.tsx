@@ -113,3 +113,20 @@ describe('SpendingByMonthCard', () => {
     expect(await screen.findByRole('list', { name: 'June by category' })).toBeInTheDocument()
   })
 })
+
+describe('SpendingByMonthCard value labels', () => {
+  it('labels each bar with its own month, including an interior $0 month and the on-pace projection', async () => {
+    mockTrends({
+      months: [
+        { month: '2026-02', total: 3120, categories: [] },
+        { month: '2026-03', total: 0, categories: [] },
+        { month: '2026-04', total: 2700, categories: [] },
+        { month: '2026-06', total: 300, categories: [{ category_primary: 'TRAVEL', total: 300 }] },
+      ],
+    })
+    render(<SpendingByMonthCard refreshKey={null} now={NOW} />)
+    await screen.findByRole('list', { name: 'June by category' })
+    const labels = [...document.querySelectorAll('.recharts-bar text')].map((node) => node.textContent)
+    expect(labels).toEqual(['$3.1k', '$0', '$2.7k', 'on pace $600'])
+  })
+})

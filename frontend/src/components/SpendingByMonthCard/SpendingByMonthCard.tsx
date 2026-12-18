@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
-import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { fetchInsightTrends } from '../../api/client'
 import type { InsightTrends, SpendingMonthBar } from '../../types'
@@ -30,11 +30,12 @@ interface TickProps {
   payload?: { value: string }
 }
 
-interface LabelRenderProps {
+interface BarShapeProps {
   x?: number | string
   y?: number | string
   width?: number | string
-  index?: number
+  height?: number | string
+  payload?: ChartRow
 }
 
 const toRow = (bar: SpendingMonthBar): ChartRow => ({
@@ -119,47 +120,60 @@ export const SpendingByMonthCard = ({ refreshKey, now }: Props) => {
     )
   }
 
-  const renderSpentLabel = ({ x = 0, y = 0, width = 0, index = 0 }: LabelRenderProps) => {
-    const row = rows[index]
-    if (!row || row.isCurrent) return null
+  // Shapes draw the bars themselves so each label and fill is tied to its own row, which stays
+  // correct when a zero-height month would otherwise shift index-based labels.
+  const renderSpentBar = ({ x = 0, y = 0, width = 0, height = 0, payload }: BarShapeProps) => {
+    if (!payload) return <g />
+    const left = Number(x)
+    const barWidth = Number(width)
+    const barHeight = Math.max(0, Number(height))
+    const top = Number(y)
+    let fillClass = 'fill-brand-200 dark:fill-brand-400/30'
+    if (payload.isCurrent) fillClass = 'fill-brand-600 dark:fill-brand-400'
+    else if (payload.monthKey === selectedBar?.monthKey) fillClass = 'fill-brand-400 dark:fill-brand-400/60'
     return (
-      <text
-        x={Number(x) + Number(width) / 2}
-        y={Number(y) - 6}
-        textAnchor="middle"
-        fontSize={12}
-        fontWeight={600}
-        className="fill-gray-900 dark:fill-gray-100"
-      >
-        {formatCompactDollars(row.spent)}
-      </text>
+      <g onClick={() => setSelectedKey(payload.monthKey)} className="cursor-pointer">
+        <rect x={left} y={top} width={barWidth} height={barHeight} rx={6} className={fillClass} />
+        {!payload.isCurrent && (
+          <text x={left + barWidth / 2} y={top - 6} textAnchor="middle" fontSize={12} fontWeight={600} className="fill-gray-900 dark:fill-gray-100">
+            {formatCompactDollars(payload.spent)}
+          </text>
+        )}
+      </g>
     )
   }
 
-  const renderProjectionLabel = ({ x = 0, y = 0, width = 0, index = 0 }: LabelRenderProps) => {
-    const row = rows[index]
-    if (!row || !row.isCurrent || row.projected === null) return null
+  const renderProjectionBar = ({ x = 0, y = 0, width = 0, height = 0, payload }: BarShapeProps) => {
+    if (!payload || !payload.isCurrent || payload.projected === null) return <g />
+    const left = Number(x)
+    const barWidth = Number(width)
     return (
-      <text
-        x={Number(x) + Number(width) / 2}
-        y={Number(y) - 6}
-        textAnchor="middle"
-        fontSize={12}
-        fontWeight={600}
-        className="fill-brand-600 dark:fill-brand-400"
-      >
-        {`on pace ${formatCompactDollars(row.projected)}`}
-      </text>
+      <g onClick={() => setSelectedKey(payload.monthKey)} className="cursor-pointer text-brand-600 dark:text-brand-400">
+        <rect
+          x={left}
+          y={Number(y)}
+          width={barWidth}
+          height={Math.max(0, Number(height))}
+          rx={6}
+          fill="transparent"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeDasharray="4 3"
+        />
+        <text x={left + barWidth / 2} y={Number(y) - 6} textAnchor="middle" fontSize={12} fontWeight={600} fill="currentColor">
+          {`on pace ${formatCompactDollars(payload.projected)}`}
+        </text>
+      </g>
     )
   }
 
   return (
     <OverviewCard labelledBy="spending-by-month-heading">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="spending-by-month-heading" className="text-xl font-semibold text-gray-950 dark:text-white">
           Spending by month
         </h2>
-        <span className="text-sm text-gray-500 dark:text-gray-400">Settled transactions</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">Settled transactions</span>
       </div>
 
       {loadBusy && (
@@ -225,40 +239,8 @@ export const SpendingByMonthCard = ({ refreshKey, now }: Props) => {
                   formatter={(value, name) => [formatWholeDollars(Number(value)), name === 'spent' ? 'Spent' : 'Projected extra']}
                   labelFormatter={(label) => bars.find((bar) => bar.monthKey === label)?.longLabel ?? String(label)}
                 />
-                <Bar
-                  dataKey="spent"
-                  stackId="month"
-                  radius={[6, 6, 0, 0]}
-                  isAnimationActive={false}
-                  className="cursor-pointer"
-                  onClick={(_, index) => setSelectedKey(rows[index]?.monthKey ?? null)}
-                >
-                  {rows.map((row) => (
-                    <Cell
-                      key={row.monthKey}
-                      className={
-                        row.isCurrent
-                          ? 'fill-brand-600 dark:fill-brand-400'
-                          : row.monthKey === selectedBar.monthKey
-                            ? 'fill-brand-400 dark:fill-brand-400/60'
-                            : 'fill-brand-200 dark:fill-brand-400/30'
-                      }
-                    />
-                  ))}
-                  <LabelList dataKey="spent" content={renderSpentLabel} />
-                </Bar>
-                <Bar dataKey="projectedExtra" stackId="month" radius={[6, 6, 0, 0]} isAnimationActive={false}>
-                  {rows.map((row) => (
-                    <Cell
-                      key={row.monthKey}
-                      fill="transparent"
-                      stroke={row.isCurrent ? 'currentColor' : 'none'}
-                      strokeWidth={1.5}
-                      strokeDasharray="4 3"
-                    />
-                  ))}
-                  <LabelList dataKey="projectedExtra" content={renderProjectionLabel} />
-                </Bar>
+                <Bar dataKey="spent" stackId="month" shape={renderSpentBar} isAnimationActive={false} />
+                <Bar dataKey="projectedExtra" stackId="month" shape={renderProjectionBar} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
