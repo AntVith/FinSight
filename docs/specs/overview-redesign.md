@@ -1,8 +1,8 @@
 # Spec: Overview redesign
 
 - Slug: overview-redesign
-- Status: draft (revision 4: lagoon locked, mobile hamburger menu replaces the bottom tab bar)
-- Mockups (open in a browser): `docs/specs/mockups/overview-redesign/` : `overview.html` (1280), `overview-mobile.html` (390, working Menu button), `mobile-nav.html` (menu closed, open on Overview, open on Budgets, the landing menu, interaction rules), `overview-empty.html`, `overview-loading.html`, `overview-over-budget.html` (also shows the status palette), `overview-checkin-states.html` (collapsed, expanded, first visit, loading, failure, mobile), `chrome-states.html` (Update data states, account menu, future slots). Index: `docs/specs/mockups/README.md`.
+- Status: draft (revision 5: the over-budget alert moves into the check-in card)
+- Mockups (open in a browser): `docs/specs/mockups/overview-redesign/` : `overview.html` (1280), `overview-mobile.html` (390, working Menu button), `mobile-nav.html` (menu closed, open on Overview, open on Budgets, the landing menu, interaction rules), `overview-empty.html`, `overview-loading.html`, `overview-over-budget.html` (the over-budget alert in the check-in card: one over, several over, first visit, loading, failure, budgets failed, mobile, plus the status palette), `overview-checkin-states.html` (collapsed, expanded, first visit, loading, failure, mobile), `chrome-states.html` (Update data states, account menu, future slots). Index: `docs/specs/mockups/README.md`.
 - Supersedes the Overview half of `docs/specs/landing-overview-redesign.md`. Landing is `docs/specs/landing-redesign.md`.
 
 ## Decisions (made by the human)
@@ -13,6 +13,8 @@
 - The raw email in the header is replaced by a user icon button that opens a dropdown (email, Log out), built to grow.
 - Mobile navigation is a hamburger (three-bar) menu button that opens a list of the views, replacing the earlier bottom tab bar idea.
 - In scope: a net worth card, a budgets card, a cleaner Spending by month chart, and the one-line check-in above the KPI tiles.
+- Everything else in the previous revision was approved ("everything else looks good").
+- Asked of product, answered below: should the over-budget alert go where the check-in is. See "Over-budget alert".
 
 ## Problem
 The Overview has no net worth view and no budgets, though budgets now exist (`DashboardBudgets.tsx`, `GET /api/budgets`). The "Spending by month" chart (`InsightTrendChart`) is a grouped bar chart with five saturated colors per month, an oversized legend, empty months, and an inconsistent "Dec (month to date)" tick. Insights sit in a sticky side column away from the numbers they explain, and nothing tells a returning user what changed since they last looked. The header shows a raw email next to a "Sign out" button, which is noisy and leaves no room to grow. On a 390px screen the section tabs are the only way to switch views and they scroll out of sight.
@@ -29,6 +31,7 @@ Signed-in users, including a first-time user with no linked account and a return
 3. One series, one idea per chart; no legends with more than three entries.
 4. Every card has designed loading, empty, and error states.
 5. Cards are white, 20px radius, on a light gray page; no heavy borders.
+6. One slot for "what needs your attention": the check-in card. No second banner.
 
 ## Accent color: Lagoon teal (locked)
 Eight tokens. In code they map onto the Tailwind brand tokens in `frontend/src/index.css` (`@theme`, `--color-brand-*`, currently indigo); components use `brand-*` utilities, never raw hex.
@@ -39,7 +42,7 @@ Eight tokens. In code they map onto the Tailwind brand tokens in `frontend/src/i
 | `accent-strong` | `#0B7285` | Lines and marks that must be seen on white: chart line, current-month bar, progress fill, focus ring |
 | `accent-soft` | `#E1F4F8` | Washes: check-in label pill, read-only note, busy Update data background, selected rows |
 | `accent-tint` | `#A9DCE6` | Past-month bars, "Everything else" bar (decorative; values are printed) |
-| `accent-ink` | `#0B7285` | Text and links on white or gray: "Manage budgets", eyebrows, small arrows |
+| `accent-ink` | `#0B7285` | Text and links on white or gray: "Manage budgets", "View budgets", eyebrows, small arrows |
 | `accent-dark` | `#5CD0E6` | Primary button fill and link text on black or dark surfaces, including dark mode |
 | `on-accent-dark` | `#0B0E1A` | Text on `accent-dark` |
 
@@ -49,6 +52,7 @@ WCAG 2.x ratios from the hex values (relative luminance with the sRGB transfer f
 | --- | --- | --- |
 | `on-accent` on `accent` | 5.6 | Pass (4.5) |
 | `accent-ink` on white / on gray / on `accent-soft` | 5.6 / 5.1 / 4.9 | Pass (4.5) |
+| `accent-ink` on the alert row tint `#FFF5F5` (the "View budgets" link) | about 5.4 | Pass (4.5) |
 | `accent-strong` on white / on gray | 5.6 / 5.1 | Pass (3.0) |
 | `accent-dark` on dark page / on black | 10.6 / 11.6 | Pass |
 | `on-accent-dark` on `accent-dark` | 10.6 | Pass |
@@ -87,14 +91,14 @@ Top of every dashboard page (see "Dashboard chrome" below):
 
 Page body:
 1. **Header**: "Overview" title only.
-2. **Check-in line** (see below): one sentence since the last visit, above the KPI tiles.
+2. **Check-in card** (see below): one sentence since the last visit, above the KPI tiles, with an optional second row for an over-budget alert inside the same card.
 3. **KPI strip** (4): Cash, Spent this month (with "on pace" projection), Left in budgets (with days left), Credit owed. "Left in budgets" turns red with "N categories over" when over.
 4. **Net worth** (full width): large value, delta over the range, "Estimated" pill, 3M / 6M / 1Y segmented control, one `accent-strong` line with soft fill and an end-point marker, one-line caveat.
 5. **Budgets** and **Spending by month** side by side (stacked below 1024px). Budgets: total used of total limit with a month-elapsed marker on each bar; up to four lines sorted over, warning, ok then by percent used; status chip text per the palette; spent / limit; projected month end on warning lines; "Manage budgets" link; "Not in a budget" total from `unbudgeted_spent`. Over lines get a soft red tint. Empty: "Set a monthly limit to see how you are pacing." with a button to Budgets. Spending by month: see below.
 6. **Insights** (full width, anchor `#insights`): one summary sentence, up to three flagged items with a dot and bold lead phrase, advice disclaimer. This longer card stays here; the check-in line at the top is the short version.
 7. Below, unchanged for now: category donut, top merchants, money flow, insight history.
 
-Over-budget state (`overview-over-budget.html`): when any budget is over, a quiet banner under the KPIs reads "2 budgets are over." with the names and "Review budgets". Hidden when none are over. The check-in line also says "2 budgets are over" in that case; the banner is the call to action, the line is the summary.
+There is no separate over-budget banner under the KPI tiles any more: the alert is the second row of the check-in card (next section). The red "Left in budgets" KPI and the red rows in the Budgets card stay, because they are numbers and status, not alerts.
 
 ## Check-in line (approved)
 A single card above the KPI tiles: a pill label "Since Dec 11", one sentence, and a "Details" chevron button that expands three short columns (Spending, Budgets, Net worth) and a link to the Insights card. Example: "You spent $412, dining out is on pace to pass its limit, and net worth is up $1,240." All states are in `overview-checkin-states.html`.
@@ -113,6 +117,41 @@ States:
 - **No linked account**: hidden (the empty-state hero shows instead).
 - **Update data**: clicking it refreshes the data and recomputes the sentence against the same baseline. It does not move the baseline.
 
+### Over-budget alert (a second row in the check-in card)
+Decision for the human's question ("should the alert go where the check-in is?"): **yes, one slot, no second banner.** The check-in card is the first thing a returning user reads, so a second surface under the KPI tiles splits attention and repeats the same call to action. The separate banner is removed; the alert becomes a second row inside the same card container. States are in `overview-over-budget.html`.
+
+Where I would push back (kept small): the sentence's budget clause ("1 budget is over") still sits directly above a row that says the same thing. I kept the clause because the sentence rules are approved and read well on their own (and would be reused in any digest). If the repetition feels heavy on screen, the follow-up is to omit the over clause from the sentence whenever the row is showing. That is a copy-rule change, not a redesign, and is listed as an open question.
+
+Design:
+- The row sits under the sentence, inside the card, separated by spacing, with a soft red tint (`#FFF5F5`, 1px `#FECACA` border, 14px radius).
+- Contents: a red circular icon with "!" (decorative), a red text chip "Over budget" (text `#B91C1C` on `#FEE2E2`), a sentence, and a link "View budgets" (accent-ink) to the Budgets tab. Never color only: the chip and the sentence carry the meaning.
+- One over: "Entertainment is $12 over its $100 budget." (whole dollars; the category name in semibold.)
+- Several over: "3 budgets are over their limits." with a Show / Hide button (`aria-expanded`, `aria-controls`) that expands a list, sorted by overage amount, largest first, up to 5 rows ("Entertainment, $12 over $100"); beyond 5 the last row reads "and N more". The collapsed row is the same height as the single case.
+- Pace warnings ("on pace to go over") never trigger the row. They stay in the sentence and as the amber chip in the Budgets card, because a projection is not a fact and red keeps one meaning: a limit was actually passed.
+
+Trigger and data source:
+- Trigger: any budget in the current month whose status is `over` (spent greater than its limit) in the `GET /api/budgets` response that the Budgets card already uses. No new endpoint, no migration, no new field. Computed in the frontend with a small pure helper beside the check-in builder.
+- Hidden when no budgets exist, none are over, the budgets request is loading or has failed, or there is no linked account (the whole card is hidden then).
+
+State, not event:
+- The row is derived on every render from the current budget data. It is **not dismissible**: no close button, no snooze, no "seen" flag, nothing written to the browser or the server (so no new `localStorage` use). It goes away only when the data stops saying a budget is over: the limit is raised, a refund posts, or the month rolls over.
+- Consequence to accept: a user who knowingly overspent sees the row every visit until the month ends. This is intended; it is a state, and one row is quiet. The Show / Hide expansion is local and is not remembered.
+
+Interaction with the check-in states (all mocked):
+| Check-in state | Alert row |
+| --- | --- |
+| Default, one over | Row shows, names the category |
+| Default, several over | Row shows a summary and a Show control |
+| First visit ("Today") | Row shows, identical (it describes this month, not a change) |
+| Sentence loading | Row renders as soon as budgets arrive, even while the sentence waits; no space is reserved before then (one small layout shift is accepted) |
+| Sentence failed | Row still shows. A failure to build the sentence says nothing about whether a budget is over, and hiding the one actionable item because a summary failed would be wrong. Only "Try again" belongs to the sentence |
+| Budgets request failed | No row. The app cannot know, so it never implies "all clear"; the Budgets card shows its own error and the sentence drops the budget clause |
+| Details expanded | Row stays visible above or below the detail columns, unchanged |
+| Pace warning only | No row |
+| Update data clicked | Row recomputes from the refreshed budgets |
+
+Accessibility: the row is a plain group inside the check-in region, not a live region, so it is read in order with the card and is not announced on every load. The icon is `aria-hidden`; the chip text and sentence carry the meaning. "View budgets" is a link; Show and Hide is a button with `aria-expanded` and `aria-controls`. Contrast: chip 5.3 to 1; ink on `#FFF5F5` above 15 to 1; link 5.4 to 1. At 390 the row stacks (icon and chip, sentence, list, then a full-width link with a 44px target).
+
 ### Data decisions for the check-in line (still open)
 Recommendations are marked; the human has not decided these.
 
@@ -123,7 +162,7 @@ Recommendations are marked; the human has not decided these.
 | B. Server side on the user record | New column such as `finsight.users.last_seen_at`, a small route to read and bump it, `openapi.yaml` update | Cross-device, survives cleared storage | DB migration (human gate), new protected route, touches the users table |
 | C. A now, B later | Ship A; spec B separately when cross-device matters | Smallest first step | Two implementations to retire later |
 
-Flag for the human: `CLAUDE.md` says auth tokens live in `sessionStorage`, never `localStorage`. Nothing here touches tokens or any auth file, and a visit timestamp is not a secret. It is still a new use of `localStorage` in a repo with that guardrail, so it needs the human's explicit decision before implementation. If approved: key the value per user (via `useAuthenticatedSession()`, no token store), store only ISO timestamps, and add a unit test that no token or email is written. `useSyncRateLimit` already uses `localStorage` for the cooldown, so there is precedent. Recommendation: **A**, then B as its own spec.
+Flag for the human: `CLAUDE.md` says auth tokens live in `sessionStorage`, never `localStorage`. Nothing here touches tokens or any auth file, and a visit timestamp is not a secret. It is still a new use of `localStorage` in a repo with that guardrail, so it needs the human's explicit decision before implementation. If approved: key the value per user (via `useAuthenticatedSession()`, no token store), store only ISO timestamps, and add a unit test that no token or email is written. `useSyncRateLimit` already uses `localStorage` for the cooldown, so there is precedent. Recommendation: **A**, then B as its own spec. The over-budget alert row uses no storage at all.
 
 **(b) Where the sentence comes from**
 | Option | How | Pros | Cons |
@@ -207,15 +246,16 @@ Behavior and accessibility:
 - Keep existing loading, error, and empty copy and the settled-only note.
 
 ## States (mockups)
-- Empty, no account: headline "Connect an account to see your money here." with a primary button and a "look around with the demo" line; muted zero KPIs; ghost net worth and budgets cards; Update data disabled; check-in line hidden.
+- Empty, no account: headline "Connect an account to see your money here." with a primary button and a "look around with the demo" line; muted zero KPIs; ghost net worth and budgets cards; Update data disabled; check-in card hidden.
 - Loading: skeleton shapes matching every card including the check-in line, `role="status"`, shimmer disabled under reduced motion; Update data disabled.
 - Error: per-card message with `role="alert"` and a retry; other cards still render.
-- Mobile 390: Menu button in the header, no tabs, single column, check-in line first with a stacked layout, 2x2 KPIs, range control full width, drill-in list below the chart.
+- Mobile 390: Menu button in the header, no tabs, single column, check-in card first with a stacked layout (the alert row stacks inside it), 2x2 KPIs, range control full width, drill-in list below the chart.
 
 ## Data needs
 | Need | Source | Status |
 | --- | --- | --- |
 | Budgets, spent, projected, status, unbudgeted | `GET /api/budgets?month=` | Exists |
+| Over-budget alert (which budgets are over, by how much) | Same `GET /api/budgets` response (status, spent, limit) | Exists, no new endpoint |
 | Monthly totals and category split | `GET /api/insights/trends?months=` | Exists (last month is month to date) |
 | Balances per account | `GET /api/accounts` | Exists |
 | Insight summary and flags | `GET /api/insights` | Exists |
@@ -224,14 +264,14 @@ Behavior and accessibility:
 | Last visit timestamps | browser storage (A) or `finsight.users` (B) | See check-in decisions |
 
 ### Net worth history (source still open)
-Migrations 001 to 005 hold no balance history; `finsight.accounts` keeps only the current `balance_current`. Options:
-- **A (recommended v1): derive from transactions.** Start from today's assets minus liabilities (depository and investment minus credit and loan) and walk back reversing each transaction on its account. No migration. A frontend util beside `spendingFromTransactions`, or a server route needing an `openapi.yaml` update. Labeled "Estimated"; inaccurate for investments and loan interest; only reaches back to the earliest synced transaction. Walking back by transaction (not by month) also gives the "net worth since Dec 11" delta for the check-in line. Engineering must confirm transactions carry an account reference and the sign convention.
+Migrations 001 to 005 hold no balance history; `finsight.accounts` keeps only the current `balance_current`. Net worth is assets minus liabilities: depository and investment count as assets, credit and loan as liabilities, type `other` is not counted. Options:
+- **A (recommended v1): derive from transactions.** Start from today's assets minus liabilities and walk back reversing each transaction on its account. No migration. A frontend util beside `spendingFromTransactions`, or a server route needing an `openapi.yaml` update. Labeled "Estimated"; inaccurate for investments and loan interest (price changes and interest are not transactions, so they are left out of the history line); only reaches back to the earliest synced transaction. Walking back by transaction (not by month) also gives the "net worth since Dec 11" delta for the check-in line. Engineering must confirm transactions carry an account reference and the sign convention.
 - **B: snapshot table** `finsight.balance_snapshots`, written on each sync, with `seeddemo` backfill. Accurate going forward; empty on day one. **DB migration, human gate.**
 - **C:** A now, B later.
 Criteria below assume A.
 
 ## Scope
-- `DashboardOverview.tsx`, new Net worth and Budgets cards, restyled KPI strip, new check-in line component and its pure builder util, full-width Insights, new `InsightTrendChart` visuals, per-card states, tests.
+- `DashboardOverview.tsx`, new Net worth and Budgets cards, restyled KPI strip, new check-in card component (sentence plus the over-budget alert row) and its pure builder util, full-width Insights, new `InsightTrendChart` visuals, per-card states, tests.
 - Dashboard chrome: `DashboardSubNav` (accent pill tabs on desktop, not rendered on mobile, plus the Update data slot), the Update data button moved out of the page header in `Dashboard.tsx` (logic unchanged), a new account menu component under `src/components/AccountMenu/`, a shared mobile menu component, and the matching edits in `Navbar.tsx`.
 - Brand tokens in `frontend/src/index.css` to lagoon, plus the white-on-brand audit.
 - Shared types only in `src/types/index.ts`; HTTP only via `src/api/client.ts`; Tailwind and Recharts only.
@@ -241,21 +281,22 @@ Criteria below assume A.
 - No changes to auth, `AuthContext`, token handling, Plaid Link, or deploy config.
 - No change to sync logic, the rate limit, or the cooldown storage.
 - No AI call for the check-in line; the Claude insight generation is untouched.
+- No new endpoint, field, or storage for the over-budget alert; no dismissing or snoozing it.
 - No redesign of Transactions, Accounts, Budgets pages (see extras), beyond inheriting the new chrome and tokens.
 - No bottom tab bar.
 
 ## Acceptance criteria
-1. Given a signed-in user with data, when Overview renders, then DOM order is top bar, sub-header row, header, check-in line, KPI strip, Net worth, Budgets and Spending by month (side by side at 1024px and wider), Insights.
+1. Given a signed-in user with data, when Overview renders, then DOM order is top bar, sub-header row, header, check-in card, KPI strip, Net worth, Budgets and Spending by month (side by side at 1024px and wider), Insights.
 2. Given budgets, then the Budgets card shows total used and limit, a month-elapsed marker, at most 4 lines sorted over, warning, ok, each with a text status, projected month end on warning lines, and `unbudgeted_spent`.
 3. Given zero budgets, then the empty state with a link to Budgets shows; given a 500, then a `role="alert"` message shows and the rest still renders.
-4. Given any budget is over, then the banner and red "Left in budgets" KPI show; given none, neither shows.
+4. Given any budget is over, then the red "Left in budgets" KPI shows and the alert row appears in the check-in card (criteria 41 to 47); given none, neither shows. No separate banner exists under the KPI tiles.
 5. Given accounts and transactions, then net worth equals assets minus liabilities from `balance_current`, the delta equals current minus the first point of the range, and the card says "Estimated". Unit tests cover the util (depository only, depository plus credit, no transactions).
 6. Given fewer than 2 months of history, then the card shows the value and "Not enough history yet" instead of a line.
 7. Given the range control, then 3M, 6M, 1Y change the plotted points and are keyboard operable.
 8. Given trends data, then Spending by month has one series, pale past bars, a solid current bar with a dashed projection, plain month ticks, and no Recharts `Legend`.
 9. Given leading zero months, then they are omitted, keeping at least 3 months when available.
 10. Given a bar is clicked or focused and Enter or Space pressed, then the category list updates to that month, shows top 4 plus "Everything else" summing to the month total, and the current month is default.
-11. Given no linked account, then the empty hero with a Connect button shows and the check-in line is absent; given loading, the skeleton (including the check-in skeleton) shows with `role="status"`.
+11. Given no linked account, then the empty hero with a Connect button shows and the check-in card is absent; given loading, the skeleton (including the check-in skeleton) shows with `role="status"`.
 12. Given 390 wide, then there is no horizontal scroll and layout matches the mobile mockup.
 13. Given dark mode, then all cards stay readable (screenshots attached).
 14. Given the repo, when `cd frontend && npx tsc -b && npm run lint && npm run build` and tests run, then all pass with no `package.json` changes and no `fetch`, `axios.create`, or `any` added. Any new `localStorage` use is limited to the visit timestamps and only if the human approved option A.
@@ -285,26 +326,37 @@ Criteria below assume A.
 38. Given the account menu is open, when the Menu button is activated, then the account menu closes and the sheet opens, and the reverse; never both at once.
 39. Given the Menu button and sheet, then the button has `aria-label="Menu"`, `aria-expanded`, and `aria-controls` matching the sheet id, the sheet is a `nav` labeled "Dashboard sections" with links (not `role="menu"`), and reduced motion removes the slide and fade.
 40. Given the repo, then there is no bottom tab bar, and the mobile menu adds no dependency and no `localStorage` use.
+41. Given exactly one budget with status over, when Overview renders, then the check-in card contains a second row with the text chip "Over budget" and the sentence "{Name} is ${over} over its ${limit} budget." in whole dollars, plus a link "View budgets" to the Budgets tab; the card is one container (one `section`), and there is no banner elsewhere.
+42. Given two or more budgets over, then the row reads "{N} budgets are over their limits." with a Show button (`aria-expanded` false, `aria-controls` set) that toggles a list sorted by overage amount, largest first, at most 5 rows plus "and N more"; the collapsed row is the same height as the single case.
+43. Given a budget with status "on pace to go over" and none over, then no alert row renders, and the pace text still appears in the sentence and as an amber chip in the Budgets card.
+44. Given the alert row, then it has no close, dismiss, or snooze control, writes nothing to `localStorage`, `sessionStorage`, or the server, and disappears only when a refetch of budgets reports none over (verified by changing the mocked budgets response and clicking Update data).
+45. Given the first-visit state (label "Today"), then the alert row renders identically; given the sentence is loading, then the alert row renders as soon as budgets resolve; given the sentence failed, then the alert row still renders next to the `role="alert"` error.
+46. Given the budgets request fails or is loading, then no alert row renders and no "on track" claim is made from missing data.
+47. Given the alert row at 390 wide, then it stacks (icon and chip, sentence, list, then a link at least 44px tall), nothing overflows, the icon is `aria-hidden`, the chip text carries the meaning, and axe reports no contrast violations (chip 5.3 to 1, link 5.4 to 1 on the row tint).
+48. Given the alert implementation, then it calls no new endpoint and adds no field to `backend/openapi.yaml`; it reads the same budgets data as the Budgets card.
 
 ## How to verify visually
 Agents run the real frontend with Playwright and mocked `/api` responses (sandbox fixtures) and attach screenshots. Do not design the harness here; capture:
-- Fixtures: normal; no accounts (empty); budgets empty; one budget over; two over; trends with leading zero months; trends with zero interior month; fewer than 2 months of history; slow response (skeleton); 500 on each of budgets, trends, accounts, insights separately; a sync that returns 429.
-- Check-in states: baseline stored (set the timestamp key in the browser context before load); no baseline; reload within 30 minutes; load after 30 minutes (mock the clock); transactions with zero spend; net worth down; all sources failing; one source failing; slow response.
+- Fixtures: normal; no accounts (empty); budgets empty; one budget over; two over; three over (expanded and collapsed); six over (the "and N more" row); pace warning only (no row); trends with leading zero months; trends with zero interior month; fewer than 2 months of history; slow response (skeleton); 500 on each of budgets, trends, accounts, insights separately; a sync that returns 429; a budgets response that changes from over to not over after Update data.
+- Check-in states: baseline stored (set the timestamp key in the browser context before load); no baseline; reload within 30 minutes; load after 30 minutes (mock the clock); transactions with zero spend; net worth down; all sources failing; one source failing; slow response; each combined with one over, several over, and none over.
 - Viewports: 1280x800 (desktop states: tabs row with Update data idle, busy, and cooling down; account menu open), 1024x768, 390x844; light and dark.
 - Mobile menu at 390x844: closed (header with Menu, logo, account, theme; sub-header with time and Update data); open with Overview current; open with Budgets current (navigate there first); open with the account menu pressed next (confirm only one overlay); closed again via X, via tap outside, and via Escape (confirm focus on the Menu button each time); choose Transactions (confirm navigation, close, and heading focus); resize to 1280 with the sheet open (confirm it closes and tabs show).
+- Alert row: click Show and Hide (confirm `aria-expanded`); click View budgets (confirm navigation); reload and confirm the row returns (not dismissible); confirm the row is absent with pace-only data and with a failed budgets request.
 - Interactions: each range (3M, 6M, 1Y); select a different month bar by click and by keyboard; hover tooltip on one bar; expand and collapse the check-in details; open the account menu by click and by keyboard, press Escape, confirm focus; click Log out; click Update data and capture idle, busy, and cooling down (mock the clock).
 - Lagoon on the status colors: one screenshot with an on-track, a warning, and an over row visible together.
 - Checks: no horizontal overflow, no console errors, no unmocked request.
 
 ## Risks
-- Human gates: net worth snapshots (migration) under B or C; a server-side visit timestamp (migration plus a new route); none under A for either. The browser `localStorage` visit timestamp is not a token and touches no auth file, but it is a new use of `localStorage` under a guardrail that names tokens, so it is flagged for an explicit human decision. No new dependency or env var. Auth: the account menu must only call the existing logout handler; any change to `AuthContext`, `src/auth`, or token handling is a human gate and out of scope. The mobile menu touches only `Navbar.tsx`, `DashboardSubNav`, and a new component; it needs no auth file.
+- Human gates: net worth snapshots (migration) under B or C; a server-side visit timestamp (migration plus a new route); none under A for either. The browser `localStorage` visit timestamp is not a token and touches no auth file, but it is a new use of `localStorage` under a guardrail that names tokens, so it is flagged for an explicit human decision. No new dependency or env var. Auth: the account menu must only call the existing logout handler; any change to `AuthContext`, `src/auth`, or token handling is a human gate and out of scope. The mobile menu touches only `Navbar.tsx`, `DashboardSubNav`, and a new component; it needs no auth file. The over-budget alert needs none of these: no migration, no route, no storage.
 - The color choice recolors the whole app; pages not in this redesign inherit it, so the white-on-brand audit is required work, not optional polish.
 - Lagoon and red bars are close in lightness (about 1.15 to 1); every status carries a text label and over rows carry a tint and amount, so color is never the only signal.
 - The check-in sentence is plain by design. A wrong number is worse than a plain sentence, so each clause is computed, tested, and omitted when its data is missing.
+- Alert fatigue: a non-dismissible red row can become noise for a user who plans to overspend one category. Mitigated by keeping it one quiet row, summarizing several into one line, and letting the month roll it away. If this proves annoying in use, the answer is a user setting later, not a per-visit dismiss.
+- Layout shift: the row can appear after the sentence skeleton resolves (it depends on budgets only). One small shift is accepted; reserving space would leave a blank band for the common not-over case.
 - Derived net worth can be wrong or flat with investments, loans, or short history; mitigated by the "Estimated" label, caveat line, and empty-history state. The "net worth since" clause inherits this and is dropped when history is too short.
 - Mobile menu: a focus trap and scroll lock are easy to get wrong; the criteria above and the screenshot list cover open, close, and focus return. Removing the tab strip below 768px changes any existing test that queries tabs at mobile width.
 - More parallel requests on one page; each card handles its own loading and error.
-- Existing tests for Overview, Navbar, and the trend chart need rewriting.
+- Existing tests for Overview, Navbar, and the trend chart need rewriting; any test that asserts the old over-budget banner must change.
 
 ## Open questions for the human
 Recommendations are given; none is decided.
@@ -314,8 +366,9 @@ Recommendations are given; none is decided.
 4. What counts as a visit: session with a 30-minute idle gap (recommended), plain page load, or after an Update data click?
 5. Account button: a generic user glyph (recommended: calm, no email fragments on screen shares) or initials? Either keeps the same layout.
 6. How Update data is wired into the tab row: `App.tsx` renders `DashboardSubNav` outside `Dashboard.tsx`, which owns the sync state. Options: (i) render the sub-nav from `Dashboard.tsx` or a shared dashboard layout route that owns the sync state and passes the button as children (recommended: smallest change, state stays in `useState` and `useContext`); (ii) add a small context for sync state read by both. Engineering to confirm; behavior of the button does not change either way.
+7. Over-budget alert: keep the sentence's "N budgets are over" clause while the row is showing (recommended, approved copy) or drop it when the row shows to avoid saying it twice?
 
-Decided by product (change on request): over-budget banner stays (hidden when nothing is over); lower sections (donut, merchants, money flow, history) stay as they are; "Sandbox data" suffix dropped; net worth derivation as a frontend util; static "Updating…" in the busy state; Menu button left of the logo, tab strip not rendered below 768px, Connect bank in the menu as a secondary item; Update data never inside the menu.
+Decided by product (change on request): the over-budget alert is a second row in the check-in card, not a banner, not dismissible, and the old banner under the KPIs is removed; lower sections (donut, merchants, money flow, history) stay as they are; "Sandbox data" suffix dropped; net worth derivation as a frontend util; static "Updating…" in the busy state; Menu button left of the logo, tab strip not rendered below 768px, Connect bank in the menu as a secondary item; Update data never inside the menu.
 
 ## Recommended extras
 Each can be accepted or dropped on its own.
@@ -324,5 +377,5 @@ Each can be accepted or dropped on its own.
 - **Budgets page progress rings and quick-add** ("Add budget" from a category in Overview). Rationale: shortens the path from insight to action.
 - **Connect page**: step-by-step first run (Connect, Update data, Set a budget) with progress. Rationale: gets new users to a populated Overview and the first check-in line.
 - **"Since last visit" highlights**: mark transactions and accounts that are new since the baseline with a small dot. Rationale: makes the check-in line clickable into the detail.
-- **Notifications for over-budget** (roadmap, not built; not advertised). Rationale: natural next feature after the banner.
+- **Notifications for over-budget** (roadmap, not built; not advertised). Rationale: natural next feature after the alert row, for people who do not open the site daily.
 - **Account menu growth**: Profile, Settings, Connected banks, Theme as each destination ships. Rationale: the menu is the home for everything account-level.

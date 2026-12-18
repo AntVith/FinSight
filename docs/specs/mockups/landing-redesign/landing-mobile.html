@@ -13,6 +13,7 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.35;width:390px;margin:0 auto;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .nav{position:sticky;top:0;z-index:40;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 10px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
 .navl{display:flex;align-items:center;gap:2px}
 .logo{font-weight:700;display:flex;gap:8px;align-items:center}.logo i{width:18px;height:18px;border-radius:5px;background:var(--acc)}
@@ -31,24 +32,32 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline
 .btn.sm{padding:6px 14px;font-size:13px}.btn.ghost{background:none;color:var(--acc-ink)}.btn.ghost:after{content:" \203A"}
 .hero{text-align:center;padding:56px 20px 0}
 h1{font-size:44px;line-height:1.04;letter-spacing:-.035em}
-/* Subhead, option 7: a three-beat lead plus one supporting line */
-.lede{margin-top:18px}
-.lede .beat{display:block;font-size:24px;line-height:1.18;letter-spacing:-.02em;font-weight:600;color:var(--ink)}
-.lede .support{display:block;font-size:17px;line-height:1.3;color:var(--mute);margin-top:10px}
+/* Subhead, numbered (variation c): shared lagoon numeral, three stacked lines, block centered as a unit */
+.lede{margin-top:22px}
+.beats{position:relative;display:flex;align-items:center;width:fit-content;margin:0 auto;text-align:left}
+.beats .big{font-size:96px;line-height:.78;font-weight:700;letter-spacing:-.06em;color:var(--acc-ink);padding:8px 16px 4px 0;margin-right:16px;border-right:1px solid var(--line);font-variant-numeric:tabular-nums}
+.beats .lines{font-size:24px;line-height:1.16;font-weight:600;letter-spacing:-.02em}
+.beats .lines span{display:block}
+.lede .support{display:block;font-size:17px;line-height:1.3;color:var(--mute);margin-top:14px}
 .cta{display:flex;flex-direction:column;gap:2px;align-items:center;margin-top:24px}
-/* Hero visual: accounts flow into one FinSight view, stacked for mobile */
+/* Hero visual: four account types in a calm 2 by 2 grid, converging on one FinSight view */
 .flow{margin-top:40px;text-align:left}
-.fr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fa{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;color:var(--mute)}
-.fa i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--mute);margin-bottom:8px}
-.fa b{display:block;color:var(--ink);font-size:13px}.fa em{display:block;font-style:normal;font-weight:600;color:var(--ink);font-size:14px;margin-top:2px}
-.wires{display:block;width:100%;height:56px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--mute)}
+.gh{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;font-weight:600}
+.gh i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.gt{display:block;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em;margin:8px 0 6px}
+.gl{display:flex;justify-content:space-between;line-height:18px}
+.wires{display:block;width:100%;height:48px}
 .wires path{fill:none;stroke:var(--acc-strong);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:dash 1.4s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-20}}
 .hub{background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 50px -14px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06)}
 .hubh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute)}.hubh .logo{font-size:13px;color:var(--ink)}.hubh .logo i{width:14px;height:14px;border-radius:4px}
-.hub .upd{display:inline-block;margin-top:8px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:600;border-radius:99px;padding:6px 14px}
+.hub .upd{display:inline-block;margin-top:10px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:600;border-radius:99px;padding:6px 14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--mute)}
+.split b{display:block;font-size:15px;color:var(--ink);margin-top:1px}
 .flowcap{text-align:center;font-size:16px;color:var(--mute);margin-top:18px}
+.finep{text-align:center;font-size:12px;color:var(--mute);margin-top:8px;line-height:1.45}
 .shot{margin:40px 16px 0;border-radius:18px;box-shadow:0 24px 60px -16px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);background:#fafafa;padding:14px;text-align:left}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .cap{font-size:11px;color:var(--mute);display:block}
@@ -107,24 +116,30 @@ footer{padding:24px 20px;font-size:12px;color:var(--mute);background:var(--soft)
 
 <section class="hero">
   <h1 class="reveal">Personal finance, simplified.</h1>
-  <p class="lede reveal"><span class="beat">One home base. One-click update. One clear picture.</span><span class="support">Budgets, spending, and net worth, brought together from your linked accounts.</span></p>
+  <div class="lede reveal">
+    <div class="beats"><span class="sr">1 home base. 1 click update. 1 clear picture.</span><span class="big" aria-hidden="true">1</span><span class="lines" aria-hidden="true"><span>home base.</span><span>click update.</span><span>clear picture.</span></span></div>
+    <p class="support">Budgets, spending, and net worth, brought together from your linked accounts.</p>
+  </div>
   <div class="cta reveal"><a class="btn" href="#">Try the demo</a><a class="btn ghost" href="#">Create an account</a></div>
 
-  <div class="flow reveal" role="img" aria-label="A checking account, a credit card, and a savings account flow into one FinSight view showing net worth">
+  <div class="flow reveal" role="img" aria-label="Linked cash, investment, credit, and loan accounts flow into one FinSight view showing net worth, assets, and debts">
     <div class="fr">
-      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></i><b>Checking</b><em>$8,240</em></div>
-      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></i><b>Credit card</b><em>$1,320</em></div>
-      <div class="fa"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/></svg></i><b>Savings</b><em>$4,240</em></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></i>Cash</div><span class="gt">$12,480</span><div class="gl"><span>Checking</span><span>$8,240</span></div><div class="gl"><span>Savings</span><span>$4,240</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i>Investments</div><span class="gt">$57,950</span><div class="gl"><span>Brokerage</span><span>$24,750</span></div><div class="gl"><span>401(k)</span><span>$33,200</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></i>Credit</div><span class="gt">$1,320</span><div class="gl"><span>Credit card</span><span>$1,320</span></div></div>
+      <div class="grp"><div class="gh"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></i>Loans</div><span class="gt">$20,900</span><div class="gl"><span>Student loan</span><span>$14,600</span></div><div class="gl"><span>Auto loan</span><span>$6,300</span></div></div>
     </div>
-    <svg class="wires" viewBox="0 0 358 56" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0 C60 30 179 26 179 56"/><path d="M179 0 L179 56"/><path d="M298 0 C298 30 179 26 179 56"/></svg>
+    <svg class="wires" viewBox="0 0 358 48" preserveAspectRatio="none" aria-hidden="true"><path d="M89 0 C89 26 179 20 179 48"/><path d="M269 0 C269 26 179 20 179 48"/></svg>
     <div class="hub">
       <div class="hubh"><span class="logo"><i></i>FinSight</span><span>Updated 9:41 AM</span></div>
       <div class="cap" style="margin-top:10px">Net worth</div>
       <strong style="font-size:30px;letter-spacing:-.03em">$48,210</strong> <span class="dl"><b aria-hidden="true">&#9650;</b> +$3,140</span>
       <svg viewBox="0 0 300 50" width="100%"><path class="ln" stroke-width="3" d="M0 40 C40 38 60 42 90 32 S150 28 180 22 S250 12 300 6"/><circle class="dt" cx="296" cy="6" r="4"/></svg>
+      <div class="split"><div>What you own<b>$70,430</b></div><div>What you owe<b>$22,220</b></div></div>
       <span class="upd">Update data</span>
     </div>
-    <p class="flowcap">Three linked accounts, one view of where you stand.</p>
+    <p class="flowcap">Cash, investments, credit, and loans from your linked accounts, in one net worth.</p>
+    <p class="finep">Net worth is what you own minus what you owe, from your latest balances. The history line is an estimate from transactions and leaves out investment price changes and loan interest.</p>
   </div>
 
   <div class="shot reveal">
