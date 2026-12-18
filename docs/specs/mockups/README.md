@@ -18,10 +18,17 @@ Accent color: Lagoon teal, locked by the human. Every mockup uses CSS custom pro
 - `overview-loading.html`: loading skeleton including the check-in line.
 - `chrome-states.html`: reference sheet for the dashboard chrome. Update data idle, busy, cooling down (desktop and mobile); account menu closed (rest, hover, focus) and open on desktop and mobile; an annotated "future slots" menu that is not part of the real build; interaction rules.
 
+## learn-tabs/ (spec: `docs/specs/financial-literacy-tab.md`, section "Learn page layout")
+- `you-tab.html`: desktop 1280, default You tab. Underline tab strip with progress rings (click, or Left, Right, Home, End; the URL gains `?tab=`). You tab: resume card, level hero with the plant icon and XP bar, level ladder, badges, About you (answer chips work), Your numbers, Picked for you. Both track tabs are included. Dark toggle top right.
+- `track-tab.html`: desktop track detail: summary stats, "Up next" card, XP per card, Continue button, annotations. The You tab here links back to `you-tab.html`.
+- `mobile.html`: two 390 phones with working tab strips (You default, and a track tab), 56px tall touch targets.
+- `states.html`: new user, loading, load error and failed save, all complete (Money tree).
+
 ## How to verify visually
 Open the files above directly in a browser; no server is needed.
 - Landing at 1280: `landing.html`, scroll from the top and check the numbered subhead, the four-group flow visual and its caption, and the product shot. At 390: `landing-mobile.html` (open the Menu sheet, check the 2 by 2 account grid).
 - Overview at 1280: `overview.html` plus the state files above, in particular `overview-over-budget.html` for the alert row. At 390: `overview-mobile.html` with the menu closed and open, `mobile-nav.html`, and the phone frames in `overview-over-budget.html`.
+- Learn at 1280: `you-tab.html`, press Tab to reach the strip, use arrow keys, toggle Dark, then check `track-tab.html`. At 390: `mobile.html`. All states: `states.html`.
 - In the built app, agents run the real frontend under Playwright with mocked `/api` responses and attach screenshots to the PR; each spec lists the states to capture under "How to verify visually".
 
 The legacy `landing-overview-redesign/` mockups, if present in an older checkout, are superseded.

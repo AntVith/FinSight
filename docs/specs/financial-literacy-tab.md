@@ -49,12 +49,25 @@ Frontend behavior
 - Levels from cumulative XP, shown with a sprout SVG in the Learn tab and `AccountMenu`: 1 Sprout, 2 Seedling, 3 Sapling, 4 Young tree, 5 Money tree. Badges only for learning milestones (first lesson, track finished, quiz passed first try).
 - Profile sorts and highlights lessons (Trump account lessons first when `has_children` is true).
 
+Learn page layout (tabs; mockups in `docs/specs/mockups/learn-tabs/`)
+- Replaces the single long scroll. Under the page title, one tab strip with three tabs: "You", "Money foundations", "Taxes and programs". Tracks come from `tracks` in `src/content/lessons.ts`; a new track adds a tab.
+- Style: underline tabs with a progress ring and "n of m" per track tab; the You tab shows the small level icon and level name. This is deliberately not pill-shaped, so it never reads as the dashboard sub-nav above it.
+- You tab: "Pick up where you left off" card (next incomplete lesson, or "Start first lesson" for a new user), level hero with big icon and XP to next level, level ladder Sprout to Money tree, badges, About you, Your numbers, and "Picked for you" (at most 2 lessons chosen by profile). Track tabs: track title, blurb, "n of m completed", XP earned in the track, a Continue or Start button, then lesson cards with state (Completed, Up next, Not started) and XP. Nothing is locked; "Up next" is a highlight only. Profile-related lessons keep the "Related to your answer" tag inside their track.
+- Default tab: You, always, for new and returning users. A `?tab=` query value wins. Returning mid-course users are not switched automatically; the resume card is one click from the default. Rationale: a tab that changes by itself is surprising and breaks the user's mental map.
+- URL state: `/dashboard/learn?tab=you|money-foundations|taxes-and-programs`. Tab clicks update the query with replace, not push, so Back leaves Learn instead of stepping through tabs. Unknown or missing value opens You. `/dashboard/learn?tab=you#about-you` scrolls to About you. A lesson page's back link returns to `/dashboard/learn?tab=<its track>`. Selected tab is not stored in `sessionStorage` or anywhere else.
+- Accessibility: ARIA tabs pattern. `role=tablist` with a label, `role=tab` buttons with `aria-selected` and `aria-controls`, `role=tabpanel` with `aria-labelledby` and `tabindex=0`. Roving tabindex; Left and Right wrap, Home and End jump; activation is automatic on focus. Visible focus ring. Progress rings are decorative; each tab exposes "n of m completed" as text. Tab labels are real text, never icon-only.
+- Mobile at 390: same strip, each tab at least 56px tall and 96px wide, sideways scroll if text is enlarged, selected tab scrolled into view. No bottom bar, consistent with the dashboard mobile rules. Cards go single column.
+- Motion: ring fill, XP bar fill, and a single scale-in when the level changes. All off under `prefers-reduced-motion`. Level-up shows once per change and never loops.
+- States: new user, loading, load error, failed save, and all complete (Money tree) per `states.html`. Tab labels render from static content during loading; only counts, completion marks, and XP wait. A progress load error shows one retry alert on the You tab and never blocks reading.
+- Direction chosen: classic tabs with rings (A). A garden or path metaphor (B) was rejected for Phase 1: it adds custom navigation and an accessibility cost for the same content, and it leans toward the game feel the banned patterns avoid. It can return in Phase 2 as skin on the same data.
+- Content, backend, and routes are unchanged; this section is layout only.
+
 "Your numbers" panel (financial data read: HUMAN GATE, APPROVED for the three endpoints below; last build step)
 Built from data the Overview and Budgets tabs already fetch, plus the user-typed income. Computed in the browser; never sent to the server or Claude. Exact reads for approval:
 - `GET /api/budgets` (`BudgetSummary`): `month`, `unbudgeted_spent`, per line `category_primary`, `monthly_limit`, `spent`.
 - `GET /api/insights/trends` (`InsightTrends`): `months[].month`, `months[].total`, `months[].categories[].category_primary` and `total`.
 - `GET /api/accounts`: `type` and `balance_current` (depository only), for runway in months.
-- Needs/wants mapping is a static frontend table. 50/30/20 targets use the income band midpoint and are labeled "approximate"; without income or linked data the panel shows labeled sample figures and the income CTA. Own loading and error states.
+- Needs/wants mapping is a static frontend table. 50/30/20 targets use the income band midpoint and are labeled "approximate"; without income or linked data the panel shows labeled sample figures and the income CTA. Own loading and error states. The panel lives on the You tab; its fetches start only when the You tab mounts.
 
 Banned patterns
 No reward for spending or linking accounts; no XP tied to Plaid data; no streaks in Phase 1; no loss-framing, urgency, timers, or fake scarcity; no push notifications; no leaderboards or balance comparison; no upsell; progress deletable.
@@ -82,15 +95,28 @@ No reward for spending or linking accounts; no XP tied to Plaid data; no streaks
 15. Freshness test fails on a lesson older than 120 days or a lesson or fact not stamped taxYear 2026 or a fact missing `taxYear` or `sourceUrl`; changing a Trump account KeyFact changes rendered text; every lesson shows the disclaimer and stamp; no figure appears outside `facts`.
 16. Copy check: no em-dashes, sentence case headers, no banned patterns.
 17. Repo checks pass (`go build`, `gofmt -l`, `go vet`, `go test`, `npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched areas does not drop; no `fetch`, `axios.create`, `localStorage`, or `console.log` added.
+18. Given `/dashboard/learn` with no query, the You tab is selected for a new user and for a user with progress; the strip has exactly three tabs named "You", "Money foundations", "Taxes and programs" (test).
+19. Given `?tab=taxes-and-programs`, that tab is selected on load; given an unknown value, You is selected; clicking a tab updates `?tab=` via replace (history length unchanged) (test).
+20. Given focus on a tab, Right, Left, Home, End move focus and selection with wrap; only the selected tab has `tabindex=0`; each tab has `aria-controls` pointing to a panel with `aria-labelledby`; only the selected panel is visible (test).
+21. Given 4 of 6 lessons done, the Money foundations tab exposes the text "4 of 6 completed"; counts match `LearnContext` for each track.
+22. Given any lesson page, its back link goes to `/dashboard/learn?tab=<track slug>`; given `?tab=you#about-you`, the About you section is in view.
+23. Given the You tab with an incomplete lesson, a resume card links to the first incomplete lesson in content order; for a new user it reads "Start first lesson"; with all 10 done it is replaced by the Money tree state with no pressure copy.
+24. Given `prefers-reduced-motion: reduce`, ring, bar, and level-up animations do not run (test on the class or media query).
+25. Given a progress load failure, the tab strip and every lesson card still render, one retry alert shows, and cards stay openable.
+26. At 390 width (Playwright), all three tabs are reachable, no page-level horizontal scroll, and each tab is at least 44px tall.
 
 ## Risks
-- Human gates: migration 006 (progress plus profile including income band) is APPROVED; the financial data read for the panel is APPROVED for the three listed endpoints only and is the last build step. Stored income is sensitive financial data under the CLAUDE.md gate, reduced by using a band. No dependency, auth, env var, or deploy change planned.
+- Human gates: migration 006 (progress plus profile including income band) is APPROVED; the financial data read for the panel is APPROVED for the three listed endpoints only and is the last build step. Stored income is sensitive financial data under the CLAUDE.md gate, reduced by using a band. No dependency, auth, env var, or deploy change planned. The tab layout touches none of these.
 - Profile data (income, children, loans) is sensitive even self-declared: nullable, deletable, not logged, not sent to Claude.
 - Tax accuracy with no professional review: wrong or stale content can harm users. Mitigated by disclaimer, stamps, KeyFact-only figures, primary-source-only facts, and the freshness test; not eliminated.
 - Trump account facts were seen only via secondary coverage and IRS FAQ snippets; every published fact must be re-confirmed on irs.gov. The program name is politically charged; use the official IRS term neutrally.
 - Optimistic UI desync if saves fail; covered by rollback criterion.
+- Hidden content: lessons in non-selected tabs are not visible at first. Mitigated by tab counts and rings, the resume card, and "Picked for you" on the default tab.
 
 ## Open questions
 - Who owns the January fact review and the Plaid category to needs/wants mapping?
 - Confirm on irs.gov (network allowlist needed): seed amount and eligibility years, $5,000 limit, Form 4547, and the figures cited in lessons 9 and 10 for the current tax year.
 - Which deductions and credits does lesson 10 cover? Proposed: standard vs itemized, saver's credit, student loan interest; confirm against IRS pages.
+- Level XP thresholds: mockups use demo values (0, 20, 60, 100, 150 XP) with 150 the total of the ten lessons. Confirm or change before build.
+- Should "About you" ever move out of the You tab into a small drawer once all three questions are answered? Proposed: keep it inline and collapsed to one line each; revisit after use.
+- Tab slugs ("money-foundations", "taxes-and-programs") must derive from `track.id`; confirm hyphenated slugs are acceptable.

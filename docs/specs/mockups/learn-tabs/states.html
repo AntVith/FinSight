@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn: states</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-ink:#0b7285;--on-acc:#fff;--bad:#b91c1c;--bad-bg:#fee2e2;--warn:#92400e;--warn-bg:#fef3c7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f5f5f7;line-height:1.45}
+.wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}h1{font-size:28px}h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:36px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:20px}.s{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}.s h3{margin:0 0 4px;font-size:18px}.mute{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 16px}.tab{display:flex;gap:8px;align-items:center;padding:10px 14px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14px}.tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute)}.pill.done{background:var(--acc-soft);color:var(--acc-ink)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar>div{height:100%;background:var(--acc)}
+.sk{background:linear-gradient(90deg,var(--soft),#ececf1,var(--soft));background-size:200% 100%;animation:sh 1.4s infinite;border-radius:8px}@keyframes sh{to{background-position:-200% 0}}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--on-acc);border-radius:8px;padding:8px 14px;text-decoration:none;font:inherit;display:inline-block}.btn.o{background:#fff;color:var(--acc-ink)}
+.card{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}.num{width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:13px}
+.cta{border:1px dashed var(--acc);border-radius:12px;padding:12px 14px;margin-top:8px}.ring{width:24px;height:24px;border-radius:50%;border:4px solid var(--line);flex:none}.ring.full{border-color:var(--acc)}.ring.part{border-color:var(--line);border-top-color:var(--acc);border-right-color:var(--acc)}
+.tree{display:flex;gap:18px;align-items:center;background:linear-gradient(180deg,var(--acc-soft),#fff);border-radius:12px;padding:16px}
+.ladder{display:flex;gap:6px;margin-top:10px}.ladder i{flex:1;height:8px;border-radius:99px;background:var(--acc)}
+.ann{font-size:13px;color:var(--mute);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body><div class="wrap"><h1>Learn tabs: states</h1>
+<p class="mute">Static gallery. Every state keeps the tab strip visible so navigation never disappears.</p>
+
+<h2>New user (no answers, no progress)</h2>
+<div class="g"><div class="s"><div class="tabs" role="tablist" aria-label="Learn sections"><div class="tab on" role="tab" aria-selected="true">You <span class="pill">Sprout</span></div><div class="tab" role="tab"><span class="ring"></span>Money foundations</div><div class="tab" role="tab"><span class="ring"></span>Taxes and programs</div></div>
+ <div class="tree"><svg width="72" height="72" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V24" stroke="#8a5a2b" stroke-width="2.5"/><ellipse cx="15" cy="22" rx="5" ry="3" fill="#2f855a"/><ellipse cx="25" cy="21" rx="5" ry="3" fill="#2f855a"/><rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg><div><b>Sprout</b><div class="mute">0 XP, 20 XP to Seedling</div><div class="bar" style="width:220px"><div style="width:0"></div></div></div></div>
+ <div class="card" style="background:var(--acc-soft)"><span class="num">1</span><div style="flex:1"><b>Start with: Debit cards vs credit cards</b><div class="mute">10 XP, about 4 minutes</div></div><a class="btn" href="#">Start first lesson</a></div>
+ <div class="cta"><b>Add your income to maximize your learn experience</b><br><a class="btn o" href="#" style="margin-top:6px">Choose a range</a></div>
+ <div class="cta"><b>Do you have children?</b> <span class="mute">Optional</span></div><div class="cta"><b>Do you have student loans?</b> <span class="mute">Optional</span></div></div>
+ <div class="s"><h3>What this shows</h3><p class="mute">No empty trophy case, no zeros shouting at the user. The only primary action is one lesson. About you prompts are optional and sit below. Your numbers shows labeled sample figures. Money foundations and Taxes and programs show 0 of 6 and 0 of 4.</p><div class="ladder" aria-hidden="true"><i style="opacity:.25"></i><i style="opacity:.25"></i><i style="opacity:.25"></i><i style="opacity:.25"></i></div><div class="ann">Annotation: the ladder is visible so the user sees there is a destination, not a countdown.</div></div></div>
+
+<h2>Loading</h2>
+<div class="g"><div class="s"><div class="tabs" role="tablist" aria-label="Learn sections"><div class="tab on" role="tab" aria-selected="true">You</div><div class="tab" role="tab">Money foundations</div><div class="tab" role="tab">Taxes and programs</div></div>
+ <div role="status" aria-live="polite"><span class="mute">Loading your progress...</span><div class="sk" style="height:96px;margin-top:10px"></div><div class="sk" style="height:60px;margin-top:10px"></div><div class="sk" style="height:60px;margin-top:10px"></div></div></div>
+ <div class="s"><h3>What this shows</h3><p class="mute">Tab labels render at once from static content, without ring numbers until progress loads. Lesson cards are readable immediately; only completion marks and XP wait. Reduced motion replaces the shimmer with a flat tone.</p></div></div>
+
+<h2>Error loading progress</h2>
+<div class="g"><div class="s"><div class="tabs" role="tablist" aria-label="Learn sections"><div class="tab on" role="tab" aria-selected="true">You</div><div class="tab" role="tab">Money foundations</div><div class="tab" role="tab">Taxes and programs</div></div>
+ <div class="err" role="alert"><span>We could not load your progress. You can still read every lesson.</span><a class="btn" href="#">Try again</a></div>
+ <div class="card"><span class="num" style="background:var(--soft);color:var(--ink)">1</span><div><b>Debit cards vs credit cards</b><div class="mute">10 XP</div></div></div></div>
+ <div class="s"><h3>Failed save</h3><div class="err" role="alert"><span>We could not save that lesson. Your quiz result was not recorded.</span><a class="btn" href="#">Try again</a></div><p class="ann">Completion rolls back; reading is never blocked. Copy never blames the user.</p></div></div>
+
+<h2>All complete: Money tree</h2>
+<div class="g"><div class="s"><div class="tabs" role="tablist" aria-label="Learn sections"><div class="tab on" role="tab" aria-selected="true">You <span class="pill done">Money tree</span></div><div class="tab" role="tab">Money foundations <span class="pill done">6 of 6</span></div><div class="tab" role="tab">Taxes and programs <span class="pill done">4 of 4</span></div></div>
+ <div class="tree"><svg width="110" height="110" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35V16" stroke="#8a5a2b" stroke-width="5"/><circle cx="20" cy="12" r="10" fill="#2f855a"/><circle cx="11" cy="18" r="6.5" fill="#48a06f"/><circle cx="29" cy="18" r="6.5" fill="#48a06f"/><circle cx="16" cy="9" r="2.2" fill="#d69e2e"/><circle cx="25" cy="13" r="2.2" fill="#d69e2e"/><circle cx="20" cy="18" r="2.2" fill="#d69e2e"/><rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg><div><b style="font-size:22px">Money tree</b><div class="mute">150 XP. You finished all 10 basics.</div><div class="bar" style="width:220px"><div style="width:100%"></div></div></div></div>
+ <div class="card"><div style="flex:1"><b>More lessons are on the way</b><div class="mute">Completed lessons stay open to review any time.</div></div><a class="btn o" href="#">Review a lesson</a></div></div>
+ <div class="s"><h3>What this shows</h3><p class="mute">A single calm moment of recognition, then nothing pushes the user on. No "keep your streak", no countdown, no upsell. One celebratory scale-in on first reaching the level, off under reduced motion. The user can reset progress from the You tab.</p></div></div>
+
+<h2>Narrow or no JavaScript note</h2>
+<div class="s"><p class="mute" style="margin:0">If a tab query value is unknown, Learn opens on You. If the user has used the browser Back button from a lesson, the page reopens on the track tab the lesson belongs to.</p></div>
+</div></body></html>
