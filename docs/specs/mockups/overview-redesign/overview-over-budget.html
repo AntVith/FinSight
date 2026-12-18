@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight overview mockup, over-budget alert in the check-in card</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;
+/* Accent tokens (Lagoon teal, locked): the only block to edit to recolor. */
+--acc:#0b7285;--acc-strong:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#ffffff;--acc-dark:#5cd0e6;--on-acc-dark:#0b0e1a;
+--warn:#92400e;--warn-bg:#fef3c7;--warn-bar:#d97706;--bad:#b91c1c;--bad-bg:#fee2e2;--bad-bar:#dc2626;--neu:#3a3a3c;--neu-bg:#f0f0f3}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);-webkit-font-smoothing:antialiased;line-height:1.4;font-size:14px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc-strong);outline-offset:2px}
+.nav{height:56px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 560px))}
+.logo{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:7px;background:var(--acc)}
+.right{display:flex;align-items:center;gap:8px}
+.applinks{display:flex;gap:2px;margin-right:8px}.applinks a{padding:7px 12px;border-radius:10px;color:var(--mute);font-weight:500}.applinks a.on{color:var(--ink);background:var(--soft)}
+.icbtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--mute)}
+.avatar{background:var(--acc);color:var(--on-acc)}
+.acct{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:248px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);z-index:30}
+.menu[hidden]{display:none}
+.who{padding:10px 12px 8px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sep{height:1px;background:var(--line);margin:4px 6px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;height:40px;border:0;background:none;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.mi:hover,.mi:focus-visible{background:var(--soft)}
+.subnav{background:#fff;border-bottom:1px solid var(--line);padding:0 max(24px,calc(50% - 560px));height:56px;display:flex;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:4px}.tabs a{padding:7px 14px;border-radius:99px;color:var(--mute);font-size:14px;font-weight:500}.tabs a.on{background:var(--acc);color:var(--on-acc);font-weight:600}
+.sync{display:flex;align-items:center;gap:12px}.stamp{font-size:13px;color:var(--mute)}
+.upd{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:var(--on-acc);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 40px}
+h1{font-size:40px;letter-spacing:-.03em;margin-bottom:20px}
+/* Check-in card with the optional alert row, one container, one slot */
+.ci{background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ci-row{display:flex;align-items:center;gap:14px}
+.since{flex:none;font-size:12px;font-weight:600;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.since.today{color:var(--neu);background:var(--neu-bg)}
+.ci-text{flex:1;font-size:17px;letter-spacing:-.01em;line-height:1.35}.ci-text b{font-weight:600}
+.ci-more{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--acc-ink);font:inherit;font-size:13px;font-weight:500;padding:6px 4px;cursor:pointer}
+.al{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:14px;padding:11px 14px;background:#fff5f5;border:1px solid #fecaca;border-radius:14px}
+.al .ico{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.al .tagc{flex:none;font-size:11px;font-weight:700;background:var(--bad-bg);color:var(--bad);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.al p{flex:1;font-size:15px;min-width:200px}.al p b{font-weight:600}
+.al a.view{flex:none;color:var(--acc-ink);font-size:13px;font-weight:500;white-space:nowrap}
+.al .tg{flex:none;border:0;background:none;color:var(--acc-ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:4px}
+.al ul{flex-basis:100%;list-style:none;padding:0;margin:2px 0 0 34px;border-top:1px solid #fecaca}
+.al ul[hidden]{display:none}
+.al li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;border-bottom:1px solid #fde4e4}.al li:last-child{border-bottom:0}
+.al li span{color:var(--bad);font-weight:600}
+.sk{background:linear-gradient(90deg,#ececf0 25%,#f6f6f8 50%,#ececf0 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.err{display:flex;align-items:center;gap:12px;flex:1}
+.err .eic{flex:none;width:24px;height:24px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;font-weight:700;font-size:13px}
+.err p{flex:1;font-size:15px}.err button{border:0;background:var(--soft);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.card{background:#fff;border-radius:20px;padding:24px}
+.lbl{font-size:13px;color:var(--mute);display:block}.kpi strong{font-size:32px;letter-spacing:-.03em;display:block;margin-top:6px}.kpi small{color:var(--mute);font-size:12px}
+.kpi.alert strong{color:var(--bad)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+h3{font-size:19px;letter-spacing:-.015em}.head{display:flex;justify-content:space-between;margin-bottom:8px}.link{color:var(--acc-ink);font-size:13px;font-weight:500}
+.total{margin:10px 0 24px}.total strong{font-size:30px;letter-spacing:-.03em}.amt{color:var(--mute);font-size:13px}
+.bl{margin-bottom:18px}.bl .r{display:flex;justify-content:space-between;margin-bottom:7px;align-items:center}.nm{font-weight:600}
+.bar{height:10px;background:#ececf0;border-radius:5px;position:relative}.bar i{display:block;height:100%;border-radius:5px;background:var(--acc-strong)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5;left:58%}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;margin-left:8px}.chip.ok{background:var(--neu-bg);color:var(--neu)}.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.b{background:var(--bad-bg);color:var(--bad)}
+.over{background:#fff5f5;border-radius:14px;padding:14px;margin:0 -14px 18px}
+.over .bar i{background:var(--bad-bar)}
+.foot{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-bottom:4px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.l1:before{background:var(--acc-tint)}.l2:before{background:var(--acc-strong)}.l3:before{border:1.5px dashed var(--acc-strong);background:none}
+.past{fill:var(--acc-tint)}.cur{fill:var(--acc-strong)}.pace{fill:none;stroke:var(--acc-strong);stroke-width:1.5;stroke-dasharray:4 4}.t-ink{fill:var(--acc-ink)}
+/* State gallery, not part of the app */
+.gal{max-width:1000px;margin:0 auto;padding:24px 24px 80px}
+.gal h2{font-size:28px;letter-spacing:-.03em}
+.lede{color:var(--mute);margin-top:8px;max-width:760px}
+.lab{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:32px 0 8px}
+.cap{font-size:13px;color:var(--mute);margin-top:8px;max-width:780px}
+.phones{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}
+.phone{width:390px;background:var(--soft);padding:12px;border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.phone .ci{border-radius:18px;padding:14px 16px}
+.phone .ci-row{flex-wrap:wrap;gap:8px}.phone .ci-text{flex-basis:100%;order:3;font-size:16px}.phone .ci-more{margin-left:auto}
+.phone .al{padding:12px;gap:8px 10px}
+.phone .al p{flex-basis:100%;min-width:0;order:3;font-size:15px}.phone .al .view{order:4;flex-basis:100%;padding:6px 0 2px;font-size:14px}
+.phone .al .tg{order:2;margin-left:auto}
+.phone .al ul{order:5;margin-left:0}
+.rules{margin:10px 0 0 18px;color:var(--mute);font-size:13px;max-width:800px}.rules li{margin-bottom:5px}
+.dec{background:#fff;border-radius:20px;padding:22px 26px;box-shadow:0 0 0 1px var(--line);margin-top:14px;font-size:14px;max-width:860px}
+.dec h3{font-size:16px;margin-bottom:6px}
+.dec p{margin-top:6px;color:var(--ink)}
+/* Design note panel, status palette */
+.key{margin-top:40px;border:1.5px dashed #c7c7cc;border-radius:20px;padding:24px;background:transparent}
+.key h3{font-size:15px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kg{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:16px}
+.kg>div{background:#fff;border-radius:14px;padding:14px}
+.kg .t{font-size:12px;color:var(--mute);margin-bottom:8px}
+.kg .bar{margin-top:10px}
+.kg p{font-size:12px;color:var(--mute);margin-top:10px}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.delta{color:var(--ink);font-weight:600}.delta b{color:var(--acc-ink);font-size:10px;vertical-align:1px}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="logo"><i></i>FinSight</div>
+  <div class="right">
+    <nav class="applinks" aria-label="Primary"><a class="on" href="#">Dashboard</a><a href="#">Connect bank</a></nav>
+    <div class="acct">
+      <button id="acctBtn" class="icbtn avatar" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+      <div id="acctMenu" class="menu" role="menu" aria-label="Account" hidden>
+        <div class="who" role="none">demo@example.com</div><div class="sep" role="separator"></div>
+        <button class="mi" role="menuitem" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+      </div>
+    </div>
+    <button class="icbtn" type="button" aria-label="Switch to dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
+<div class="subnav">
+  <nav class="tabs" aria-label="Dashboard sections"><a class="on" href="#" aria-current="page">Overview</a><a href="#">Transactions</a><a href="#">Accounts</a><a href="#">Budgets</a></nav>
+  <div class="sync"><span class="stamp" role="status">Updated 9:41 AM</span><button class="upd" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Update data</button></div>
+</div>
+<main>
+  <h1>Overview</h1>
+  <section class="ci" aria-label="Check-in since your last visit">
+    <div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$1,136</b>, <b>1 budget is over</b>, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div>
+  </section>
+  <div class="kpis">
+    <div class="card kpi"><span class="lbl">Cash</span><strong>$12,480</strong><small>2 accounts</small></div>
+    <div class="card kpi"><span class="lbl">Spent this month</span><strong>$2,846</strong><small>$3,600 on pace</small></div>
+    <div class="card kpi alert"><span class="lbl">Left in budgets</span><strong>$312</strong><small>1 category over</small></div>
+    <div class="card kpi"><span class="lbl">Credit owed</span><strong>$1,320</strong><small>1 card</small></div>
+  </div>
+  <div class="row">
+    <section class="card">
+      <div class="head"><h3>Budgets</h3><a class="link" href="#">Manage budgets</a></div>
+      <div class="total"><strong>$848</strong> <span class="amt">of $1,160 used, 58% of the month gone</span></div>
+      <div class="over"><div class="bl" style="margin:0"><div class="r"><span><span class="nm">Entertainment</span><span class="chip b">Over by $12</span></span><span class="amt">$112 / $100</span></div><div class="bar"><i style="width:100%"></i><u></u></div></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Dining out</span><span class="chip w">On pace to go over</span></span><span class="amt">$228 / $260</span></div><div class="bar"><i style="width:88%;background:var(--warn-bar)"></i><u></u></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Groceries</span><span class="chip ok">On track</span></span><span class="amt">$412 / $600</span></div><div class="bar"><i style="width:69%"></i><u></u></div></div>
+      <div class="bl"><div class="r"><span><span class="nm">Transport</span><span class="chip ok">On track</span></span><span class="amt">$96 / $200</span></div><div class="bar"><i style="width:48%"></i><u></u></div></div>
+      <div class="foot"><span>Not in a budget</span><span>$1,998 this month</span></div>
+    </section>
+    <section class="card">
+      <div class="head"><h3>Spending by month</h3><span class="amt">Settled transactions</span></div>
+      <div class="legend"><span class="l1">Past months</span><span class="l2">December so far</span><span class="l3">On pace</span></div>
+      <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Monthly spending. December is $2,846 so far, on pace for $3,600.">
+        <line x1="0" y1="190" x2="520" y2="190" stroke="#ececf0"/>
+        <g class="past"><rect x="21" y="60" width="44" height="130" rx="8"/><rect x="107" y="77" width="44" height="113" rx="8"/><rect x="193" y="47" width="44" height="143" rx="8"/><rect x="279" y="68" width="44" height="122" rx="8"/><rect x="365" y="56" width="44" height="134" rx="8"/></g>
+        <rect class="pace" x="451" y="39" width="44" height="151" rx="8"/><rect class="cur" x="451" y="71" width="44" height="119" rx="8"/>
+        <g font-size="12" font-weight="600" text-anchor="middle"><text x="43" y="52">$3.1k</text><text x="129" y="69">$2.7k</text><text x="215" y="39">$3.4k</text><text x="301" y="60">$2.9k</text><text x="387" y="48">$3.2k</text></g>
+        <g font-size="12" fill="#6e6e73" text-anchor="middle"><text x="43" y="210">Jul</text><text x="129" y="210">Aug</text><text x="215" y="210">Sep</text><text x="301" y="210">Oct</text><text x="387" y="210">Nov</text><text class="t-ink" x="473" y="210" font-weight="700">Dec</text></g>
+        <text class="t-ink" x="440" y="30" font-size="12" font-weight="600" text-anchor="end">on pace $3.6k</text>
+      </svg>
+    </section>
+  </div>
+</main>
+
+<div class="gal">
+  <h2>Over-budget alert: states</h2>
+  <p class="lede">Above is the Overview with one budget over. The alert is a second row inside the check-in card, so there is one slot at the top of the page and no separate banner under the KPI tiles. Everything below is a state of that card. Spec: <code>docs/specs/overview-redesign.md</code>.</p>
+
+  <div class="lab">1. One budget over</div>
+  <section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b>, <b>1 budget is over</b>, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div></section>
+  <p class="cap">Red icon, a text chip ("Over budget"), and a sentence that names the category, the amount, and the limit, so the state never depends on color. The sentence above it keeps its budget clause unchanged; the row adds the name and the link.</p>
+
+  <div class="lab">2. Several over, collapsed (click Show)</div>
+  <section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$1,136</b>, <b>3 budgets are over</b>, and <b>net worth is down $180</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>3 budgets</b> are over their limits.</p><button class="tg" type="button" aria-expanded="false" aria-controls="ol1">Show</button><a class="view" href="#">View budgets &#8250;</a>
+      <ul id="ol1" hidden><li>Entertainment<span>$12 over $100</span></li><li>Dining out<span>$31 over $260</span></li><li>Shopping<span>$20 over $150</span></li></ul></div></section>
+  <p class="cap">With two or more over, the row summarizes ("3 budgets are over their limits") and offers Show. The summary is the same height as the single case, so the card stays calm.</p>
+
+  <div class="lab">3. Several over, expanded</div>
+  <section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$1,136</b>, <b>3 budgets are over</b>, and <b>net worth is down $180</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>3 budgets</b> are over their limits.</p><button class="tg" type="button" aria-expanded="true" aria-controls="ol2">Hide</button><a class="view" href="#">View budgets &#8250;</a>
+      <ul id="ol2"><li>Entertainment<span>$12 over $100</span></li><li>Dining out<span>$31 over $260</span></li><li>Shopping<span>$20 over $150</span></li></ul></div></section>
+  <p class="cap">The list is sorted by overage amount, largest first, and shows up to 5 rows; beyond that the last row reads "and 2 more" and the link goes to Budgets. Expanding is local UI state and is not remembered between visits.</p>
+
+  <div class="lab">4. Pace warning only: no alert row</div>
+  <section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b>, <b>dining out</b> is on pace to pass its limit, and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div></section>
+  <p class="cap">"On pace to go over" is a projection, not a fact. It stays in the sentence and as the amber chip in the Budgets card, and it never creates a red row. Red means a limit has actually been passed.</p>
+
+  <div class="lab">5. Over plus first visit (or no stored baseline)</div>
+  <section class="ci" aria-label="Where you stand today"><div class="ci-row"><span class="since today">Today</span><p class="ci-text">Here is where you stand today: <b>$2,846 spent</b> this month, <b>1 budget is over</b>, and <b>net worth is $48,210</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div></section>
+  <p class="cap">The alert row has no baseline, because it describes the current month, not a change. It reads the same on a first visit as on any other.</p>
+
+  <div class="lab">6. Over plus the sentence still loading</div>
+  <section class="ci" aria-label="Check-in loading"><div class="ci-row" role="status" aria-label="Loading your check-in"><div class="sk" style="height:24px;width:92px;border-radius:99px"></div><div class="sk" style="height:16px;flex:1"></div></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div></section>
+  <p class="cap">The row is computed from the budgets response only, so it renders as soon as that arrives, even while the sentence waits on transactions or accounts. Nothing is reserved for it before then.</p>
+
+  <div class="lab">7. Over plus the sentence failed</div>
+  <section class="ci" aria-label="Check-in"><div class="ci-row"><div class="err" role="alert"><span class="eic" aria-hidden="true">!</span><p>We could not load your check-in.</p><button type="button">Try again</button></div></div>
+    <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div></section>
+  <p class="cap">Decision: the alert row still shows. A failure to build the sentence says nothing about whether a budget is over, and hiding the one piece of actionable information because a summary failed would be wrong. Only the Try again control belongs to the sentence.</p>
+
+  <div class="lab">8. Budgets request failed: no alert row</div>
+  <section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><p class="ci-text">You spent <b>$412</b> and <b>net worth is up $1,240</b>.</p><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button></div></section>
+  <p class="cap">If budgets cannot load, the app does not know whether any are over, so it shows no row and never "all clear". The Budgets card shows its own error with Retry, and the sentence drops the budget clause, as already approved.</p>
+
+  <div class="lab">9. Mobile, 390 wide: one over, and several over expanded</div>
+  <div class="phones">
+    <div class="phone"><section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button><p class="ci-text">You spent <b>$412</b>, <b>1 budget is over</b>, and <b>net worth is up $1,240</b>.</p></div>
+      <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><p><b>Entertainment</b> is $12 over its $100 budget.</p><a class="view" href="#">View budgets &#8250;</a></div></section></div>
+    <div class="phone"><section class="ci" aria-label="Check-in since your last visit"><div class="ci-row"><span class="since">Since Dec 11</span><button class="ci-more" type="button" aria-expanded="false">Details &#8964;</button><p class="ci-text">You spent <b>$1,136</b>, <b>3 budgets are over</b>, and <b>net worth is down $180</b>.</p></div>
+      <div class="al"><span class="ico" aria-hidden="true">!</span><span class="tagc">Over budget</span><button class="tg" type="button" aria-expanded="true" aria-controls="ol3">Hide</button><p><b>3 budgets</b> are over their limits.</p><ul id="ol3"><li>Entertainment<span>$12 over $100</span></li><li>Dining out<span>$31 over $260</span></li><li>Shopping<span>$20 over $150</span></li></ul><a class="view" href="#">View budgets &#8250;</a></div></section></div>
+  </div>
+  <p class="cap">On a phone the row stacks: icon and chip with Show or Hide on the first line, the sentence, the list, then a full-width View budgets link. The link keeps a 44px tall target.</p>
+
+  <div class="lab">Decisions and rules</div>
+  <div class="dec">
+    <h3>Yes, one slot: the alert lives in the check-in card</h3>
+    <p>The check-in card is already the first thing a returning user reads. Two separate surfaces for the same fact (a banner under the tiles and a clause in the sentence) split attention and duplicate the call to action, so the separate banner is removed and the red row takes its place inside the card. The red "Left in budgets" KPI tile stays; it is a number, not an alert.</p>
+    <p><b>Where I would push back:</b> the sentence still says "1 budget is over" above a row that says the same thing. I kept it because the sentence rules are approved and read well alone when the row is absent (for example when only the sentence is shown in an email or a future digest). If the repetition feels heavy on screen, the follow-up is to drop the over clause from the sentence when the row is showing. That is a small change, not a different design.</p>
+  </div>
+  <ul class="rules">
+    <li><b>State, not event.</b> The row is derived on every render from the current budget status, so it is never dismissible: no close button, no snooze, no "seen" flag, nothing stored in the browser or on the server. It disappears only when the data stops saying a budget is over (the limit is raised, a refund lands, or the month rolls over).</li>
+    <li><b>Trigger.</b> Any budget with status "over" (spent greater than its limit) in the current month. "On pace to go over" never triggers it.</li>
+    <li><b>Source.</b> The same <code>GET /api/budgets</code> response the Budgets card already uses (status, spent, limit per budget). No new endpoint, no migration, no new field.</li>
+    <li><b>Copy.</b> One over: "{Name} is ${over} over its ${limit} budget." Several: "{N} budgets are over their limits." Whole dollars. No em-dashes.</li>
+    <li><b>Accessibility.</b> The row is a plain group inside the check-in region, not a live region; it is read in order with the card. The icon is decorative (<code>aria-hidden</code>); the chip text carries the meaning. "View budgets" is a link to the Budgets tab; Show and Hide is a button with <code>aria-expanded</code> and <code>aria-controls</code>.</li>
+    <li><b>Contrast.</b> Chip text #B91C1C on #FEE2E2 5.3 to 1; body text ink on #FFF5F5 above 15 to 1; icon white on #B91C1C above 6 to 1; link lagoon ink on #FFF5F5 about 5.4 to 1.</li>
+    <li><b>Hidden when</b> no budgets exist, none are over, the budgets request is loading or failed, or there is no linked account (the check-in card itself is hidden then).</li>
+  </ul>
+
+  <aside class="key" aria-label="Design note: status palette">
+    <h3>Design note: status palette (not part of the app)</h3>
+    <div class="kg">
+      <div><div class="t">On track</div><span class="chip ok" style="margin:0">On track</span><div class="bar"><i style="width:48%"></i></div><p>Neutral chip, lagoon bar. The accent means progress, never "good". Text #3A3A3C on #F0F0F3, 10.0 to 1.</p></div>
+      <div><div class="t">Pace warning</div><span class="chip w" style="margin:0">On pace to go over</span><div class="bar"><i style="width:65%;background:var(--warn-bar)"></i></div><p>Amber. Text #92400E on #FEF3C7, 6.4 to 1. Bar #D97706 on white, 3.2 to 1. Never triggers the alert row.</p></div>
+      <div><div class="t">Over</div><span class="chip b" style="margin:0">Over by $48</span><div class="bar"><i style="width:100%;background:var(--bad-bar)"></i></div><p>Red plus a soft red row tint, and the only trigger for the alert row. Text #B91C1C on #FEE2E2, 5.3 to 1. Bar #DC2626 on white, 4.8 to 1.</p></div>
+      <div><div class="t">Positive change</div><span class="delta"><b aria-hidden="true">&#9650;</b> +$3,140 over 6 months</span><p>Ink text with a small lagoon arrow. No green. A negative change uses a gray down arrow, not red, so red keeps one meaning: over a limit. The check-in line says "down $180" in plain ink.</p></div>
+      <div><div class="t">Insight dots</div><p style="margin-top:0"><span class="swatch" style="background:var(--warn-bar)"></span>Needs attention<br><span class="swatch" style="background:#8e8e93"></span>Steady<br><span class="swatch" style="background:var(--acc-strong)"></span>New or informational</p></div>
+    </div>
+  </aside>
+</div>
+<script>
+(function(){
+  var b=document.getElementById('acctBtn'),m=document.getElementById('acctMenu');
+  function openMenu(){m.hidden=false;b.setAttribute('aria-expanded','true');m.querySelector('[role=menuitem]').focus()}
+  function closeMenu(r){m.hidden=true;b.setAttribute('aria-expanded','false');if(r)b.focus()}
+  b.addEventListener('click',function(){m.hidden?openMenu():closeMenu(true)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))closeMenu(false)});
+  document.addEventListener('keydown',function(e){if(m.hidden)return;if(e.key==='Escape')closeMenu(true);else if(e.key==='Tab')closeMenu(false)});
+  /* Show or Hide on the several-over list */
+  [].forEach.call(document.querySelectorAll('.al .tg'),function(t){
+    t.addEventListener('click',function(){
+      var l=document.getElementById(t.getAttribute('aria-controls')),open=t.getAttribute('aria-expanded')==='true';
+      l.hidden=open;t.setAttribute('aria-expanded',open?'false':'true');t.textContent=open?'Show':'Hide';
+    });
+  });
+})();
+</script>
+</body>
+</html>
