@@ -1,0 +1,98 @@
+package profile
+
+import (
+	"errors"
+	"fmt"
+)
+
+// ErrConsentRequired means profile answers were sent without personalization consent.
+var ErrConsentRequired = errors.New("profile: personalization consent is required to save profile answers")
+
+// ErrInvalidValue means a field holds a value outside its allowed list.
+var ErrInvalidValue = errors.New("profile: invalid value")
+
+// Update is a partial profile change. A nil field is left unchanged.
+type Update struct {
+	EmploymentStatus          *string
+	IncomeRange               *string
+	ReferralSource            *string
+	FinancialGoals            *[]string
+	AgeConsentPersonalization *bool
+}
+
+// Answers are the stored optional profile answers.
+type Answers struct {
+	EmploymentStatus string
+	IncomeRange      string
+	ReferralSource   string
+	FinancialGoals   []string
+}
+
+// HasAny reports whether at least one answer is stored.
+func (answers Answers) HasAny() bool {
+	return answers.EmploymentStatus != "" || answers.IncomeRange != "" ||
+		answers.ReferralSource != "" || len(answers.FinancialGoals) > 0
+}
+
+// Result is the full state to persist after a valid update.
+type Result struct {
+	Consent bool
+	Answers Answers
+}
+
+func (update Update) hasAnswers() bool {
+	return update.EmploymentStatus != nil || update.IncomeRange != nil ||
+		update.ReferralSource != nil || update.FinancialGoals != nil
+}
+
+// Validate merges update onto the stored state and checks every value. It returns an
+// error without a partial result, so callers store nothing on failure. Answers need
+// consent (sent in the same update or already stored); withdrawing consent clears them.
+func Validate(update Update, storedConsent bool, stored Answers) (Result, error) {
+	consent := storedConsent
+	if update.AgeConsentPersonalization != nil {
+		consent = *update.AgeConsentPersonalization
+	}
+
+	merged := stored
+	if update.EmploymentStatus != nil {
+		if !contains(EmploymentStatuses, *update.EmploymentStatus) {
+			return Result{}, fmt.Errorf("%w: employment_status", ErrInvalidValue)
+		}
+		merged.EmploymentStatus = *update.EmploymentStatus
+	}
+	if update.IncomeRange != nil {
+		if !contains(IncomeRanges, *update.IncomeRange) {
+			return Result{}, fmt.Errorf("%w: income_range", ErrInvalidValue)
+		}
+		merged.IncomeRange = *update.IncomeRange
+	}
+	if update.ReferralSource != nil {
+		if !contains(ReferralSources, *update.ReferralSource) {
+			return Result{}, fmt.Errorf("%w: referral_source", ErrInvalidValue)
+		}
+		merged.ReferralSource = *update.ReferralSource
+	}
+	if update.FinancialGoals != nil {
+		goals := *update.FinancialGoals
+		if len(goals) > MaxFinancialGoals {
+			return Result{}, fmt.Errorf("%w: financial_goals allows at most %d", ErrInvalidValue, MaxFinancialGoals)
+		}
+		seen := make(map[string]bool, len(goals))
+		for _, goal := range goals {
+			if !contains(FinancialGoals, goal) || seen[goal] {
+				return Result{}, fmt.Errorf("%w: financial_goals", ErrInvalidValue)
+			}
+			seen[goal] = true
+		}
+		merged.FinancialGoals = append([]string(nil), goals...)
+	}
+
+	if update.hasAnswers() && !consent {
+		return Result{}, ErrConsentRequired
+	}
+	if !consent {
+		merged = Answers{}
+	}
+	return Result{Consent: consent, Answers: merged}, nil
+}

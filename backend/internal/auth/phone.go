@@ -26,6 +26,8 @@ const FactorTypeSMS = "sms"
 const (
 	purposeSignup = "signup"
 	purposeLogin  = "login"
+	// purposeAddPhone verifies a number added from an authenticated session.
+	purposeAddPhone = "add_phone"
 )
 
 const (
@@ -58,6 +60,8 @@ var (
 	ErrNameRequired = errors.New("first and last name are required")
 	// ErrInvalidEmail means the email has no usable shape.
 	ErrInvalidEmail = errors.New("invalid email address")
+	// ErrPhoneAlreadyVerified means the account already has a verified phone.
+	ErrPhoneAlreadyVerified = errors.New("phone already verified")
 	// ErrSMSNotConfigured means no sender was installed on the service.
 	ErrSMSNotConfigured = errors.New("auth: sms sender not configured")
 )
@@ -461,4 +465,55 @@ func (service *Service) issueTokenResult(ctx context.Context, userID int) (*Toke
 		return nil, err
 	}
 	return &TokenResult{AccessToken: accessToken, RefreshToken: refreshToken, ExpiresIn: expiresIn, UserID: userID}, nil
+}
+
+// StartAddPhone texts a code to a new number for an authenticated user who has no verified
+// phone. The number is not stored on the account until VerifyAddPhone succeeds.
+func (service *Service) StartAddPhone(ctx context.Context, userID int, rawPhone string) (*PendingResult, error) {
+	user, err := repository.GetUserDetailsByID(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("auth: load user for add phone: %w", err)
+	}
+	if user == nil {
+		return nil, ErrInvalidChallenge
+	}
+	if user.PhoneVerifiedAt != nil {
+		return nil, ErrPhoneAlreadyVerified
+	}
+	normalized, err := phone.Normalize(rawPhone, defaultPhoneRegion)
+	if err != nil {
+		return nil, fmt.Errorf("auth: phone: %w", err)
+	}
+	if err := service.sendCode(ctx, userID, normalized.E164, purposeAddPhone); err != nil {
+		return nil, err
+	}
+	pending := service.pendingResult(userID, normalized.E164, purposeAddPhone, normalized.VoIP, resendCooldown)
+	pending.ChallengeToken = ""
+	return pending, nil
+}
+
+// VerifyAddPhone checks the code sent by StartAddPhone for the same number and, on success,
+// stores the number as the account's verified phone. A code works once.
+func (service *Service) VerifyAddPhone(ctx context.Context, userID int, rawPhone, code string) error {
+	user, err := repository.GetUserDetailsByID(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("auth: load user for add phone: %w", err)
+	}
+	if user == nil {
+		return ErrInvalidCode
+	}
+	if user.PhoneVerifiedAt != nil {
+		return ErrPhoneAlreadyVerified
+	}
+	normalized, err := phone.Normalize(rawPhone, defaultPhoneRegion)
+	if err != nil {
+		return ErrInvalidCode
+	}
+	if err := service.checkCode(ctx, userID, normalized.E164, purposeAddPhone, code); err != nil {
+		return err
+	}
+	if err := repository.SetVerifiedUserPhone(ctx, userID, normalized.E164, service.currentTime()); err != nil {
+		return fmt.Errorf("auth: store verified phone: %w", err)
+	}
+	return nil
 }

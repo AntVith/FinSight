@@ -308,6 +308,63 @@ func IncrementProfilePromptSkip(ctx context.Context, userID int) (int, error) {
 	return skips, nil
 }
 
+// SetVerifiedUserPhone stores a phone and marks it verified in one statement, so an
+// abandoned add-phone flow never leaves an unverified number on the account.
+func SetVerifiedUserPhone(ctx context.Context, userID int, phoneE164 string, verifiedAt time.Time) error {
+	if _, err := db.DB.ExecContext(ctx, `
+		UPDATE finsight.users
+		SET phone_e164 = $2, phone_verified_at = $3, updated_at = NOW()
+		WHERE id = $1
+	`, userID, phoneE164, verifiedAt); err != nil {
+		return fmt.Errorf("repository: set verified user phone: %w", err)
+	}
+	return nil
+}
+
+// ProfileState is the full consent and answers state written by SaveProfileState.
+type ProfileState struct {
+	AgeConsentPersonalization bool
+	EmploymentStatus          string
+	IncomeRange               string
+	ReferralSource            string
+	FinancialGoals            []string
+}
+
+// SaveProfileState writes consent and all profile answers in one statement. Empty values
+// are stored as NULL, so callers pass the merged final state.
+func SaveProfileState(ctx context.Context, userID int, state ProfileState) error {
+	if _, err := db.DB.ExecContext(ctx, `
+		UPDATE finsight.users
+		SET age_consent_personalization = $2,
+		    employment_status = NULLIF($3, ''),
+		    income_range = NULLIF($4, ''),
+		    referral_source = NULLIF($5, ''),
+		    financial_goals = $6,
+		    updated_at = NOW()
+		WHERE id = $1
+	`, userID, state.AgeConsentPersonalization, state.EmploymentStatus, state.IncomeRange,
+		state.ReferralSource, pq.Array(state.FinancialGoals)); err != nil {
+		return fmt.Errorf("repository: save profile state: %w", err)
+	}
+	return nil
+}
+
+// IncrementProfilePromptSkipCapped counts one dismissal of the profile modal, never
+// exceeding maxSkips, and returns the stored total.
+func IncrementProfilePromptSkipCapped(ctx context.Context, userID, maxSkips int) (int, error) {
+	var skips int
+	err := db.DB.QueryRowContext(ctx, `
+		UPDATE finsight.users
+		SET profile_prompt_skip_count = LEAST(profile_prompt_skip_count + 1, $2), updated_at = NOW()
+		WHERE id = $1
+		RETURNING profile_prompt_skip_count
+	`, userID, maxSkips).Scan(&skips)
+	if err != nil {
+		return 0, fmt.Errorf("repository: increment capped profile prompt skip: %w", err)
+	}
+	return skips, nil
+}
+
 // DeleteStaleUnverifiedSignups removes pending signups older than maxAge whose phone was
 // never verified. Age is measured by the database clock because users.created_at is a zoneless timestamp. Only rows created through signup (terms accepted) with no issued session are
 // touched, so legacy users who later add an unverified phone are never deleted.
