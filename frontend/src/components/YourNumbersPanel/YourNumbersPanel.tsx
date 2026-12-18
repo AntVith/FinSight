@@ -96,7 +96,9 @@ export const YourNumbersPanel = () => {
           <p className="text-sm text-slate-600">
             {isReal
               ? 'Here is how your average monthly spending compares with a 50/30/20 split. Targets are approximate and based on your income range.'
-              : 'Sample figures for a $5,000 monthly income. Link an account and add your income range to see your own.'}
+              : split
+                ? 'Sample figures for a $5,000 monthly income. Link an account to see your own.'
+                : 'Sample figures for a $5,000 monthly income. Link an account and add your income range to see your own.'}
           </p>
           {!isReal && (
             <p className="text-sm font-medium text-slate-700">Sample figures, not your data</p>
@@ -109,8 +111,8 @@ export const YourNumbersPanel = () => {
           <p className="text-sm text-slate-700">Runway: {runwayText(figures.runway)}</p>
           <p className="text-xs text-slate-500">
             Needs covers {formatCategoryName('RENT_AND_UTILITIES')}, {formatCategoryName('FOOD_AND_DRINK')},{' '}
-            {formatCategoryName('TRANSPORTATION')}, {formatCategoryName('MEDICAL')} and similar. Everything else
-            counts as wants. Runway uses checking and savings balances.
+            {formatCategoryName('TRANSPORTATION')}, {formatCategoryName('MEDICAL')}. Dining out counts as needs
+            under {formatCategoryName('FOOD_AND_DRINK')}. Everything else counts as wants. Runway uses checking and savings balances.
           </p>
           {!split && (
             <Link to="/dashboard/learn#about-you" className="text-sm text-emerald-700 underline">

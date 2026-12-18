@@ -21,6 +21,9 @@ const renderLearn = (overrides: Partial<LearnContextValue> = {}, path = '/') =>
     </MemoryRouter>,
   )
 
+const lessonLinks = (): HTMLElement[] =>
+  screen.getAllByRole('link').filter((link) => (link.getAttribute('href') ?? '').startsWith('/dashboard/learn/'))
+
 const trackTitles = (name: string): string[] =>
   within(screen.getByRole('region', { name }))
     .getAllByRole('link')
@@ -52,7 +55,7 @@ describe('DashboardLearn', () => {
 
   it('renders every lesson grouped by track with the disclaimer', () => {
     renderLearn()
-    expect(screen.getAllByRole('link')).toHaveLength(lessons.length)
+    expect(lessonLinks()).toHaveLength(lessons.length)
     expect(screen.getByRole('region', { name: 'Money foundations' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Taxes and programs' })).toBeInTheDocument()
     expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
@@ -88,7 +91,7 @@ describe('DashboardLearn', () => {
   it('shows a retryable error without hiding lessons', () => {
     renderLearn({ status: 'error' })
     expect(screen.getByRole('alert')).toHaveTextContent('You can still read every lesson')
-    expect(screen.getAllByRole('link')).toHaveLength(lessons.length)
+    expect(lessonLinks()).toHaveLength(lessons.length)
   })
 
   it('shows save errors and the about you prompts', () => {

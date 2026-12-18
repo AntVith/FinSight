@@ -62,7 +62,17 @@ describe('YourNumbersPanel', () => {
     expect(screen.getByRole('link', { name: /add your income/i })).toHaveAttribute('href', '/dashboard/learn#about-you')
   })
 
-  it('shows real figures and runway, calling only the three allowed endpoints', async () => {
+  it('asks to link an account, not to add income, when a band is set but no data exists', async () => {
+    vi.mocked(client.fetchAccounts).mockResolvedValue([])
+    vi.mocked(client.fetchInsightTrends).mockResolvedValue({ months: [] })
+    renderPanel('4k_6k')
+    expect(await screen.findByText('Sample figures, not your data')).toBeInTheDocument()
+    expect(screen.getByText(/Link an account to see your own/)).toBeInTheDocument()
+    expect(screen.queryByText(/add your income range/)).toBeNull()
+    expect(screen.getByText(/Dining out counts as needs/)).toBeInTheDocument()
+  })
+
+  it('shows real figures and runway, calling only accounts and trends (a subset of the approved reads)', async () => {
     vi.mocked(client.fetchAccounts).mockResolvedValue([account('depository', 8000), account('credit', 500)])
     vi.mocked(client.fetchInsightTrends).mockResolvedValue(trends(2000, 2000))
     renderPanel('4k_6k')
