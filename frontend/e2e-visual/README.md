@@ -18,7 +18,7 @@ Setup: `npm ci` is enough; `playwright` has no install script and downloads no b
 
 ## Add a scenario
 
-Append to `baseScenarios` in `scenarios.mjs`: `{ name, path, data, before(page), after(page), viewports, theme }`. `data` overrides `buildScenarioData()` in `fixtures.mjs` (`empty`, `delayMs`, `errors`, `rateLimitSync`, or any dataset key). Set `expectConsoleErrors` for scenarios that force API errors and `allowPending` for loading states. New endpoints go in `resolveApiCall`.
+Append to `baseScenarios` in `scenarios.mjs`: `{ name, path, data, before(page), after(page), viewports, theme }`. `data` overrides `buildScenarioData()` in `fixtures.mjs` (`empty`, `delayMs`, `errors`, `rateLimitSync`, or any dataset key). Landing scenarios scroll to a section and set `viewportOnly` to capture just the viewport; `landing-demo-off` blanks the demo credentials in the served AuthContext module. Set `expectConsoleErrors` for scenarios that force API errors and `allowPending` for loading states. New endpoints go in `resolveApiCall`.
 
 ## Guardrails
 

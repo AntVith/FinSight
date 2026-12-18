@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { AccountMenu } from '../AccountMenu/AccountMenu'
+import { MD_AND_UP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 import { MobileNavSheet } from '../MobileNavSheet/MobileNavSheet'
 import type { MobileNavItem } from '../MobileNavSheet/MobileNavSheet'
 
@@ -11,9 +12,6 @@ interface NavbarShellSurfaceProperties {
   onToggleAppearance: () => void
   authenticatedUserMailbox?: string | null
   onTerminateSessionClicked?: () => void
-  sandboxDemoShortcutEnabled?: boolean
-  sandboxDemoBusy?: boolean
-  onSandboxDemoShortcutTriggered?: () => void
 }
 
 const BrandSparklineGlyph = () => (
@@ -117,11 +115,9 @@ export const Navbar = ({
   onToggleAppearance,
   authenticatedUserMailbox,
   onTerminateSessionClicked,
-  sandboxDemoShortcutEnabled = false,
-  sandboxDemoBusy = false,
-  onSandboxDemoShortcutTriggered,
 }: NavbarShellSurfaceProperties) => {
   // One overlay at a time: the account menu and the mobile sheet share this slot.
+  const isDesktopViewport = useMediaQuery(MD_AND_UP_QUERY, true)
   const [activeOverlay, setActiveOverlay] = useState<OverlayKind | null>(null)
   const overlayOpenChangeHandler = (kind: OverlayKind) => (open: boolean) =>
     setActiveOverlay((current) => (open ? kind : current === kind ? null : current))
@@ -145,37 +141,24 @@ export const Navbar = ({
         <div className="flex items-center gap-2">
           {presentationVariant === 'marketing' && (
             <>
-              {sandboxDemoShortcutEnabled && onSandboxDemoShortcutTriggered && (
-                <button
-                  type="button"
-                  onClick={() => void onSandboxDemoShortcutTriggered()}
-                  disabled={sandboxDemoBusy}
-                  className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gradient-to-r from-brand-600 to-brand-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-55 transition"
-                >
-                  {sandboxDemoBusy ? (
-                    <>
-                      <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Entering…
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-white/85 animate-pulse" />
-                      Demo user
-                    </>
-                  )}
-                </button>
+              {isDesktopViewport && (
+                <nav aria-label="Primary" className="flex items-center gap-1">
+                  {marketingSheetItems.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="text-sm font-medium text-gray-600 dark:text-gray-300 px-3 py-2 rounded-lg hover:text-gray-950 dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-brand-600"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
               )}
               <Link
-                to="/login"
-                className="hidden md:inline-flex text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                Log in
-              </Link>
-              <Link
                 to="/register"
-                className="text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gray-950 dark:text-gray-950 dark:bg-white ring-1 ring-black/5 dark:ring-white/15 hover:brightness-110 transition"
+                className="text-sm font-semibold rounded-full px-4 py-2 text-white bg-brand-600 dark:bg-brand-400 dark:text-on-accent-dark hover:brightness-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
-                Sign up
+                Get started
               </Link>
             </>
           )}

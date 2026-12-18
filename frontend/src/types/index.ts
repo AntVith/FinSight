@@ -164,6 +164,43 @@ export interface InsightTrends {
   months: InsightTrendMonth[]
 }
 
+/** Illustrative account row shown in the landing hero visual; never fetched. */
+export interface LandingSampleAccount {
+  name: string
+  balance: number
+}
+
+export type LandingAccountGroupId = 'cash' | 'investments' | 'credit' | 'loans'
+
+/** A labeled group of sample accounts; liabilities are subtracted from net worth. */
+export interface LandingAccountGroup {
+  id: LandingAccountGroupId
+  label: string
+  kind: 'asset' | 'liability'
+  accounts: LandingSampleAccount[]
+}
+
+export type LandingTourStepId = 'connect' | 'plan' | 'search' | 'grow' | 'understand'
+
+export interface LandingTourStep {
+  id: LandingTourStepId
+  title: string
+  description: string
+}
+
+export type LandingBudgetStatus = 'ok' | 'warn' | 'over'
+
+/** One budget row in the landing product shot. */
+export interface LandingShotBudget {
+  label: string
+  /** Printed amounts, for example "$412 / $600". Empty when a status chip carries the row. */
+  amounts: string
+  percent: number
+  status: LandingBudgetStatus
+  /** Text label for any row that is not simply on track. */
+  chip?: string
+}
+
 /** Range choices for the derived net worth history. */
 export type NetWorthRange = '3M' | '6M' | '1Y'
 
