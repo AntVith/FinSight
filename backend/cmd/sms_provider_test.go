@@ -11,8 +11,20 @@ func envFrom(values map[string]string) func(string) string {
 	return func(key string) string { return values[key] }
 }
 
-func TestSMSProviderDefaultsToFake(t *testing.T) {
-	for _, raw := range []string{"", " FAKE "} {
+func TestSMSProviderUnsetFailsBoot(t *testing.T) {
+	for _, env := range []map[string]string{{}, {"SMS_PROVIDER": ""}, {"SMS_PROVIDER": "  "}} {
+		sender, _, err := newSMSSenderFromEnv(envFrom(env))
+		if err == nil || sender != nil {
+			t.Fatalf("unset SMS_PROVIDER must fail without falling back to the fake, env %v", env)
+		}
+		if !strings.Contains(err.Error(), "SMS_PROVIDER") || !strings.Contains(err.Error(), "fake") || !strings.Contains(err.Error(), "twilio") {
+			t.Fatalf("error should name the variable and allowed values: %v", err)
+		}
+	}
+}
+
+func TestSMSProviderExplicitFake(t *testing.T) {
+	for _, raw := range []string{"fake", " FAKE "} {
 		sender, name, err := newSMSSenderFromEnv(envFrom(map[string]string{"SMS_PROVIDER": raw}))
 		if err != nil || name != "fake" {
 			t.Fatalf("SMS_PROVIDER=%q: name %q err %v", raw, name, err)

@@ -13,14 +13,15 @@ const (
 	smsProviderTwilio = "twilio"
 )
 
-// newSMSSenderFromEnv picks the SMS sender from SMS_PROVIDER (default fake) and returns the
-// provider name for logging. Twilio needs all three TWILIO_* variables and fails loudly when
-// any is missing or the provider name is unknown, so the fake is never used by accident.
+// newSMSSenderFromEnv picks the SMS sender from SMS_PROVIDER and returns the provider name for
+// logging. SMS_PROVIDER has no default: unset or empty fails loudly so the fake (which delivers
+// nothing) is only ever chosen explicitly. Twilio needs all three TWILIO_* variables and fails
+// when any is missing or the provider name is unknown.
 // Error text names variables only, never their values.
 func newSMSSenderFromEnv(getenv func(string) string) (sms.SMSSender, string, error) {
 	provider := strings.ToLower(strings.TrimSpace(getenv("SMS_PROVIDER")))
 	if provider == "" {
-		provider = smsProviderFake
+		return nil, "", fmt.Errorf("SMS_PROVIDER is required: set it to %q or %q", smsProviderFake, smsProviderTwilio)
 	}
 
 	switch provider {
