@@ -45,3 +45,7 @@ git status --short -> out/ not listed (ignored)
 
 ## Suggested next step
 - Fix the sub-nav overflow in a separate src change, then shots should go green.
+
+## Feedback round 1 (fix commit 7ede9af)
+1. Port probe (127.0.0.1 and ::1) before spawn, fails fast; alive check after readiness. 2. --port / SHOTS_PORT. 3. SIGTERM then SIGKILL on our process group after 3s. 4. Budgets derived from the ledger (new test asserts food spent equals ledger). 5, 6. Comment and test title fixed. 7. Lockfile has no install script for playwright, so SKIP env is not needed; README corrected.
+Commands: lint pass; tsc -b pass; npm test pass (234); npm run build pass (0 errors); with a throwaway listener on 5199: npm run shots exited 1 in 0.46s with "port 5199 is already in use"; after killing only that listener, shots --only budgets ran (1280 ok, 390 overflow finding unchanged).
