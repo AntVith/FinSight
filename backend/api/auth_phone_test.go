@@ -250,8 +250,8 @@ func TestVerifyPhoneIssuesTokensOnceWithGenericFailures(t *testing.T) {
 	wrong := h.post("/api/auth/verify-phone", fmt.Sprintf(`{"challenge_token":%q,"code":%q}`, challenge, wrongCode))
 	forged := h.post("/api/auth/verify-phone", fmt.Sprintf(`{"challenge_token":"forged.token","code":%q}`, code))
 	for _, rejected := range []*httptest.ResponseRecorder{wrong, forged} {
-		if rejected.Code != http.StatusUnauthorized || errorMessage(t, rejected) != "That code is not correct or has expired." {
-			t.Fatalf("expected the generic 401, got %d %s", rejected.Code, rejected.Body.String())
+		if rejected.Code != http.StatusBadRequest || errorMessage(t, rejected) != "That code is not correct or has expired." {
+			t.Fatalf("expected the generic 400, got %d %s", rejected.Code, rejected.Body.String())
 		}
 	}
 	if wrong.Body.String() != forged.Body.String() {
@@ -268,7 +268,7 @@ func TestVerifyPhoneIssuesTokensOnceWithGenericFailures(t *testing.T) {
 		t.Fatalf("unexpected envelope: %+v", envelope)
 	}
 	reused := h.post("/api/auth/verify-phone", fmt.Sprintf(`{"challenge_token":%q,"code":%q}`, challenge, code))
-	if reused.Code != http.StatusUnauthorized {
+	if reused.Code != http.StatusBadRequest {
 		t.Fatalf("a code must work once, got %d", reused.Code)
 	}
 	if blank := h.post("/api/auth/verify-phone", `{"challenge_token":"x"}`); blank.Code != http.StatusBadRequest {
@@ -310,7 +310,7 @@ func TestLoginChallengeFlow(t *testing.T) {
 	if envelope.Status != "authenticated" || envelope.AccessToken == "" || envelope.User.Email != email {
 		t.Fatalf("unexpected envelope: %+v", envelope)
 	}
-	if signupVerify := h.post("/api/auth/verify-phone", fmt.Sprintf(`{"challenge_token":%q,"code":"123456"}`, challenge)); signupVerify.Code != http.StatusUnauthorized {
+	if signupVerify := h.post("/api/auth/verify-phone", fmt.Sprintf(`{"challenge_token":%q,"code":"123456"}`, challenge)); signupVerify.Code != http.StatusBadRequest {
 		t.Fatalf("a login challenge must not complete signup, got %d", signupVerify.Code)
 	}
 }
@@ -397,8 +397,8 @@ func TestResendCooldownAndPerChallengeLimit(t *testing.T) {
 	if limited.Code != http.StatusTooManyRequests || limited.Header().Get("Retry-After") != "3600" {
 		t.Fatalf("expected the per-challenge hourly limit, got %d %q", limited.Code, limited.Header().Get("Retry-After"))
 	}
-	if forged := h.post("/api/auth/resend-code", `{"challenge_token":"forged.token"}`); forged.Code != http.StatusUnauthorized {
-		t.Fatalf("forged challenge should be 401, got %d", forged.Code)
+	if forged := h.post("/api/auth/resend-code", `{"challenge_token":"forged.token"}`); forged.Code != http.StatusBadRequest || errorMessage(t, forged) != "That code is not correct or has expired." {
+		t.Fatalf("forged challenge should be the generic 400, got %d %s", forged.Code, forged.Body.String())
 	}
 }
 
@@ -557,6 +557,29 @@ func TestWriteChallengeFlowErrorMapping(t *testing.T) {
 		if errorMessage(t, recorder) != want {
 			t.Fatalf("%s: expected %q, got %s", operation, want, recorder.Body.String())
 		}
+	}
+}
+
+func TestWriteSignupCodeErrorMapping(t *testing.T) {
+	cases := []struct {
+		name       string
+		err        error
+		wantStatus int
+		wantMsg    string
+	}{
+		{"invalid code", finsightAuth.ErrInvalidCode, http.StatusBadRequest, "That code is not correct or has expired."},
+		{"wrapped invalid challenge", fmt.Errorf("auth: %w", finsightAuth.ErrInvalidChallenge), http.StatusBadRequest, "That code is not correct or has expired."},
+		{"invalid credentials stay 401", finsightAuth.ErrInvalidCredentials, http.StatusUnauthorized, "Invalid email or password"},
+		{"unexpected stays 500", errors.New("db down"), http.StatusInternalServerError, "verification failed"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			recorder := httptest.NewRecorder()
+			writeSignupCodeError(recorder, "auth verify phone", tc.err)
+			if recorder.Code != tc.wantStatus || errorMessage(t, recorder) != tc.wantMsg {
+				t.Fatalf("got %d %s", recorder.Code, recorder.Body.String())
+			}
+		})
 	}
 }
 

@@ -150,6 +150,16 @@ func writeChallengeFlowError(responseWriter http.ResponseWriter, operation strin
 	}
 }
 
+// writeSignupCodeError answers a signup-flow code failure. A wrong code is 400, not 401, because
+// the client's 401 interceptor would otherwise try a token refresh and redirect to login.
+func writeSignupCodeError(responseWriter http.ResponseWriter, operation string, err error) {
+	if errors.Is(err, finsightAuth.ErrInvalidCode) || errors.Is(err, finsightAuth.ErrInvalidChallenge) {
+		writeError(responseWriter, http.StatusBadRequest, invalidCodeMessage)
+		return
+	}
+	writeChallengeFlowError(responseWriter, operation, err)
+}
+
 func operationFailureMessage(operation string) string {
 	switch operation {
 	case "auth register":
@@ -273,7 +283,11 @@ func authVerifyCodePOST(operation string, verify func(ctx context.Context, chall
 
 		tokens, err := verify(request.Context(), decoded.ChallengeToken, decoded.Code)
 		if err != nil {
-			writeChallengeFlowError(responseWriter, operation, err)
+			if operation == "auth verify phone" {
+				writeSignupCodeError(responseWriter, operation, err)
+			} else {
+				writeChallengeFlowError(responseWriter, operation, err)
+			}
 			return
 		}
 		writeTokenEnvelope(responseWriter, request, operation, tokens)
@@ -312,7 +326,7 @@ func authResendCodePOST(authService *finsightAuth.Service) http.HandlerFunc {
 
 		pending, err := authService.ResendCode(request.Context(), decoded.ChallengeToken)
 		if err != nil {
-			writeChallengeFlowError(responseWriter, "auth resend code", err)
+			writeSignupCodeError(responseWriter, "auth resend code", err)
 			return
 		}
 		writeJSON(responseWriter, http.StatusOK, newChallengeEnvelope(pending))
