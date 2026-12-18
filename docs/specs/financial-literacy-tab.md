@@ -37,7 +37,7 @@ Trust and freshness (no lawyer or CPA review at launch)
 - Fields: `monthly_income_band` (nullable enum chosen by the user: `under_2k`, `2k_4k`, `4k_6k`, `6k_9k`, `9k_plus`), `has_children` (boolean), `has_student_loans` (boolean). No number or ages of children.
 - Income is stored as a band, not an exact amount, which limits sensitivity. The server validates the value against the enum and rejects anything else. The band is nullable, deletable, never logged, never sent to Claude or any third party, and not shown outside the user's own session. The panel uses the band midpoint and labels results "approximate".
 - All values are user-declared, never inferred from Plaid or transactions. Income is sensitive financial data, so storing it was approved by the human with migration 006.
-- CTAs in the Learn tab: "Add your income to get the most out of Learn", "Tell us if you have children to see Trump account lessons first", "Tell us if you have student loans to see loan-related tips". Once answered, each CTA becomes an "Edit" link plus "Remove". Copy never states eligibility.
+- CTAs in the Learn tab: "Add your income to get the most out of Learn", "Do you have children?", "Do you have student loans?". Once answered, each CTA becomes an "Edit" link plus "Remove". Copy never states eligibility.
 
 Server-side state (migration 006: HUMAN GATE, APPROVED by the human)
 - Append-only idempotent migration in schema `finsight`: `learn_progress` (`user_id`, `lesson_id`, `completed_at`, unique per user and lesson, `ON DELETE CASCADE`) and `learn_profile` (`user_id` primary key, nullable `monthly_income_band`, `has_children`, `has_student_loans`, `updated_at`, cascade on user delete). Nothing else is stored.
