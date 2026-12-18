@@ -110,7 +110,7 @@ export const BudgetForm = ({
           <button
             type="submit"
             disabled={saveBusy || (!editingCategory && availableCategories.length === 0)}
-            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 text-white text-sm font-semibold disabled:opacity-60"
+            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold disabled:opacity-60"
           >
             {saveBusy ? 'Saving…' : 'Save budget'}
           </button>

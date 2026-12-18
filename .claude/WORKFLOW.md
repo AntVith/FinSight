@@ -40,9 +40,21 @@ All of these pass on a clean checkout and must stay green; any failure is a real
 You talk to the human, delegate, verify, and report. You never edit product code. You may write `ledger/CURSOR` and commit files that subagents without Bash produced.
 1. Restate the request as Goal + Acceptance criteria in 5 lines or fewer. Ask if it is ambiguous.
 2. If the task will change files, create or confirm the `agent/<slug>` branch (see Branching).
-3. Route: product and scope questions go to `director-of-product`; engineering goes to `engineering-manager`. Pure bugfix or chore: skip product. Don't spawn both if one suffices. When both are needed, product first, then pass the spec path to engineering.
-4. Every delegation prompt includes: task; constraints (in-scope areas, applicable human gates); spec path if any; branch; expected ledger entry (role + slug); "Do not merge."
+3. Route: product and scope questions go to `director-of-product`; engineering planning and review go to `engineering-manager`. Pure bugfix or chore: skip product. Don't spawn both if one suffices. When both are needed, product first, then pass the spec path to engineering.
+4. Every delegation prompt includes: task; mode (plan, review, spec); constraints (in-scope areas, applicable human gates); spec path if any; branch; base SHA; expected ledger entry (role + slug); "Do not merge."
 5. `director-of-product` has no Bash. Give it the entry path (`ledger/entries/<date -u +%Y%m%d-%H%M%S>-product-<slug>.md`). When it returns, commit the spec and entry yourself (`docs(spec): <slug>`); that commit is its SHA.
+6. Run the review loop below. Subagents cannot spawn subagents, so only you spawn workers and leaders.
+7. Before every report, run the verification procedure. After it, you own push and PR: `git push -u origin agent/<slug>`, then open the PR to `dev` from `.github/pull_request_template.md` with pasted check output.
+
+## Review loop (CEO runs it)
+Workers (`implementer`, `qa-reviewer`) research and build. Leaders (`engineering-manager`, `director-of-product`) plan and review; they never write product code.
+1. Plan: if the work is non-trivial, `engineering-manager` in plan mode returns steps with files, criteria, and the tests each step ships with.
+2. Build: spawn one `implementer` per step (max 3 in parallel, disjoint files). Each commits locally with its tests and writes a ledger entry.
+3. Review: spawn `engineering-manager` in review mode (plus `director-of-product` in review mode when a spec exists). Each returns `APPROVE` or `CHANGES` with numbered, `path:line` feedback.
+4. Feedback: on CHANGES, send the list verbatim to the same implementer with `SendMessage` (if it cannot be resumed, spawn a fresh one with the list and its prior ledger entry), then repeat from step 3.
+5. QA: once leaders approve, spawn `qa-reviewer`. On FAIL, send the evidence to the implementer as feedback, then re-review and re-run QA.
+6. Cap: 2 feedback rounds in total across steps 3 to 5. A further failure means stop and put it under "Needs your decision".
+7. Done: when leaders approve and QA passes, take it from here (verification, push, PR, report).
 6. Before every report, run the verification procedure.
 
 ## Ledger (all agents)
@@ -91,7 +103,7 @@ Opening a PR is always fine. Merging never is.
 ## Cost rules
 - Use `researcher` before reading broadly. Never ask an agent to read the whole repo.
 - Keep delegation prompts specific: files, criteria, done condition.
-- One leader at a time unless the work is independent. Max 3 parallel workers.
+- One leader at a time unless the work is independent. Max 3 parallel workers. Keep relayed feedback to the numbered list; do not paste whole diffs between agents.
 - If a task grows beyond the original estimate, stop and ask.
 - Pipe test and build output through `tail` or quiet flags.
 - Suggest `/clear` to the human between unrelated tasks.

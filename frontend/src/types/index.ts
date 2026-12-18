@@ -163,3 +163,127 @@ export interface InsightTrendMonth {
 export interface InsightTrends {
   months: InsightTrendMonth[]
 }
+
+/** Illustrative account row shown in the landing hero visual; never fetched. */
+export interface LandingSampleAccount {
+  name: string
+  balance: number
+}
+
+export type LandingAccountGroupId = 'cash' | 'investments' | 'credit' | 'loans'
+
+/** A labeled group of sample accounts; liabilities are subtracted from net worth. */
+export interface LandingAccountGroup {
+  id: LandingAccountGroupId
+  label: string
+  kind: 'asset' | 'liability'
+  accounts: LandingSampleAccount[]
+}
+
+export type LandingTourStepId = 'connect' | 'plan' | 'search' | 'grow' | 'understand'
+
+export interface LandingTourStep {
+  id: LandingTourStepId
+  title: string
+  description: string
+}
+
+export type LandingBudgetStatus = 'ok' | 'warn' | 'over'
+
+/** One budget row in the landing product shot. */
+export interface LandingShotBudget {
+  label: string
+  /** Printed amounts, for example "$412 / $600". Empty when a status chip carries the row. */
+  amounts: string
+  percent: number
+  status: LandingBudgetStatus
+  /** Text label for any row that is not simply on track. */
+  chip?: string
+}
+
+/** Range choices for the derived net worth history. */
+export type NetWorthRange = '3M' | '6M' | '1Y'
+
+export interface NetWorthPoint {
+  /** Local calendar day, YYYY-MM-DD. */
+  date: string
+  value: number
+}
+
+export interface NetWorthSummary {
+  assets: number
+  liabilities: number
+  netWorth: number
+}
+
+export interface NetWorthSeries {
+  range: NetWorthRange
+  points: NetWorthPoint[]
+  currentNetWorth: number
+  /** Current minus the first point; null when fewer than two points exist. */
+  delta: number | null
+  /** False when the synced history is too short to draw a line. */
+  hasEnoughHistory: boolean
+}
+
+export type CheckInBudgetStatus = 'over' | 'warning' | 'ok'
+
+export interface CheckInParts {
+  /** "Since Dec 11" or "Today". */
+  label: string
+  isFirstVisit: boolean
+  /** Null when no clause could be built. */
+  sentence: string | null
+  /** Settled spending: since the baseline, or this month on a first visit. */
+  spentAmount: number | null
+  budgetStatus: CheckInBudgetStatus | null
+  overCategories: string[]
+  warningCategories: string[]
+  /** Net worth change since the baseline; null when history is too short. */
+  netWorthDelta: number | null
+  netWorthCurrent: number | null
+}
+
+export interface OverBudgetAlertRow {
+  category: string
+  overBy: number
+  limit: number
+  text: string
+}
+
+export interface OverBudgetAlert {
+  count: number
+  sentence: string
+  rows: OverBudgetAlertRow[]
+  /** Rows beyond the display cap; the UI renders "and N more". */
+  hiddenCount: number
+}
+
+export interface OverviewKpis {
+  cash: number
+  cashAccountCount: number
+  /** Settled outflows dated in the current month. */
+  spentThisMonth: number
+  /** Linear month-end projection of `spentThisMonth`. */
+  projectedMonthEnd: number
+  /** Total budget limits minus total spent, floored at zero; null when there are no budgets. */
+  leftInBudgets: number | null
+  budgetedLimitTotal: number
+  daysLeftInMonth: number
+  overBudgetCount: number
+  creditOwed: number
+  creditCardCount: number
+}
+
+export interface SpendingMonthBar {
+  monthKey: string
+  /** Short month name, for example "Dec". */
+  label: string
+  /** Long month name, for the drill-in heading. */
+  longLabel: string
+  total: number
+  isCurrent: boolean
+  /** Month-end projection; null for past months. */
+  projected: number | null
+  categories: InsightTrendCategory[]
+}

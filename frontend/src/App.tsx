@@ -1,7 +1,6 @@
-import { useCallback, useContext, useState } from 'react'
+import { useCallback, useContext } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
-import { DashboardSubNav } from './components/DashboardSubNav/DashboardSubNav'
 import { Navbar } from './components/Navbar/Navbar'
 import { RequireAuthenticatedRouteBoundary } from './components/RequireAuth/RequireAuth'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary/RouteErrorBoundary'
@@ -33,27 +32,11 @@ export const AppRoutesTree = () => {
   const {
     authenticatedUser,
     signOutAndClearStoredSession,
-    enterDemoSandboxSession,
-    demoCredentialsConfiguredOnBuild,
   } = useAuthenticatedSession()
-
-  const [marketingSandboxShortcutBusy, setMarketingSandboxShortcutBusy] = useState(false)
 
   const presentationVariant = marketingPathnameCollection.has(locationPathname)
     ? 'marketing'
     : 'application'
-
-  const handleMarketingSandboxShortcut = useCallback(async () => {
-    setMarketingSandboxShortcutBusy(true)
-    try {
-      await enterDemoSandboxSession()
-      navigate('/dashboard', { replace: true })
-    } catch {
-      window.alert('Demo login failed. Try signing in manually.')
-    } finally {
-      setMarketingSandboxShortcutBusy(false)
-    }
-  }, [enterDemoSandboxSession, navigate])
 
   const handleTerminateApplicationSession = useCallback(async () => {
     // Navigate first so RequireAuth unmounts before authenticatedUser becomes null.
@@ -72,13 +55,7 @@ export const AppRoutesTree = () => {
           onTerminateSessionClicked={
             presentationVariant === 'application' ? handleTerminateApplicationSession : undefined
           }
-          sandboxDemoShortcutEnabled={demoCredentialsConfiguredOnBuild}
-          sandboxDemoBusy={marketingSandboxShortcutBusy}
-          onSandboxDemoShortcutTriggered={
-            presentationVariant === 'marketing' ? handleMarketingSandboxShortcut : undefined
-          }
         />
-        {locationPathname.startsWith('/dashboard') && <DashboardSubNav />}
       </div>
       <RouteErrorBoundary>
         <Routes>

@@ -10,9 +10,9 @@ interface Props {
 }
 
 const barColors: Record<BudgetStatus, string> = {
-  ok: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  over: 'bg-red-500',
+  ok: 'bg-brand-600 dark:bg-brand-400',
+  warning: 'bg-status-warn-bar',
+  over: 'bg-status-over-bar',
 }
 
 const statusLabels: Record<BudgetStatus, string> = {
@@ -22,9 +22,9 @@ const statusLabels: Record<BudgetStatus, string> = {
 }
 
 const statusBadgeClasses: Record<BudgetStatus, string> = {
-  ok: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  warning: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  over: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  ok: 'bg-status-ok-bg text-status-ok-ink dark:bg-white/10 dark:text-gray-200',
+  warning: 'bg-status-warn-bg text-status-warn-ink dark:bg-amber-900/30 dark:text-amber-300',
+  over: 'bg-status-over-bg text-status-over-ink dark:bg-red-900/30 dark:text-red-300',
 }
 
 export const BudgetRow = ({ budgetLine, isCurrentMonth, onEdit, onRemove, removeBusy }: Props) => {

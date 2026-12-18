@@ -1,4 +1,10 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+
+import { AccountMenu } from '../AccountMenu/AccountMenu'
+import { MD_AND_UP_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
+import { MobileNavSheet } from '../MobileNavSheet/MobileNavSheet'
+import type { MobileNavItem } from '../MobileNavSheet/MobileNavSheet'
 
 interface NavbarShellSurfaceProperties {
   presentationVariant: 'marketing' | 'application'
@@ -6,9 +12,6 @@ interface NavbarShellSurfaceProperties {
   onToggleAppearance: () => void
   authenticatedUserMailbox?: string | null
   onTerminateSessionClicked?: () => void
-  sandboxDemoShortcutEnabled?: boolean
-  sandboxDemoBusy?: boolean
-  onSandboxDemoShortcutTriggered?: () => void
 }
 
 const BrandSparklineGlyph = () => (
@@ -61,17 +64,11 @@ const MoonIconGlyph = (
   </svg>
 )
 
-const computeInitialsFromMailbox = (mailbox: string): string => {
-  const beforeAt = mailbox.split('@')[0] ?? ''
-  const compact = beforeAt.replace(/[^a-zA-Z0-9]/g, '')
-  return (compact.slice(0, 2) || 'FS').toUpperCase()
-}
-
 const BrandWordmarkWithGlyph = () => (
   <Link to="/" className="group flex items-center gap-2.5">
     <span
       aria-hidden
-      className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
+      className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
     >
       <BrandSparklineGlyph />
       <span className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/25 to-transparent" />
@@ -80,18 +77,35 @@ const BrandWordmarkWithGlyph = () => (
       <span className="text-xl font-semibold tracking-tight text-gray-950 dark:text-white">
         Fin
       </span>
-      <span className="text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-purple-600 dark:from-brand-400 dark:to-purple-400">
+      <span className="text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-300 dark:to-brand-400">
         Sight
       </span>
     </span>
   </Link>
 )
 
+const dashboardSheetItems: MobileNavItem[] = [
+  { label: 'Overview', to: '/dashboard', end: true },
+  { label: 'Transactions', to: '/dashboard/transactions' },
+  { label: 'Accounts', to: '/dashboard/accounts' },
+  { label: 'Budgets', to: '/dashboard/budgets' },
+  { label: 'Connect bank', to: '/connect', secondary: true },
+]
+
+const marketingSheetItems: MobileNavItem[] = [
+  { label: 'What it does', to: '/#what-it-does' },
+  { label: 'Security', to: '/#security' },
+  { label: 'Questions', to: '/#questions' },
+  { label: 'Sign in', to: '/login', trackCurrent: false },
+]
+
+type OverlayKind = 'account' | 'menu'
+
 const applicationNavLinkClassResolver = ({ isActive }: { isActive: boolean }): string =>
   [
     'relative text-sm font-medium px-3 py-2 rounded-lg transition-colors',
     isActive
-      ? 'text-brand-700 dark:text-white bg-brand-600/10 dark:bg-gradient-to-r dark:from-brand-600/30 dark:to-purple-600/25 ring-1 ring-brand-600/15 dark:ring-brand-400/30 shadow-sm shadow-brand-700/5'
+      ? 'text-brand-700 dark:text-white bg-brand-600/10 dark:bg-gradient-to-r dark:from-brand-600/30 dark:to-brand-400/20 ring-1 ring-brand-600/15 dark:ring-brand-400/30 shadow-sm shadow-brand-700/5'
       : 'text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5',
   ].join(' ')
 
@@ -101,49 +115,50 @@ export const Navbar = ({
   onToggleAppearance,
   authenticatedUserMailbox,
   onTerminateSessionClicked,
-  sandboxDemoShortcutEnabled = false,
-  sandboxDemoBusy = false,
-  onSandboxDemoShortcutTriggered,
-}: NavbarShellSurfaceProperties) => (
-  <nav>
-    <div className="relative backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07] shadow-[0_1px_0_0_rgb(255_255_255_/_0.04)_inset]">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-3.5">
-        <BrandWordmarkWithGlyph />
+}: NavbarShellSurfaceProperties) => {
+  // One overlay at a time: the account menu and the mobile sheet share this slot.
+  const isDesktopViewport = useMediaQuery(MD_AND_UP_QUERY, true)
+  const [activeOverlay, setActiveOverlay] = useState<OverlayKind | null>(null)
+  const overlayOpenChangeHandler = (kind: OverlayKind) => (open: boolean) =>
+    setActiveOverlay((current) => (open ? kind : current === kind ? null : current))
+
+  return (
+  <header className="relative z-10">
+    {/* Fixed bar height (72px below md, 64px from md, plus the 1px border): DashboardSubNav sticks at these offsets. */}
+    <div className="relative z-30 backdrop-blur-2xl backdrop-saturate-150 bg-white/85 dark:bg-[#0b0e1a]/85 border-b border-gray-200/60 dark:border-white/[0.07] shadow-[0_1px_0_0_rgb(255_255_255_/_0.04)_inset]">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 h-[72px] md:h-16">
+        <div className="flex items-center gap-1.5">
+          <MobileNavSheet
+            items={presentationVariant === 'marketing' ? marketingSheetItems : dashboardSheetItems}
+            ariaLabel={presentationVariant === 'marketing' ? 'Site' : 'Dashboard sections'}
+            roomy={presentationVariant === 'marketing'}
+            open={activeOverlay === 'menu'}
+            onOpenChange={overlayOpenChangeHandler('menu')}
+          />
+          <BrandWordmarkWithGlyph />
+        </div>
 
         <div className="flex items-center gap-2">
           {presentationVariant === 'marketing' && (
             <>
-              {sandboxDemoShortcutEnabled && onSandboxDemoShortcutTriggered && (
-                <button
-                  type="button"
-                  onClick={() => void onSandboxDemoShortcutTriggered()}
-                  disabled={sandboxDemoBusy}
-                  className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-55 transition"
-                >
-                  {sandboxDemoBusy ? (
-                    <>
-                      <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Entering…
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-white/85 animate-pulse" />
-                      Demo user
-                    </>
-                  )}
-                </button>
+              {isDesktopViewport && (
+                <nav aria-label="Primary" className="flex items-center gap-1">
+                  {marketingSheetItems.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="text-sm font-medium text-gray-600 dark:text-gray-300 px-3 py-2 rounded-lg hover:text-gray-950 dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-brand-600"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
               )}
               <Link
-                to="/login"
-                className="text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                Log in
-              </Link>
-              <Link
                 to="/register"
-                className="text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gray-950 dark:text-gray-950 dark:bg-white ring-1 ring-black/5 dark:ring-white/15 hover:brightness-110 transition"
+                className="text-sm font-semibold rounded-full px-4 py-2 text-white bg-brand-600 dark:bg-brand-400 dark:text-on-accent-dark hover:brightness-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
-                Sign up
+                Get started
               </Link>
             </>
           )}
@@ -160,26 +175,13 @@ export const Navbar = ({
               </div>
 
               {authenticatedUserMailbox && (
-                <div className="hidden sm:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-gray-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.03]">
-                  <span
-                    aria-hidden
-                    className="grid place-items-center w-7 h-7 rounded-full text-[10px] font-semibold tracking-wider text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 ring-1 ring-white/15"
-                  >
-                    {computeInitialsFromMailbox(authenticatedUserMailbox)}
-                  </span>
-                  <span className="text-xs text-gray-600 dark:text-gray-300 truncate max-w-[12rem]">
-                    {authenticatedUserMailbox}
-                  </span>
-                </div>
+                <AccountMenu
+                  email={authenticatedUserMailbox}
+                  onLogout={() => onTerminateSessionClicked?.()}
+                  open={activeOverlay === 'account'}
+                  onOpenChange={overlayOpenChangeHandler('account')}
+                />
               )}
-
-              <button
-                type="button"
-                onClick={() => onTerminateSessionClicked?.()}
-                className="text-sm font-medium text-gray-700 dark:text-gray-200 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                Sign out
-              </button>
             </>
           )}
 
@@ -204,5 +206,6 @@ export const Navbar = ({
         className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent"
       />
     </div>
-  </nav>
-)
+  </header>
+  )
+}

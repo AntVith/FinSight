@@ -1,9 +1,14 @@
 import type { CategorySummary, Transaction } from '../types'
 
-const incomeLikeCategoryFragment = new Set([
-  'INCOME',
-  'TRANSFER_IN',
-])
+/**
+ * Plaid primary categories that never count as spending. Mirrors `NonSpendCategories` in
+ * backend/db/repository/spend.go so the Overview, the budgets and the insights agree.
+ */
+export const NON_SPEND_CATEGORIES: readonly string[] = ['INCOME', 'TRANSFER_IN', 'TRANSFER_OUT', 'LOAN_PAYMENTS']
+
+/** True for an outflow that counts as spending (card payments and transfers do not). */
+export const isSpendOutflow = (transaction: Transaction): boolean =>
+  transaction.Amount > 0 && !NON_SPEND_CATEGORIES.includes(transaction.CategoryPrimary ?? '')
 
 /**
  * Mirrors dashboard spending exclusions: excludes inflows-like categories while summing outbound debits only.
@@ -14,18 +19,11 @@ export const deriveSpendingBucketsFromLedger = (
   const safeLedger = Array.isArray(transactionsListReadonly) ? transactionsListReadonly : []
   const runningBucket = new Map<string, CategorySummary>()
   safeLedger.forEach((transactionRow) => {
-    if (!(transactionRow.Amount > 0)) {
+    if (!isSpendOutflow(transactionRow)) {
       return
     }
 
     const categoryLabel = transactionRow.CategoryPrimary ?? ''
-    if (
-      [...incomeLikeCategoryFragment].some((fragment) =>
-        categoryLabel.includes(fragment)
-      )
-    ) {
-      return
-    }
 
     const priorBucket = runningBucket.get(categoryLabel) ?? {
       category: categoryLabel,
