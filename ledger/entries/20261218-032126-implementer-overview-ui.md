@@ -72,6 +72,10 @@ cd frontend && npm run shots -- --port 5251 -> exit 1: only "horizontal overflow
 - Empty state: OverviewEmptyState with headline, Connect an account link to /connect, muted zero tiles, ghost net worth and budgets cards, no check-in. Plaid and linking untouched.
 - Budgets card chip cents test added; rounding rule unchanged.
 
+## Feedback round 3 (test-only, QA coverage)
+- 6a3e4f8: CheckInCard tests for baseline label, over and warning detail lists, on-track, no budgets, net worth up/down/unchanged/no history, first-visit forms; NetWorthCard tests for axis tick formats (6M vs 1Y), hover tooltip, negative value. No product code changed, no bug exposed.
+- Coverage (lines): CheckInCard.tsx 73 to 100, NetWorthCard.tsx 76 to 100; BudgetsCard and OverviewKpiStrip 100; whole frontend 93.68 lines. Commands: lint, tsc -b, npm test (52 files, 346 tests), npm run build, npm run test:coverage all pass.
+
 ## Known gaps
 - Flagged-items insights layout (dot, bold lead phrase, up to three items) is a follow-up; the old InsightCard at full width is the interim.
 - InsightCard Anomalies red tint conflicts with the rule that red means over a limit.
