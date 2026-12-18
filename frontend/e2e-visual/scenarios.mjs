@@ -10,9 +10,23 @@
 //   expectConsoleErrors  true when the scenario forces API errors on purpose
 //   allowPending  true to screenshot while mocked requests are still in flight (loading states)
 
-import { FROZEN_NOW_ISO, buildBudgetSummary } from './fixtures.mjs'
+import { FROZEN_NOW_ISO, buildBudgetSummary, buildTransactionLedger } from './fixtures.mjs'
 
 const DEFAULT_VIEWPORTS = [1280, 390]
+
+// Overview check-in baseline: a visit seven days before the frozen clock (2026-06-15).
+const storeVisitBaseline = async (page) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem(
+      'finsight.visit.1',
+      JSON.stringify({ baseline: '2026-06-08T18:00:00.000Z', lastSeenAt: '2026-06-08T18:00:00.000Z' })
+    )
+  })
+}
+
+const expandOverList = async (page) => {
+  await page.getByRole('button', { name: 'Show' }).click()
+}
 
 const minutesBeforeFrozenNow = (minutes) =>
   new Date(new Date(FROZEN_NOW_ISO).getTime() - minutes * 60_000).toISOString()
@@ -76,6 +90,66 @@ const baseScenarios = [
     path: '/dashboard',
     allowPending: true,
     data: { delayMs: 60000 },
+  },
+  { name: 'overview-returning-visit', path: '/dashboard', before: storeVisitBaseline },
+  {
+    name: 'overview-three-over-expanded',
+    path: '/dashboard',
+    before: storeVisitBaseline,
+    after: expandOverList,
+    data: {
+      budgets: buildBudgetSummary('2026-06', { FOOD_AND_DRINK: 300, ENTERTAINMENT: 10, TRANSPORTATION: 40 }),
+    },
+  },
+  {
+    name: 'overview-pace-only',
+    path: '/dashboard',
+    before: storeVisitBaseline,
+    data: {
+      budgets: buildBudgetSummary('2026-06', { TRANSPORTATION: 200, FOOD_AND_DRINK: 450, ENTERTAINMENT: 60 }),
+    },
+  },
+  {
+    name: 'overview-no-budgets',
+    path: '/dashboard',
+    data: { budgets: { month: '2026-06', unbudgeted_spent: 0, budgets: [] } },
+  },
+  {
+    name: 'overview-short-history',
+    path: '/dashboard',
+    before: storeVisitBaseline,
+    data: {
+      transactions: buildTransactionLedger().filter((transaction) => transaction.Date >= '2026-06-05'),
+      insightTrends: { months: [{ month: '2026-06', total: 640, categories: [{ category_primary: 'FOOD_AND_DRINK', total: 640 }] }] },
+    },
+  },
+  {
+    name: 'overview-trends-gaps',
+    path: '/dashboard',
+    data: {
+      insightTrends: {
+        months: [
+          { month: '2026-01', total: 0, categories: [] },
+          { month: '2026-02', total: 3120, categories: [{ category_primary: 'RENT_AND_UTILITIES', total: 1800 }, { category_primary: 'FOOD_AND_DRINK', total: 900 }, { category_primary: 'TRAVEL', total: 420 }] },
+          { month: '2026-03', total: 0, categories: [] },
+          { month: '2026-04', total: 2700, categories: [{ category_primary: 'RENT_AND_UTILITIES', total: 1700 }, { category_primary: 'FOOD_AND_DRINK', total: 1000 }] },
+          { month: '2026-05', total: 3400, categories: [{ category_primary: 'RENT_AND_UTILITIES', total: 1700 }, { category_primary: 'FOOD_AND_DRINK', total: 700 }, { category_primary: 'ENTERTAINMENT', total: 300 }, { category_primary: 'TRAVEL', total: 250 }, { category_primary: 'MEDICAL', total: 200 }, { category_primary: 'OTHER', total: 250 }] },
+          { month: '2026-06', total: 1800, categories: [{ category_primary: 'RENT_AND_UTILITIES', total: 1200 }, { category_primary: 'FOOD_AND_DRINK', total: 600 }] },
+        ],
+      },
+    },
+  },
+  {
+    name: 'overview-budgets-500',
+    path: '/dashboard',
+    expectConsoleErrors: true,
+    data: { errors: { '/api/budgets': 500 } },
+  },
+  {
+    name: 'overview-slow-budgets',
+    path: '/dashboard',
+    allowPending: true,
+    data: { delayMs: { '/api/budgets': 60000, '/api/insights/trends': 60000 } },
   },
   { name: 'dashboard-transactions', path: '/dashboard/transactions' },
   { name: 'dashboard-accounts', path: '/dashboard/accounts' },

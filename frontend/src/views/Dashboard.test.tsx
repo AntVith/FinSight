@@ -12,6 +12,10 @@ import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardTransactions } from './DashboardTransactions'
 
+vi.mock('../context/AuthContext', () => ({
+  useAuthenticatedSession: () => ({ authenticatedUser: { id: 7, email: 'fake@example.com' } }),
+}))
+
 const API = 'http://api.test'
 
 const renderDashboard = (path = '/dashboard') =>
@@ -40,7 +44,9 @@ const clickUpdateData = async () => {
 const useLedger = (transactions = [makeTransaction()], accounts = [makeAccount()]) => {
   server.use(
     http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
-    http.get(`${API}/api/accounts`, () => HttpResponse.json(accounts))
+    http.get(`${API}/api/accounts`, () => HttpResponse.json(accounts)),
+    http.get(`${API}/api/budgets`, () => HttpResponse.json({ month: '2025-03', unbudgeted_spent: 0, budgets: [] })),
+    http.get(`${API}/api/insights/trends`, () => HttpResponse.json({ months: [] }))
   )
 }
 
@@ -67,7 +73,8 @@ describe('Dashboard', () => {
     useLedger()
     useInsight(makeInsight())
     renderDashboard()
-    expect(screen.getByText('Loading your dashboard…')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading your dashboard' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).not.toBeInTheDocument())
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
     expect(await screen.findByText('Fake summary of spending.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Update data' })).toBeEnabled()
