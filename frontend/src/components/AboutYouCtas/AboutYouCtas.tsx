@@ -1,0 +1,174 @@
+import { useState } from 'react'
+
+import { useLearn } from '../../context/LearnContext'
+import type { IncomeBand, LearnProfilePatch } from '../../types'
+
+const BAND_LABELS: Record<IncomeBand, string> = {
+  under_2k: 'Under $2,000',
+  '2k_4k': '$2,000 to $4,000',
+  '4k_6k': '$4,000 to $6,000',
+  '6k_9k': '$6,000 to $9,000',
+  '9k_plus': '$9,000 or more',
+}
+
+type FieldKey = 'monthly_income_band' | 'has_children' | 'has_student_loans'
+
+const BAND_OPTIONS = Object.keys(BAND_LABELS) as IncomeBand[]
+
+const yesNo = (value: boolean): string => (value ? 'Yes' : 'No')
+
+interface RowProps {
+  title: string
+  prompt: string
+  answer: string | null
+  editing: boolean
+  onEdit: () => void
+  onRemove: () => void
+  onSkip: () => void
+  children: React.ReactNode
+}
+
+const CtaRow = ({ title, prompt, answer, editing, onEdit, onRemove, onSkip, children }: RowProps) => (
+  <li className="rounded-lg border border-slate-200 bg-white p-4">
+    <p className="font-medium text-slate-900">{title}</p>
+    {answer !== null && !editing ? (
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        <span className="text-slate-700">{answer}</span>
+        <button type="button" onClick={onEdit} className="text-sm text-emerald-700 underline">
+          Edit
+        </button>
+        <button type="button" onClick={onRemove} className="text-sm text-slate-600 underline">
+          Remove
+        </button>
+      </div>
+    ) : (
+      <div className="mt-1 space-y-2">
+        <p className="text-sm text-slate-600">{prompt}</p>
+        {children}
+        <button type="button" onClick={onSkip} className="text-sm text-slate-600 underline">
+          Skip for now
+        </button>
+      </div>
+    )}
+  </li>
+)
+
+/** AboutYouCtas collects optional answers that tailor Learn; every one can be skipped, edited or removed. */
+export const AboutYouCtas = () => {
+  const { profile, updateProfile } = useLearn()
+  const [editing, setEditing] = useState<FieldKey | null>(null)
+  const [skipped, setSkipped] = useState<FieldKey[]>([])
+  const [pendingBand, setPendingBand] = useState<IncomeBand | ''>('')
+
+  const save = async (patch: LearnProfilePatch) => {
+    await updateProfile(patch)
+    setEditing(null)
+  }
+  const skip = (key: FieldKey) => {
+    setEditing(null)
+    setSkipped((previous) => [...previous, key])
+  }
+  const isSkipped = (key: FieldKey) => skipped.includes(key) && profile[key] === null
+
+  const yesNoButtons = (key: 'has_children' | 'has_student_loans') => (
+    <div className="flex gap-2">
+      <button
+        type="button"
+        onClick={() => void save({ [key]: true })}
+        className="rounded-md border border-slate-300 px-3 py-1 text-sm"
+      >
+        Yes
+      </button>
+      <button
+        type="button"
+        onClick={() => void save({ [key]: false })}
+        className="rounded-md border border-slate-300 px-3 py-1 text-sm"
+      >
+        No
+      </button>
+    </div>
+  )
+
+  const rows: Array<{
+    key: FieldKey
+    title: string
+    prompt: string
+    answer: string | null
+    body: React.ReactNode
+  }> = [
+    {
+      key: 'monthly_income_band',
+      title: 'Add your income to get the most out of Learn',
+      prompt: 'Pick the range your monthly income falls in. It tailors examples and nothing else.',
+      answer: profile.monthly_income_band ? BAND_LABELS[profile.monthly_income_band] : null,
+      body: (
+        <div className="flex gap-2">
+          <label className="sr-only" htmlFor="learn-income-band">
+            Monthly income range
+          </label>
+          <select
+            id="learn-income-band"
+            value={pendingBand}
+            onChange={(event) => setPendingBand(event.target.value as IncomeBand | '')}
+            className="rounded-md border border-slate-300 px-2 py-1"
+          >
+            <option value="">Choose a range</option>
+            {BAND_OPTIONS.map((band) => (
+              <option key={band} value={band}>
+                {BAND_LABELS[band]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={pendingBand === ''}
+            onClick={() => pendingBand !== '' && void save({ monthly_income_band: pendingBand })}
+            className="rounded-md bg-emerald-600 px-3 py-1 text-sm text-white disabled:opacity-50"
+          >
+            Save
+          </button>
+        </div>
+      ),
+    },
+    {
+      key: 'has_children',
+      title: 'Do you have children?',
+      prompt: 'We will suggest lessons that may be relevant to you.',
+      answer: profile.has_children === null ? null : yesNo(profile.has_children),
+      body: yesNoButtons('has_children'),
+    },
+    {
+      key: 'has_student_loans',
+      title: 'Do you have student loans?',
+      prompt: 'We will suggest lessons that may be relevant to you.',
+      answer: profile.has_student_loans === null ? null : yesNo(profile.has_student_loans),
+      body: yesNoButtons('has_student_loans'),
+    },
+  ]
+
+  const visibleRows = rows.filter((row) => !isSkipped(row.key))
+  if (visibleRows.length === 0) return null
+
+  return (
+    <section id="about-you" aria-label="About you" className="space-y-3">
+      <h2 className="text-lg font-semibold text-slate-900">About you</h2>
+      <p className="text-sm text-slate-600">All optional. You can change or remove any answer at any time.</p>
+      <ul className="space-y-3">
+        {visibleRows.map((row) => (
+          <CtaRow
+            key={row.key}
+            title={row.title}
+            prompt={row.prompt}
+            answer={row.answer}
+            editing={editing === row.key}
+            onEdit={() => setEditing(row.key)}
+            onRemove={() => void save({ [row.key]: null })}
+            onSkip={() => skip(row.key)}
+          >
+            {row.body}
+          </CtaRow>
+        ))}
+      </ul>
+    </section>
+  )
+}
