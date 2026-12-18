@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LEARN_DISCLAIMER, lessons } from '../content'
 import { LearnContext } from '../context/LearnContext'
@@ -9,9 +9,9 @@ import { makeLearnValue } from '../test/learn'
 import { levelForXp } from '../utils/learnLevels'
 import { DashboardLearn } from './DashboardLearn'
 
-const renderLearn = (overrides: Partial<LearnContextValue> = {}) =>
+const renderLearn = (overrides: Partial<LearnContextValue> = {}, path = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <LearnContext.Provider value={makeLearnValue(overrides)}>
         <DashboardLearn />
       </LearnContext.Provider>
@@ -24,6 +24,24 @@ const trackTitles = (name: string): string[] =>
     .map((link) => link.textContent ?? '')
 
 describe('DashboardLearn', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('scrolls to the about-you section when the URL hash targets it', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderLearn({}, '/dashboard/learn#about-you')
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not scroll without a hash', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderLearn()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
   it('renders every lesson grouped by track with the disclaimer', () => {
     renderLearn()
     expect(screen.getAllByRole('link')).toHaveLength(lessons.length)

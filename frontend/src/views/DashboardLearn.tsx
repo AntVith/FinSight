@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+
 import { AboutYouCtas } from '../components/AboutYouCtas/AboutYouCtas'
 import { LearnLessonCard } from '../components/LearnLessonCard/LearnLessonCard'
 import { LevelIcon } from '../components/LevelIcon/LevelIcon'
@@ -16,6 +19,13 @@ const sortLessonsForProfile = (trackLessons: Lesson[], hasChildren: boolean | nu
 export const DashboardLearn = () => {
   const { status, completedLessonIds, profile, levelProgress, saveError, reload } = useLearn()
   const { level, next, xp, fractionToNext } = levelProgress
+  const { hash } = useLocation()
+
+  // The anchor target only exists once progress has loaded, so scroll after that.
+  useEffect(() => {
+    if (status === 'loading' || !hash) return
+    document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [status, hash])
 
   if (status === 'loading') {
     return <p role="status">Loading your progress…</p>

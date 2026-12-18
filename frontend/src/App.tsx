@@ -1,4 +1,5 @@
 import { useCallback, useContext } from 'react'
+import type { ReactNode } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
 import { Navbar } from './components/Navbar/Navbar'
@@ -20,6 +21,12 @@ import { Login } from './views/Login'
 import { Register } from './views/Register'
 
 const marketingPathnameCollection = new Set(['/', '/login', '/register'])
+
+/** Mounts learn state only for signed-in users so visitors never trigger learn API calls. */
+const LearnScope = ({ children }: { children: ReactNode }) => {
+  const { authenticatedUser } = useAuthenticatedSession()
+  return authenticatedUser ? <LearnProvider>{children}</LearnProvider> : <>{children}</>
+}
 
 export const AppRoutesTree = () => {
   const locationPathname = useLocation().pathname
@@ -48,7 +55,7 @@ export const AppRoutesTree = () => {
   }, [navigate, signOutAndClearStoredSession])
 
   return (
-    <>
+    <LearnScope>
       <div className="sticky top-0 z-50">
         <Navbar
           presentationVariant={presentationVariant}
@@ -77,9 +84,7 @@ export const AppRoutesTree = () => {
             path="/dashboard"
             element={
               <RequireAuthenticatedRouteBoundary>
-                <LearnProvider>
-                  <Dashboard />
-                </LearnProvider>
+                <Dashboard />
               </RequireAuthenticatedRouteBoundary>
             }
           >
@@ -92,7 +97,7 @@ export const AppRoutesTree = () => {
           </Route>
         </Routes>
       </RouteErrorBoundary>
-    </>
+    </LearnScope>
   )
 
 }
