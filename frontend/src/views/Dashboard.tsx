@@ -225,7 +225,7 @@ export const Dashboard = () => {
               type="button"
               onClick={() => void handleUpdateData()}
               disabled={!canSync || anySyncPulseActive}
-              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 text-white text-sm font-semibold shadow-brand-950/35 shadow-xl disabled:opacity-60 disabled:cursor-not-allowed transition-colors w-full md:w-auto md:min-w-[16rem]"
+              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold shadow-brand-950/35 shadow-xl disabled:opacity-60 disabled:cursor-not-allowed transition-colors w-full md:w-auto md:min-w-[16rem]"
             >
               {anySyncPulseActive ? (
                 <>

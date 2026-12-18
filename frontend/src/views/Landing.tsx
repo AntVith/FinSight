@@ -13,7 +13,7 @@ export const Landing = () => {
   return (
     <main className="bg-slate-50 dark:bg-gray-950 min-h-[calc(100vh-73px)]">
       <section className="relative overflow-hidden">
-        <div className="absolute inset-x-10 top-[-20%] h-[420px] bg-gradient-to-br from-brand-600/25 via-purple-500/35 to-transparent blur-3xl dark:opacity-80" />
+        <div className="absolute inset-x-10 top-[-20%] h-[420px] bg-gradient-to-br from-brand-600/25 to-transparent blur-3xl dark:opacity-80" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-8 sm:pb-10 lg:pt-20 lg:pb-14 relative">
           <div className="max-w-4xl mx-auto text-center mb-8 sm:mb-10">

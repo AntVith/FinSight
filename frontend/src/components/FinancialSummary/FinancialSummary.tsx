@@ -24,7 +24,7 @@ const StatCard = ({ label, value, valueClassName, dimmed }: StatCardProps) => (
       'sm:flex-col sm:items-start sm:justify-start sm:p-5',
       dimmed
         ? 'bg-white/60 dark:bg-gray-950/60 border-gray-100/80 dark:border-gray-800/60'
-        : 'bg-white dark:bg-gray-950 border-gray-100 dark:border-gray-800 shadow-[0_2px_8px_-2px_rgb(79_70_229_/_0.08)]',
+        : 'bg-white dark:bg-gray-950 border-gray-100 dark:border-gray-800 shadow-[0_2px_8px_-2px_rgb(11_114_133_/_0.08)]',
     ].join(' ')}
   >
     <span
@@ -84,7 +84,7 @@ export const FinancialSummary = ({
           <StatCard
             label="Cash available"
             value={formatCurrency(cashAvailable)}
-            valueClassName="text-emerald-600"
+            valueClassName="text-brand-700 dark:text-brand-300"
           />
           <StatCard
             label="Credit owed"
@@ -94,12 +94,12 @@ export const FinancialSummary = ({
           <StatCard
             label="Net position"
             value={formatCurrency(cashAvailable - creditOwed)}
-            valueClassName={cashAvailable - creditOwed >= 0 ? 'text-emerald-600' : 'text-red-500'}
+            valueClassName={cashAvailable - creditOwed >= 0 ? 'text-brand-700 dark:text-brand-300' : 'text-red-500'}
           />
           <StatCard
             label="Money in"
             value={formatCurrency(moneyIn)}
-            valueClassName="text-emerald-600"
+            valueClassName="text-brand-700 dark:text-brand-300"
             dimmed
           />
           <StatCard
@@ -120,7 +120,7 @@ export const FinancialSummary = ({
           <StatCard
             label="Total Money In"
             value={formatCurrency(moneyIn)}
-            valueClassName="text-emerald-600"
+            valueClassName="text-brand-700 dark:text-brand-300"
           />
           <StatCard
             label="Total Money Out"
@@ -130,7 +130,7 @@ export const FinancialSummary = ({
           <StatCard
             label="Net"
             value={formatCurrency(net)}
-            valueClassName={net >= 0 ? 'text-emerald-600' : 'text-red-500'}
+            valueClassName={net >= 0 ? 'text-brand-700 dark:text-brand-300' : 'text-red-500'}
           />
           <StatCard
             label="Transactions"

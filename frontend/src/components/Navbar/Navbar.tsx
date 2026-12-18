@@ -71,7 +71,7 @@ const BrandWordmarkWithGlyph = () => (
   <Link to="/" className="group flex items-center gap-2.5">
     <span
       aria-hidden
-      className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
+      className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
     >
       <BrandSparklineGlyph />
       <span className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/25 to-transparent" />
@@ -80,7 +80,7 @@ const BrandWordmarkWithGlyph = () => (
       <span className="text-xl font-semibold tracking-tight text-gray-950 dark:text-white">
         Fin
       </span>
-      <span className="text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-purple-600 dark:from-brand-400 dark:to-purple-400">
+      <span className="text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-300 dark:to-brand-400">
         Sight
       </span>
     </span>
@@ -91,7 +91,7 @@ const applicationNavLinkClassResolver = ({ isActive }: { isActive: boolean }): s
   [
     'relative text-sm font-medium px-3 py-2 rounded-lg transition-colors',
     isActive
-      ? 'text-brand-700 dark:text-white bg-brand-600/10 dark:bg-gradient-to-r dark:from-brand-600/30 dark:to-purple-600/25 ring-1 ring-brand-600/15 dark:ring-brand-400/30 shadow-sm shadow-brand-700/5'
+      ? 'text-brand-700 dark:text-white bg-brand-600/10 dark:bg-gradient-to-r dark:from-brand-600/30 dark:to-brand-400/20 ring-1 ring-brand-600/15 dark:ring-brand-400/30 shadow-sm shadow-brand-700/5'
       : 'text-gray-600 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5',
   ].join(' ')
 
@@ -118,7 +118,7 @@ export const Navbar = ({
                   type="button"
                   onClick={() => void onSandboxDemoShortcutTriggered()}
                   disabled={sandboxDemoBusy}
-                  className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gradient-to-r from-brand-600 via-brand-700 to-purple-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-55 transition"
+                  className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold rounded-xl px-4 py-2 text-white bg-gradient-to-r from-brand-600 to-brand-700 shadow-md shadow-brand-700/30 ring-1 ring-white/15 hover:brightness-110 disabled:opacity-55 transition"
                 >
                   {sandboxDemoBusy ? (
                     <>
@@ -163,7 +163,7 @@ export const Navbar = ({
                 <div className="hidden sm:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-gray-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.03]">
                   <span
                     aria-hidden
-                    className="grid place-items-center w-7 h-7 rounded-full text-[10px] font-semibold tracking-wider text-white bg-gradient-to-br from-brand-500 via-brand-700 to-purple-700 ring-1 ring-white/15"
+                    className="grid place-items-center w-7 h-7 rounded-full text-[10px] font-semibold tracking-wider text-white bg-gradient-to-br from-brand-500 to-brand-700 ring-1 ring-white/15"
                   >
                     {computeInitialsFromMailbox(authenticatedUserMailbox)}
                   </span>

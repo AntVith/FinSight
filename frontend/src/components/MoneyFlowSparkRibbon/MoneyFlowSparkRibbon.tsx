@@ -69,25 +69,25 @@ export const MoneyFlowSparkRibbon = ({ transactions }: MoneyFlowSparkRibbonPrope
         <div>
           <div className="flex items-baseline justify-between mb-2">
             <div className="flex items-center gap-2">
-              <span aria-hidden className="grid place-items-center w-5 h-5 rounded-md bg-emerald-500/15">
-                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600 dark:text-emerald-400">
+              <span aria-hidden className="grid place-items-center w-5 h-5 rounded-md bg-brand-600/15">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand-700 dark:text-brand-300">
                   <path d="M12 19V5M5 12l7-7 7 7" />
                 </svg>
               </span>
-              <span className="text-[11px] uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400 font-semibold">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 font-semibold">
                 Money in
               </span>
               <span className="text-[10px] text-gray-400 dark:text-gray-500">
                 · {inflowEntryCount} deposit{inflowEntryCount === 1 ? '' : 's'}
               </span>
             </div>
-            <span className="text-sm font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span className="text-sm font-bold font-mono tabular-nums text-brand-700 dark:text-brand-300">
               +{formatCurrency(cumulativeMoneyIn)}
             </span>
           </div>
           <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-700/60 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 transition-all duration-700"
+              className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600 transition-all duration-700"
               style={{ width: `${inflowProportionPercent}%` }}
             />
           </div>
@@ -135,7 +135,7 @@ export const MoneyFlowSparkRibbon = ({ transactions }: MoneyFlowSparkRibbonPrope
         <span
           className={`text-xl font-bold font-mono tabular-nums ${
             netRetainedDelta >= 0
-              ? 'text-emerald-600 dark:text-emerald-400'
+              ? 'text-brand-700 dark:text-brand-300'
               : 'text-rose-600 dark:text-rose-400'
           }`}
         >

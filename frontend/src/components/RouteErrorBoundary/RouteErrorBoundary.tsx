@@ -54,7 +54,7 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
             <button
               type="button"
               onClick={this.handleReloadEntireDocument}
-              className="px-4 py-2 rounded-lg bg-gradient-to-r from-brand-600 to-purple-600 text-white text-sm font-semibold shadow-md hover:opacity-95 transition"
+              className="px-4 py-2 rounded-lg bg-gradient-to-r from-brand-600 to-brand-700 text-white text-sm font-semibold shadow-md hover:opacity-95 transition"
             >
               Reload
             </button>
