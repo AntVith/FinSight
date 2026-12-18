@@ -58,3 +58,28 @@ func TestParseDateOfBirth(t *testing.T) {
 		}
 	}
 }
+
+func TestAgeBracketAtTheTwentyFifthBirthday(t *testing.T) {
+	now := time.Date(2026, 6, 15, 9, 30, 0, 0, time.UTC)
+	cases := []struct {
+		name        string
+		dob         string
+		wantAge     int
+		wantBracket string
+	}{
+		{"day before the 25th birthday", "2001-06-16", 24, "18-24"},
+		{"on the 25th birthday", "2001-06-15", 25, "25-34"},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			dob, err := time.Parse(dateOfBirthLayout, testCase.dob)
+			if err != nil {
+				t.Fatalf("parse: %v", err)
+			}
+			age := DeriveAge(dob, now)
+			if age != testCase.wantAge || AgeBracket(age) != testCase.wantBracket {
+				t.Fatalf("age %d bracket %q, want %d %q", age, AgeBracket(age), testCase.wantAge, testCase.wantBracket)
+			}
+		})
+	}
+}

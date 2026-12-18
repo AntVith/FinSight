@@ -247,11 +247,15 @@ func (service *Service) checkCode(ctx context.Context, userID int, phoneE164, pu
 	if active == nil || active.Attempts >= maxCodeAttempts {
 		return ErrInvalidCode
 	}
+	// Every guess claims one attempt in the database first, so concurrent guesses cannot
+	// exceed the cap between the read above and the write.
+	if _, claimed, err := repository.ClaimPhoneVerificationAttempt(ctx, active.ID, maxCodeAttempts); err != nil {
+		return fmt.Errorf("auth: record attempt: %w", err)
+	} else if !claimed {
+		return ErrInvalidCode
+	}
 	expected := service.hashCode(userID, purpose, active.Salt, strings.TrimSpace(submitted))
 	if !hmac.Equal([]byte(expected), []byte(active.CodeHash)) {
-		if _, err := repository.IncrementPhoneVerificationAttempts(ctx, active.ID); err != nil {
-			return fmt.Errorf("auth: record failed attempt: %w", err)
-		}
 		return ErrInvalidCode
 	}
 	consumed, err := repository.ConsumePhoneVerification(ctx, active.ID, now)
@@ -401,6 +405,13 @@ func (service *Service) ResendCode(ctx context.Context, challengeToken string) (
 // code. Unverified signups resume the signup challenge. Bad email and bad password return
 // the same ErrInvalidCredentials.
 func (service *Service) LoginWithChallenge(ctx context.Context, email, password string) (*LoginResult, error) {
+	return service.LoginWithSendGate(ctx, email, password, nil)
+}
+
+// LoginWithSendGate is LoginWithChallenge with a gate consulted only when a code is about
+// to be sent. A gate that returns false stops the send with ErrTooManyCodes; password-only
+// logins never consult it.
+func (service *Service) LoginWithSendGate(ctx context.Context, email, password string, allowSend func() bool) (*LoginResult, error) {
 	record, err := repository.GetUserDetailsByEmail(ctx, email)
 	if err != nil {
 		return nil, err
@@ -420,6 +431,9 @@ func (service *Service) LoginWithChallenge(ctx context.Context, email, password 
 	purpose := purposeLogin
 	if record.PhoneVerifiedAt == nil {
 		purpose = purposeSignup
+	}
+	if allowSend != nil && !allowSend() {
+		return nil, ErrTooManyCodes
 	}
 	if err := service.sendCode(ctx, record.ID, record.PhoneE164, purpose); err != nil {
 		// A recent code is still valid, so the caller can enter it; resend stays locked for a full cooldown at most.

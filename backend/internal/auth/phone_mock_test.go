@@ -308,6 +308,16 @@ func TestMockCheckCode(t *testing.T) {
 			t.Fatalf("got %v", err)
 		}
 	})
+	t.Run("database refuses the attempt when a concurrent guess spent the cap", func(t *testing.T) {
+		service, _ := mockedService(t, now)
+		mock := useMockDB(t)
+		// The read still shows room, but the conditional update matches no row, so even the correct code fails.
+		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 1, purposeLogin, "123456", maxCodeAttempts-1, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}))
+		if err := service.checkCode(context.Background(), 1, fakePhone, purposeLogin, "123456"); !errors.Is(err, ErrInvalidCode) {
+			t.Fatalf("got %v", err)
+		}
+	})
 	t.Run("attempt bookkeeping fails", func(t *testing.T) {
 		service, _ := mockedService(t, now)
 		mock := useMockDB(t)
@@ -321,6 +331,7 @@ func TestMockCheckCode(t *testing.T) {
 		service, _ := mockedService(t, now)
 		mock := useMockDB(t)
 		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 1, purposeLogin, "123456", 4, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(5))
 		mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
 		if err := service.checkCode(context.Background(), 1, fakePhone, purposeLogin, " 123456 "); err != nil {
 			t.Fatalf("got %v", err)
@@ -330,6 +341,7 @@ func TestMockCheckCode(t *testing.T) {
 		service, _ := mockedService(t, now)
 		mock := useMockDB(t)
 		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 1, purposeLogin, "123456", 0, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
 		mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 0))
 		if err := service.checkCode(context.Background(), 1, fakePhone, purposeLogin, "123456"); !errors.Is(err, ErrInvalidCode) {
 			t.Fatalf("got %v", err)
@@ -339,6 +351,7 @@ func TestMockCheckCode(t *testing.T) {
 		service, _ := mockedService(t, now)
 		mock := useMockDB(t)
 		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 1, purposeLogin, "123456", 0, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
 		mock.ExpectExec(consumeQuery).WillReturnError(boom)
 		if err := service.checkCode(context.Background(), 1, fakePhone, purposeLogin, "123456"); !errors.Is(err, boom) {
 			t.Fatalf("got %v", err)
@@ -363,6 +376,7 @@ func TestMockVerifyPhoneAndResend(t *testing.T) {
 		mock := useMockDB(t)
 		mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 9, fakePhone, false, fakePassword))
 		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 9, purposeSignup, "123456", 0, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
 		mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
 		mock.ExpectExec(`SET phone_verified_at`).WillReturnResult(sqlmock.NewResult(0, 1))
 		expectTokens(mock)
@@ -383,6 +397,7 @@ func TestMockVerifyPhoneAndResend(t *testing.T) {
 		mock := useMockDB(t)
 		mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 9, fakePhone, false, fakePassword))
 		mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 9, purposeSignup, "123456", 0, now))
+		mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
 		mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
 		mock.ExpectExec(`SET phone_verified_at`).WillReturnError(boom)
 		if _, err := service.VerifyPhone(context.Background(), token, "123456"); !errors.Is(err, boom) {
@@ -501,6 +516,36 @@ func TestMockLogin(t *testing.T) {
 			t.Fatalf("challenge purpose: %q %v", purpose, err)
 		}
 	})
+	t.Run("send gate blocks the code before anything is sent", func(t *testing.T) {
+		service, sender := mockedService(t, now)
+		mock := useMockDB(t)
+		mock.ExpectQuery(userByEmailQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
+		result, err := service.LoginWithSendGate(context.Background(), fakeEmail, fakePassword, func() bool { return false })
+		if !errors.Is(err, ErrTooManyCodes) || result != nil || len(sender.Sent()) != 0 {
+			t.Fatalf("got %+v %v", result, err)
+		}
+	})
+	t.Run("send gate is not consulted for password-only logins", func(t *testing.T) {
+		service, _ := mockedService(t, now)
+		mock := useMockDB(t)
+		mock.ExpectQuery(userByEmailQuery).WillReturnRows(detailsRow(t, 8, "", false, fakePassword))
+		expectTokens(mock)
+		gateCalls := 0
+		result, err := service.LoginWithSendGate(context.Background(), fakeEmail, fakePassword, func() bool { gateCalls++; return false })
+		if err != nil || result.Tokens == nil || gateCalls != 0 {
+			t.Fatalf("got %+v %v gate calls %d", result, err, gateCalls)
+		}
+	})
+	t.Run("open send gate sends the code", func(t *testing.T) {
+		service, sender := mockedService(t, now)
+		mock := useMockDB(t)
+		mock.ExpectQuery(userByEmailQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
+		expectSend(mock, 8)
+		result, err := service.LoginWithSendGate(context.Background(), fakeEmail, fakePassword, func() bool { return true })
+		if err != nil || result.Challenge == nil || len(sender.Sent()) != 1 {
+			t.Fatalf("got %+v %v", result, err)
+		}
+	})
 	t.Run("unverified signup resumes signup challenge", func(t *testing.T) {
 		service, _ := mockedService(t, now)
 		mock := useMockDB(t)
@@ -575,6 +620,7 @@ func TestMockVerifyLoginChallenge(t *testing.T) {
 	mock := useMockDB(t)
 	mock.ExpectQuery(userByIDQuery).WillReturnRows(detailsRow(t, 8, fakePhone, true, fakePassword))
 	mock.ExpectQuery(activeCodeQuery).WillReturnRows(codeRow(service, 8, purposeLogin, "123456", 0, now))
+	mock.ExpectQuery(attemptsQuery).WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(1))
 	mock.ExpectExec(consumeQuery).WillReturnResult(sqlmock.NewResult(0, 1))
 	expectTokens(mock)
 	tokens, err := service.VerifyLoginChallenge(context.Background(), token, "123456")

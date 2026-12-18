@@ -68,16 +68,20 @@ func TestIncrementAndConsumeAndInvalidateAndCount(t *testing.T) {
 	mock := useMockDB(t)
 	now := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
 	ctx := context.Background()
-	mock.ExpectQuery(`UPDATE finsight\.phone_verifications\s+SET attempts`).WithArgs(11).
+	mock.ExpectQuery(`UPDATE finsight\.phone_verifications\s+SET attempts = attempts \+ 1\s+WHERE id = \$1 AND attempts < \$2`).WithArgs(11, 5).
 		WillReturnRows(sqlmock.NewRows([]string{"attempts"}).AddRow(3))
+	mock.ExpectQuery(`SET attempts`).WithArgs(11, 5).WillReturnRows(sqlmock.NewRows([]string{"attempts"}))
 	mock.ExpectExec(`SET consumed_at = \$2`).WithArgs(11, now).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectExec(`SET consumed_at = \$2`).WithArgs(11, now).WillReturnResult(sqlmock.NewResult(0, 0))
 	mock.ExpectExec(`SET consumed_at = \$3`).WithArgs(3, "signup", now).WillReturnResult(sqlmock.NewResult(0, 2))
 	mock.ExpectQuery(`SELECT COUNT`).WithArgs("+15555550101", now).
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(4))
 
-	if attempts, err := IncrementPhoneVerificationAttempts(ctx, 11); err != nil || attempts != 3 {
-		t.Fatalf("attempts %d, %v", attempts, err)
+	if attempts, claimed, err := ClaimPhoneVerificationAttempt(ctx, 11, 5); err != nil || !claimed || attempts != 3 {
+		t.Fatalf("attempts %d claimed %v, %v", attempts, claimed, err)
+	}
+	if _, claimed, err := ClaimPhoneVerificationAttempt(ctx, 11, 5); err != nil || claimed {
+		t.Fatalf("a capped row must not be claimable, got %v, %v", claimed, err)
 	}
 	if ok, err := ConsumePhoneVerification(ctx, 11, now); err != nil || !ok {
 		t.Fatalf("first consume %v, %v", ok, err)
@@ -106,7 +110,7 @@ func TestPhoneVerificationErrorsAreWrapped(t *testing.T) {
 	if _, err := InsertPhoneVerification(ctx, PhoneVerification{}); !errors.Is(err, boom) {
 		t.Fatalf("insert: %v", err)
 	}
-	if _, err := IncrementPhoneVerificationAttempts(ctx, 1); !errors.Is(err, boom) {
+	if _, _, err := ClaimPhoneVerificationAttempt(ctx, 1, 5); !errors.Is(err, boom) {
 		t.Fatalf("increment: %v", err)
 	}
 	if _, err := ConsumePhoneVerification(ctx, 1, time.Now()); !errors.Is(err, boom) {

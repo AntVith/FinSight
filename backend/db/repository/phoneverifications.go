@@ -67,19 +67,23 @@ func GetLatestActivePhoneVerification(ctx context.Context, userID int, phoneE164
 	return &verification, nil
 }
 
-// IncrementPhoneVerificationAttempts records a failed guess and returns the new count.
-func IncrementPhoneVerificationAttempts(ctx context.Context, verificationID int) (int, error) {
-	var attempts int
-	err := db.DB.QueryRowContext(ctx, `
+// ClaimPhoneVerificationAttempt atomically spends one guess on a code and returns the new
+// count. The cap is enforced in the UPDATE, so concurrent guesses cannot exceed maxAttempts;
+// claimed is false when the cap is already reached or the row is gone.
+func ClaimPhoneVerificationAttempt(ctx context.Context, verificationID, maxAttempts int) (attempts int, claimed bool, err error) {
+	err = db.DB.QueryRowContext(ctx, `
 		UPDATE finsight.phone_verifications
 		SET attempts = attempts + 1
-		WHERE id = $1
+		WHERE id = $1 AND attempts < $2 AND consumed_at IS NULL
 		RETURNING attempts
-	`, verificationID).Scan(&attempts)
-	if err != nil {
-		return 0, fmt.Errorf("repository: increment phone verification attempts: %w", err)
+	`, verificationID, maxAttempts).Scan(&attempts)
+	if err == sql.ErrNoRows {
+		return 0, false, nil
 	}
-	return attempts, nil
+	if err != nil {
+		return 0, false, fmt.Errorf("repository: claim phone verification attempt: %w", err)
+	}
+	return attempts, true, nil
 }
 
 // ConsumePhoneVerification marks a code used. It reports false when the row was already

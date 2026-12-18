@@ -3,6 +3,7 @@ package repository_test
 import (
 	"context"
 	"os"
+	"sync"
 	"testing"
 	"time"
 
@@ -116,8 +117,8 @@ func TestPendingUserVerificationFlow(t *testing.T) {
 	if expired, _ := repository.GetLatestActivePhoneVerification(ctx, userID, "+15555550103", "signup", now.Add(time.Hour)); expired != nil {
 		t.Fatalf("expired code must not be active")
 	}
-	if attempts, _ := repository.IncrementPhoneVerificationAttempts(ctx, second); attempts != 1 {
-		t.Fatalf("expected 1 attempt, got %d", attempts)
+	if attempts, claimed, _ := repository.ClaimPhoneVerificationAttempt(ctx, second, 5); !claimed || attempts != 1 {
+		t.Fatalf("expected 1 attempt, got %d (claimed %v)", attempts, claimed)
 	}
 	if sends, _ := repository.CountPhoneVerificationSendsSince(ctx, "+15555550103", now.Add(-time.Hour)); sends != 2 {
 		t.Fatalf("expected 2 sends, got %d", sends)
@@ -151,5 +152,66 @@ func TestPendingUserVerificationFlow(t *testing.T) {
 	user, _ = repository.GetUserDetailsByID(ctx, userID)
 	if user.PhoneE164 != "+15555550104" || user.PhoneVerifiedAt != nil {
 		t.Fatalf("phone change should clear verification: %+v", user)
+	}
+}
+
+func TestUsersTableStoresNoAgeBracketColumn(t *testing.T) {
+	testdb.Open(t)
+	var count int
+	if err := db.DB.QueryRowContext(context.Background(), `
+		SELECT COUNT(*) FROM information_schema.columns
+		WHERE table_schema = 'finsight' AND table_name = 'users' AND column_name LIKE '%age_bracket%'
+	`).Scan(&count); err != nil {
+		t.Fatalf("query columns: %v", err)
+	}
+	if count != 0 {
+		t.Fatalf("finsight.users must store the date of birth only, found %d age bracket columns", count)
+	}
+}
+
+func TestConcurrentGuessesCannotExceedTheAttemptCap(t *testing.T) {
+	testdb.Open(t)
+	ctx := context.Background()
+	email := "attempt-cap@example.test"
+	t.Cleanup(func() { deleteUser(t, email) })
+	userID, err := repository.CreateUserPending(ctx, repository.PendingUser{
+		Email: email, PasswordHash: "hash", FirstName: "Ada", LastName: "Tester",
+		PhoneE164: "+15555550104", DateOfBirth: time.Date(1990, 5, 6, 0, 0, 0, 0, time.UTC),
+		TermsAcceptedVersion: "2026-01", TermsAcceptedAt: time.Now().UTC(),
+	})
+	if err != nil {
+		t.Fatalf("create pending: %v", err)
+	}
+	verificationID, err := repository.InsertPhoneVerification(ctx, repository.PhoneVerification{
+		UserID: userID, Purpose: "signup", PhoneE164: "+15555550104", CodeHash: "h", Salt: "s",
+		ExpiresAt: time.Now().UTC().Add(10 * time.Minute),
+	})
+	if err != nil {
+		t.Fatalf("insert code: %v", err)
+	}
+
+	const maxAttempts, guessers = 5, 25
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	claimedCount := 0
+	for i := 0; i < guessers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, claimed, claimErr := repository.ClaimPhoneVerificationAttempt(ctx, verificationID, maxAttempts)
+			if claimErr != nil {
+				t.Errorf("claim: %v", claimErr)
+				return
+			}
+			if claimed {
+				mu.Lock()
+				claimedCount++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if claimedCount != maxAttempts {
+		t.Fatalf("exactly %d guesses may be claimed, got %d", maxAttempts, claimedCount)
 	}
 }
