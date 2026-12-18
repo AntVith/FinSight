@@ -1,13 +1,16 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as client from '../api/client'
 import { LEARN_DISCLAIMER, lessons } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
 import { levelForXp } from '../utils/learnLevels'
 import { DashboardLearn } from './DashboardLearn'
+
+vi.mock('../api/client')
 
 const renderLearn = (overrides: Partial<LearnContextValue> = {}, path = '/') =>
   render(
@@ -24,6 +27,11 @@ const trackTitles = (name: string): string[] =>
     .map((link) => link.textContent ?? '')
 
 describe('DashboardLearn', () => {
+  beforeEach(() => {
+    vi.mocked(client.fetchAccounts).mockResolvedValue([])
+    vi.mocked(client.fetchInsightTrends).mockResolvedValue({ months: [] })
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
   })

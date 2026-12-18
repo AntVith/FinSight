@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { AboutYouCtas } from '../components/AboutYouCtas/AboutYouCtas'
 import { LearnLessonCard } from '../components/LearnLessonCard/LearnLessonCard'
 import { LevelIcon } from '../components/LevelIcon/LevelIcon'
+import { YourNumbersPanel } from '../components/YourNumbersPanel/YourNumbersPanel'
 import { LEARN_DISCLAIMER, lessons, tracks } from '../content'
 import { useLearn } from '../context/LearnContext'
 import type { Lesson } from '../types'
@@ -69,6 +70,8 @@ export const DashboardLearn = () => {
       )}
 
       <AboutYouCtas />
+
+      <YourNumbersPanel />
 
       {tracks.map((track) => {
         const trackLessons = sortLessonsForProfile(
