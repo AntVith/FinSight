@@ -241,7 +241,7 @@ const runScenario = async (browser, scenario, viewportWidth) => {
   }
 
   const shotPath = path.join(outDir, `${scenario.name}-${viewportWidth}.png`)
-  await page.screenshot({ path: shotPath, fullPage: true })
+  await page.screenshot({ path: shotPath, fullPage: !scenario.viewportOnly })
   await context.close()
   return { problems, shotPath }
 }

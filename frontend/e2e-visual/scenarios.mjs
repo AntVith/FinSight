@@ -4,6 +4,7 @@
 //   data        overrides for buildScenarioData() in fixtures.mjs
 //   before(page) optional hook run before navigation (route/init-script setup)
 //   after(page)  optional hook run after load, before the screenshot (clicks, scrolling)
+//   viewportOnly  true to capture only the current viewport instead of the full page
 //   viewports   widths to render, default [1280, 390]
 //   theme       'light' (default) or 'dark'
 //   authenticated  seed fake tokens into sessionStorage, default true for /dashboard and /connect
@@ -35,8 +36,90 @@ const openByName = (name) => async (page) => {
   await page.waitForTimeout(200)
 }
 
+const LANDING_VIEWPORTS = [1280, 1024, 390]
+
+const SETTLE_MS = 900
+
+// Scrolls through the page once so every reveal-on-scroll block has entered, then returns to the top.
+const revealWholePage = async (page) => {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let y = 0; y < height; y += 500) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+    await page.waitForTimeout(40)
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+const centerOnHeading = (text) => async (page) => {
+  await page.evaluate((needle) => {
+    const heading = [...document.querySelectorAll('h2')].find((node) => node.textContent === needle)
+    heading?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }, text)
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+const scrollToFlow = async (page) => {
+  await page.evaluate(() => {
+    document.querySelector('[role="img"][aria-label^="Linked cash"]')?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+const scrollToFooter = async (page) => {
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+const TOUR_TITLES = ['Connect', 'Plan', 'Search', 'Grow', 'Understand']
+
+// Desktop pins the stage and scrolls; the phone layout swaps panels with tabs.
+const showTourStep = (index) => async (page) => {
+  const isDesktop = await page.evaluate(() => window.innerWidth >= 768)
+  if (isDesktop) {
+    await page.evaluate((stepIndex) => {
+      const sentinel = document.querySelector(`[data-step-index="${stepIndex}"]`)
+      if (!sentinel) return
+      const box = sentinel.getBoundingClientRect()
+      window.scrollBy({ top: box.top + box.height / 2 - window.innerHeight / 2, behavior: 'instant' })
+    }, index)
+  } else {
+    await page.evaluate(() => document.getElementById('what-it-does')?.scrollIntoView({ behavior: 'instant' }))
+    await page.getByRole('tab', { name: TOUR_TITLES[index], exact: true }).click()
+  }
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+// Vite inlines VITE_* into each module; blanking the demo pair in the served module reproduces a build without demo credentials.
+const withoutDemoCredentials = async (page) => {
+  await page.route('**/src/context/AuthContext.tsx*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace(/"VITE_DEMO_(EMAIL|PASSWORD)": "[^"]*"/g, '"VITE_DEMO_$1": ""')
+    await route.fulfill({ response, body })
+  })
+}
+
+const landingViewportShots = [
+  { name: 'landing-top', after: revealWholePage },
+  { name: 'landing-flow', after: scrollToFlow },
+  ...TOUR_TITLES.map((title, index) => ({
+    name: `landing-tour-${index + 1}-${title.toLowerCase()}`,
+    after: async (page) => {
+      await revealWholePage(page)
+      await page.evaluate(() => document.getElementById('what-it-does')?.scrollIntoView({ behavior: 'instant' }))
+      await page.waitForTimeout(300)
+      await showTourStep(index)(page)
+    },
+  })),
+  { name: 'landing-statement', after: centerOnHeading('Money is simpler when it is all in one place.') },
+  { name: 'landing-security', after: centerOnHeading('Connected, never in control.') },
+  { name: 'landing-questions', after: centerOnHeading('Questions') },
+  { name: 'landing-closing', after: centerOnHeading('Start with a clear picture.') },
+  { name: 'landing-footer', after: scrollToFooter },
+].map((scenario) => ({ path: '/', viewportOnly: true, viewports: LANDING_VIEWPORTS, ...scenario }))
+
 const baseScenarios = [
-  { name: 'landing', path: '/' },
+  { name: 'landing', path: '/', viewports: LANDING_VIEWPORTS, after: revealWholePage },
   { name: 'login', path: '/login' },
   { name: 'register', path: '/register' },
   { name: 'dashboard-overview', path: '/dashboard' },
@@ -109,6 +192,20 @@ const baseScenarios = [
       await page.waitForTimeout(300)
     },
   },
+  ...landingViewportShots,
+  {
+    name: 'landing-reduced-motion',
+    path: '/',
+    viewports: [1280],
+    before: (page) => page.emulateMedia({ reducedMotion: 'reduce' }),
+  },
+  {
+    name: 'landing-demo-off',
+    path: '/',
+    viewports: [1280, 390],
+    before: withoutDemoCredentials,
+    after: revealWholePage,
+  },
   {
     name: 'chrome-marketing-menu',
     path: '/',
@@ -118,7 +215,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set(['chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }
