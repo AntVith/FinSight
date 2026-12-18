@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { makeAccount, makeInsight, makeTransaction } from '../test/fixtures'
 import { server } from '../test/server'
+import { installViewport, resetViewport } from '../test/viewport'
 import { Dashboard } from './Dashboard'
 import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
@@ -63,6 +64,7 @@ describe('Dashboard', () => {
   })
 
   afterEach(() => {
+    resetViewport()
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
@@ -76,6 +78,35 @@ describe('Dashboard', () => {
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
     expect(await screen.findByText('Fake summary of spending.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Update data' })).toBeEnabled()
+  })
+
+  it('places the update time and Update data in the sub-header row, outside the page header', async () => {
+    useLedger()
+    useInsight(null)
+    renderDashboard()
+    const updateButton = await screen.findByRole('button', { name: 'Update data' })
+    expect(screen.getByText('Not updated yet')).toBeInTheDocument()
+    expect(updateButton.closest('header')).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Dashboard sections' })).toContainElement(
+      screen.getByRole('link', { name: 'Overview' })
+    )
+  })
+
+  it('shows the stored sync time next to the button', async () => {
+    sessionStorage.setItem('finsight.last_synced_at', '2025-03-04T15:30:00.000Z')
+    useLedger()
+    useInsight(null)
+    renderDashboard()
+    expect(await screen.findByText(/^Updated \d/)).toBeInTheDocument()
+  })
+
+  it('keeps Update data but drops the tab strip on a phone', async () => {
+    installViewport(390)
+    useLedger()
+    useInsight(null)
+    renderDashboard()
+    expect(await screen.findByRole('button', { name: 'Update data' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Dashboard sections' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -144,14 +175,14 @@ describe('Dashboard', () => {
 
     await clickUpdateData()
     await waitFor(() => expect(syncCalls).toBe(1))
-    expect(await screen.findByText(/Pulling the latest transactions/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Updating/ })).toBeDisabled()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2600)
     })
     expect(await screen.findByText('Brand new summary.')).toBeInTheDocument()
     expect(sessionStorage.getItem('finsight.last_synced_at')).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Next refresh window/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Next update in/ })).toBeDisabled()
   })
 
   it('stops polling when the insight request fails', async () => {
@@ -179,12 +210,12 @@ describe('Dashboard', () => {
     renderDashboard()
     await screen.findByText('Fake summary of spending.')
     await clickUpdateData()
-    await screen.findByText(/Pulling the latest transactions/)
+    await screen.findByRole('button', { name: /Updating/ })
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(125_000)
     })
-    await waitFor(() => expect(screen.queryByText(/Pulling the latest transactions/)).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Updating/ })).not.toBeInTheDocument())
   })
 
   it('explains the sync cooldown on 429', async () => {
@@ -239,7 +270,7 @@ describe('Dashboard', () => {
     const { unmount } = renderDashboard()
     await screen.findByText('Fake summary of spending.')
     await clickUpdateData()
-    await screen.findByText(/Pulling the latest transactions/)
+    await screen.findByRole('button', { name: /Updating/ })
     unmount()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000)
