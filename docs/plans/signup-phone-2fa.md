@@ -11,7 +11,7 @@ Spec: docs/specs/signup-phone-2fa.md. Base 318b11a. AC = spec acceptance criteri
 
 ## Decisions for the human (beyond defaults)
 A. Spec conflict: AC 9 and 11 require our own hashed 6-digit codes with attempts and an injectable clock, but the env list names a Twilio Verify service SID (Verify generates and checks codes itself). Plan assumes own codes sent through SMSSender over Twilio Messages API (messaging service SID). If the human prefers Verify, SMSSender becomes Start/Check and AC 9 and 11 are tested against the fake only; step 2 and 3 change.
-B. Defaults still in force: last name optional, placeholder terms/privacy pages (flag to human), no email verification, plain-HTTP Twilio client, one phone library, DOB as date, block landline and warn VoIP, US/CA only, no remember-device, Phases 1+2 together. Confirm or override; phase 3 deferred.
+B. Defaults still in force: first and last name both required (human decision), placeholder terms/privacy pages (flag to human), no email verification, plain-HTTP Twilio client, one phone library, DOB as date, block landline and warn VoIP, US/CA only, no remember-device, Phases 1+2 together. Confirm or override; phase 3 deferred.
 C. Modal enum values (employment status, income range, goals, referral source) proposed by implementer in step 5 from the spec; human must approve before step 9.
 
 ## Steps

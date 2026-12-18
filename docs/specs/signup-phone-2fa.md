@@ -30,7 +30,7 @@ Two tiers:
 ### Field-by-field table
 | Field | Who asks | Why | Does FinSight need it | Recommendation |
 |---|---|---|---|---|
-| Legal first and last name | Chase, Robinhood, Cash App, brokerages (legal name, must match ID); budgeting apps ask a display name | KYC in regulated tier; greeting elsewhere | greeting only, no KYC | First name required, last name optional; labels say "First name" and "Last name", not "legal name" |
+| Legal first and last name | Chase, Robinhood, Cash App, brokerages (legal name, must match ID); budgeting apps ask a display name | KYC in regulated tier; greeting elsewhere | greeting only, no KYC | First and last name both required (human decision); labels say "First name" and "Last name", not "legal name" |
 | Email | everyone | account identifier, notices | yes, the unique identity | Required (exists) |
 | Password | everyone | credential | yes | Required (exists, 10+ characters; add strength hint, allow paste and password managers) |
 | Date of birth | Chase, Robinhood, Cash App, brokerages, Credit Karma | KYC age and identity; here: age gate and demographic | age gate and age-based demographics | Required; store the date of birth (human decision), derive age and bracket at read time |
@@ -52,7 +52,7 @@ Fields industry collects that FinSight should skip: home address, country or sta
 ## Recommended workflow
 
 ### Signup: progressive profiling
-1. Account: email, password, first name, last name (optional), ToS and privacy checkbox. Show a reason next to each field.
+1. Account: email, password, first name, last name (both required, human decision), ToS and privacy checkbox. Show a reason next to each field.
 2. About you: date of birth, phone number (country selector, normalized to E.164), unticked personalization consent, unticked marketing consent. Submitting sends the SMS code.
 3. Verify phone: 6-digit code (`autocomplete="one-time-code"`). On success the account is active and tokens are issued; no tokens before verification.
 4. "Finish your profile" modal (human decision, not a signup step): shown once after the user first lands on the dashboard following verified signup; skippable with one action and never blocks; re-offered at most once more after a skip, then only from settings. Fields: employment status, income range, goals, how they heard about us. If personalization consent was not given at signup, the modal opens with the unticked consent checkbox and the fields stay disabled until it is ticked; skipping saves nothing.
@@ -115,7 +115,7 @@ Default: Phases 1 and 2 together (the register response shape changes), Phase 3 
 Each must be testable by a command, a test, or a concrete manual check. 1 to 14 are Phase 1; 15 to 21 are Phase 2.
 1. Migration `006` applies on a database at `005`, is safe to run twice, and existing `finsight.users` rows stay valid with null phone, age, and profile fields (Go DB test).
 2. Registering with valid fake fields (adult DOB, E.164 phone, accepted terms) returns a pending-verification response with no tokens, and the fake sender records exactly one send (Go test).
-3. Registering without accepted terms returns 400 and creates nothing (Go test).
+3. Registering without accepted terms, or with a blank first or last name, returns 400 and creates nothing (Go test).
 4. An under-18 DOB returns 400 "You must be 18 or older to create an account", with no user row, verification row, or SMS send (Go test).
 5. `5550100`, `abc`, empty, and a 16-digit number are rejected with 400; `+15555550100` and spaced or dashed forms with a country code normalize to one stored E.164 value (table-driven Go test).
 6. Two accounts with different emails may register and verify the same phone number; the same email twice still returns 409 (Go DB test).
@@ -127,7 +127,7 @@ Each must be testable by a command, a test, or a concrete manual check. 1 to 14 
 12. Login for a verified-phone account returns a challenge and no tokens, and `POST /api/auth/login/verify` with the correct code returns tokens; login for a no-phone account (legacy, demo) still returns tokens directly; wrong email and wrong password return identical status and body (Go tests).
 13. `PUT /api/profile` accepts only allowed enum values for employment status, income range, referral source, and goals, rejects others with 400, requires auth (401 without), and stores nothing from a request that fails validation (Go test). Optional fields can be omitted entirely at register.
 14. `backend/openapi.yaml` documents all new or changed routes; `cd backend && go build ./... && go vet ./... && gofmt -l .` prints nothing, `go test ./...` passes, and coverage in touched packages does not drop.
-15. Register shows steps with a progress indicator and blocks advancing on invalid email, short password, unchecked terms, invalid phone, or under-18 DOB, with plain field-level messages (Vitest).
+15. Register shows steps with a progress indicator and blocks advancing on invalid email, short password, blank first or last name, unchecked terms, invalid phone, or under-18 DOB, with plain field-level messages (Vitest).
 16. Personalization and marketing consent checkboxes render unchecked, and registering without ticking them sends both flags as `false` (Vitest).
 17. Register contains no field for SSN, address, or country or state (Vitest query assertion).
 18. The "Finish your profile" modal appears once after first dashboard load following signup, can be skipped with one action, does not reappear after a second skip, keeps its fields disabled until personalization consent is ticked, and submits through `PUT /api/profile` with loading and error states (Vitest).
@@ -163,7 +163,7 @@ Each has a recommended default.
 7. Block VoIP and landline numbers? Default: block landlines, warn on VoIP.
 8. Confirm 18+ and the bracket list used for derived age. Decided by the human: store the date of birth, not a bracket.
 9. Is the personalization opt-in ever required? Default: no.
-10. Last name required? Default: optional.
+10. Last name required? Decided by the human: yes, first and last name are both required.
 11. Terms and privacy documents: who writes them? Default: placeholder pages marked sandbox, flagged for the human.
 12. Email verification as well as phone? Default: not now.
 13. Needs researcher: how `AuthContext.signUpWithCredentials` and the axios single-flight 401 interceptor handle a non-token challenge response; whether `ratelimit` can key on phone; which components read `first_name` and `last_name`.
