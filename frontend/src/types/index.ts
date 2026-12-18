@@ -335,7 +335,20 @@ export interface Lesson {
 export type IncomeBand = 'under_2k' | '2k_4k' | '4k_6k' | '6k_9k' | '9k_plus'
 
 export interface LearnProfile {
-  income_band: IncomeBand | null
+  monthly_income_band: IncomeBand | null
   has_children: boolean | null
   has_student_loans: boolean | null
 }
+
+export interface LearnCompletion {
+  lesson_id: string
+  completed_at: string
+}
+
+export interface LearnProgressResponse {
+  completed: LearnCompletion[]
+  profile: LearnProfile
+}
+
+/** Partial profile update: an omitted key is untouched and null clears that answer. */
+export type LearnProfilePatch = Partial<LearnProfile>

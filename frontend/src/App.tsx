@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar/Navbar'
 import { RequireAuthenticatedRouteBoundary } from './components/RequireAuth/RequireAuth'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary/RouteErrorBoundary'
 import { ThemeContext, ThemeProvider } from './context/ThemeContext'
+import { LearnProvider } from './context/LearnContext'
 import { AuthProvider, useAuthenticatedSession } from './context/AuthContext'
 import { Connect } from './views/Connect'
 import { Dashboard } from './views/Dashboard'
@@ -74,7 +75,9 @@ export const AppRoutesTree = () => {
             path="/dashboard"
             element={
               <RequireAuthenticatedRouteBoundary>
-                <Dashboard />
+                <LearnProvider>
+                  <Dashboard />
+                </LearnProvider>
               </RequireAuthenticatedRouteBoundary>
             }
           >
