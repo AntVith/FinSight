@@ -2,18 +2,15 @@ import axios from 'axios'
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { PhoneCodeStep } from '../components/PhoneCodeStep/PhoneCodeStep'
-import { WRONG_CODE_MESSAGE } from '../components/PhoneCodeStep/phoneCodeCopy'
 import { useAuthenticatedSession } from '../context/AuthContext'
-import type { ChallengeResponse } from '../types'
 
-type SignupStep = 1 | 2 | 3
+type SignupStep = 1 | 2
 
 type FieldErrors = Partial<Record<string, string>>
 
 const MINIMUM_PASSWORD_LENGTH = 10
 const MINIMUM_AGE_YEARS = 18
-const TOTAL_STEPS = 3
+const TOTAL_STEPS = 2
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const inputClass =
@@ -81,8 +78,8 @@ const validateAboutYou = (values: { dateOfBirth: string; phoneDigits: string }):
   } else if (years < MINIMUM_AGE_YEARS) {
     errors.dateOfBirth = 'You must be 18 or older to create an account'
   }
-  if (!/^[2-9]\d{9}$/.test(values.phoneDigits)) {
-    errors.phone = 'Enter a valid 10-digit phone number.'
+  if (values.phoneDigits.length > 0 && !/^[2-9]\d{9}$/.test(values.phoneDigits)) {
+    errors.phone = 'Enter a valid 10-digit phone number or leave it blank.'
   }
   return errors
 }
@@ -103,31 +100,11 @@ const registerFailureCopy = (failure: unknown): string => {
   }
 }
 
-const verifyFailureCopy = (failure: unknown): string => {
-  switch (statusOf(failure)) {
-    case 400:
-    case 401:
-      return WRONG_CODE_MESSAGE
-    case 429:
-      return 'Too many attempts. Try again later.'
-    default:
-      return 'We could not verify the code. Try again shortly.'
-  }
-}
-
-const resendFailureCopy = (failure: unknown): string =>
-  statusOf(failure) === 429
-    ? 'Too many codes requested. Try again later.'
-    : 'We could not send a new code. Try again shortly.'
-
-/** Register runs the three-step signup: account, about you, then phone code. */
+/** Register runs the two-step signup: account, then about you. */
 export const Register = () => {
   const navigate = useNavigate()
   const {
     signUpWithCredentials,
-    verifySignupCode,
-    resendCode,
-    clearPendingChallenge,
     enterDemoSandboxSession,
     demoCredentialsConfiguredOnBuild,
   } = useAuthenticatedSession()
@@ -148,9 +125,6 @@ export const Register = () => {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [demoShortcutBusy, setDemoShortcutBusy] = useState(false)
-  const [challenge, setChallenge] = useState<ChallengeResponse | null>(null)
-  const [verifying, setVerifying] = useState(false)
-  const [codeError, setCodeError] = useState<string | null>(null)
 
   const phoneDigits = phoneInput.replace(/\D/g, '')
 
@@ -173,57 +147,23 @@ export const Register = () => {
     setFormError(null)
     setSubmitting(true)
     try {
-      const signupChallenge = await signUpWithCredentials({
+      await signUpWithCredentials({
         email: email.trim(),
         password,
         first_name: firstName.trim(),
         last_name: lastName.trim(),
-        phone: `+1${phoneDigits}`,
+        ...(phoneDigits ? { phone: `+1${phoneDigits}` } : {}),
         date_of_birth: dateOfBirth,
         terms_accepted: termsAccepted,
         age_consent_personalization: personalizationConsent,
         marketing_consent: marketingConsent,
       })
-      setChallenge(signupChallenge)
-      setCodeError(null)
-      setCurrentStep(3)
+      navigate('/dashboard', { replace: true })
     } catch (failure) {
       setFormError(registerFailureCopy(failure))
     } finally {
       setSubmitting(false)
     }
-  }
-
-  const handleVerifyCode = async (code: string) => {
-    setCodeError(null)
-    setVerifying(true)
-    try {
-      await verifySignupCode(code)
-      navigate('/dashboard', { replace: true })
-    } catch (failure) {
-      setCodeError(verifyFailureCopy(failure))
-    } finally {
-      setVerifying(false)
-    }
-  }
-
-  const handleResendCode = async (): Promise<number> => {
-    setCodeError(null)
-    try {
-      const refreshed = await resendCode()
-      setChallenge(refreshed)
-      return refreshed.resend_available_in_seconds
-    } catch (failure) {
-      setCodeError(resendFailureCopy(failure))
-      throw failure
-    }
-  }
-
-  const handleStartOver = () => {
-    clearPendingChallenge()
-    setChallenge(null)
-    setCodeError(null)
-    setCurrentStep(1)
   }
 
   const handleDemoShortcut = async () => {
@@ -242,7 +182,6 @@ export const Register = () => {
   const stepTitle: Record<SignupStep, string> = {
     1: 'Your account',
     2: 'About you',
-    3: 'Confirm your phone',
   }
 
   return (
@@ -412,7 +351,7 @@ export const Register = () => {
                 </label>
               </div>
               <span className={reasonClass}>
-                We text a code to confirm it is you and to secure your account.
+                Optional. We do not text this number yet.
               </span>
               {fieldErrors.phone && <span className={errorClass}>{fieldErrors.phone}</span>}
             </div>
@@ -461,26 +400,6 @@ export const Register = () => {
               </button>
             </div>
           </form>
-        )}
-
-        {currentStep === 3 && challenge && (
-          <div className="space-y-6">
-            <PhoneCodeStep
-              maskedPhone={challenge.masked_phone}
-              resendCooldownSeconds={challenge.resend_available_in_seconds}
-              loading={verifying}
-              errorMessage={codeError}
-              onSubmit={handleVerifyCode}
-              onResend={handleResendCode}
-            />
-            <button
-              type="button"
-              className="w-full text-sm text-gray-500 dark:text-gray-400 hover:underline"
-              onClick={handleStartOver}
-            >
-              Use a different phone number or email
-            </button>
-          </div>
         )}
 
         {currentStep === 1 && formError && (
