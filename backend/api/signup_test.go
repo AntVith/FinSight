@@ -16,7 +16,6 @@ import (
 
 	"github.com/AntVith/FinSight/backend/db/repository"
 	finsightAuth "github.com/AntVith/FinSight/backend/internal/auth"
-	"github.com/AntVith/FinSight/backend/internal/phone"
 )
 
 // These tests drive signup and the profile routes against sqlmock, so they run in CI
@@ -216,7 +215,7 @@ func TestLoginIsRateLimitedPerIP(t *testing.T) {
 	}
 }
 
-func TestRemovedSMSRoutesAreGone(t *testing.T) {
+func TestLegacyVerifyRoutesAreNotMounted(t *testing.T) {
 	router := newTestRouter(t)
 	for _, path := range []string{
 		"/api/auth/verify-phone", "/api/auth/resend-code", "/api/auth/login/verify",
@@ -483,15 +482,15 @@ func TestProfileOwnerIsolationUsesTheTokenUserOnly(t *testing.T) {
 	}
 }
 
-func TestProfileResponsesNeverCarryRemovedSMSFields(t *testing.T) {
+func TestProfileResponsesCarryOnlyDocumentedFields(t *testing.T) {
 	router := newTestRouter(t)
 	mock := useMockDB(t)
 	headers := signIn(t, router, mock, 8, uniqueTestIP())
 	mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8, phone: signupPhone}.rows(t))
 	recorder := send(router, http.MethodGet, "/api/profile", "", uniqueTestIP(), headers)
-	for _, removed := range []string{"masked_phone", "phone_verified", phone.Mask(signupPhone)} {
-		if strings.Contains(recorder.Body.String(), removed) {
-			t.Fatalf("profile still contains %q: %s", removed, recorder.Body.String())
+	for _, undocumented := range []string{"masked_phone", "phone_verified", "***-***-"} {
+		if strings.Contains(recorder.Body.String(), undocumented) {
+			t.Fatalf("profile contains undocumented field %q: %s", undocumented, recorder.Body.String())
 		}
 	}
 }

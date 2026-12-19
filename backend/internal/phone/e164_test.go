@@ -54,17 +54,3 @@ func TestNormalize(t *testing.T) {
 		})
 	}
 }
-
-func TestMask(t *testing.T) {
-	tests := []struct{ in, want string }{
-		{"+12125550100", "***-***-0100"},
-		{"+14165551234", "***-***-1234"},
-		{"12", "***-***-****"},
-		{"", "***-***-****"},
-	}
-	for _, tc := range tests {
-		if got := Mask(tc.in); got != tc.want {
-			t.Errorf("Mask(%q) = %q, want %q", tc.in, got, tc.want)
-		}
-	}
-}

@@ -1,9 +1,8 @@
-// Package phone normalizes and masks the optional, unverified phone number collected at signup.
+// Package phone normalizes the optional, unverified phone number collected at signup.
 package phone
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 )
 
@@ -46,18 +45,4 @@ func Normalize(raw string) (string, error) {
 		return "", ErrInvalid
 	}
 	return "+1" + national, nil
-}
-
-// Mask hides all but the last four digits, for example ***-***-1234.
-func Mask(e164 string) string {
-	digits := make([]byte, 0, len(e164))
-	for i := 0; i < len(e164); i++ {
-		if e164[i] >= '0' && e164[i] <= '9' {
-			digits = append(digits, e164[i])
-		}
-	}
-	if len(digits) < 4 {
-		return "***-***-****"
-	}
-	return fmt.Sprintf("***-***-%s", digits[len(digits)-4:])
 }

@@ -135,7 +135,7 @@ func TestUserWithoutPhoneStoresNull(t *testing.T) {
 	}
 }
 
-func TestSmsVerificationSchemaIsAbsent(t *testing.T) {
+func TestUsersSchemaHasNoVerificationArtifacts(t *testing.T) {
 	testdb.Open(t)
 	var leftovers int
 	if err := db.DB.QueryRowContext(context.Background(), `
@@ -147,7 +147,7 @@ func TestSmsVerificationSchemaIsAbsent(t *testing.T) {
 		t.Fatalf("query schema: %v", err)
 	}
 	if leftovers != 0 {
-		t.Fatalf("SMS verification schema must not exist, found %d leftovers", leftovers)
+		t.Fatalf("verification artifacts must not exist, found %d leftovers", leftovers)
 	}
 }
 
