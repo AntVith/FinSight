@@ -82,24 +82,102 @@ export interface AuthenticatedUserSnippet {
   email: string
 }
 
-/** Login and register bodies share credential fields */
+/** Login body */
 export interface AuthCredentialsPayload {
   email: string
   password: string
 }
 
+/** POST /api/auth/register body; date_of_birth is YYYY-MM-DD. */
 export interface AuthRegisterPayload extends AuthCredentialsPayload {
-  first_name?: string
-  last_name?: string
+  first_name: string
+  last_name: string
+  /** E.164 such as +12125550100; omitted when the user leaves it blank. */
+  phone?: string
+  date_of_birth: string
+  terms_accepted: boolean
+  age_consent_personalization?: boolean
+  marketing_consent?: boolean
 }
 
 /** POST /api/auth/register + /api/auth/login success shape */
 export interface AuthTokenEnvelopeResponse {
+  status?: 'authenticated'
   access_token: string
   refresh_token: string
   token_type: string
   expires_in: number
   user: AuthenticatedUserSnippet
+}
+
+export type EmploymentStatus =
+  | 'employed_full_time'
+  | 'employed_part_time'
+  | 'self_employed'
+  | 'student'
+  | 'retired'
+  | 'unemployed'
+  | 'other'
+  | 'prefer_not_to_say'
+
+export type IncomeRange =
+  | 'under_25k'
+  | '25k_50k'
+  | '50k_75k'
+  | '75k_100k'
+  | '100k_150k'
+  | '150k_plus'
+  | 'prefer_not_to_say'
+
+export type ReferralSource =
+  | 'search'
+  | 'friend_or_family'
+  | 'social_media'
+  | 'news_or_blog'
+  | 'app_store'
+  | 'other'
+
+export type FinancialGoal =
+  | 'save_emergency_fund'
+  | 'pay_off_debt'
+  | 'save_for_home'
+  | 'save_for_retirement'
+  | 'invest'
+  | 'budget_better'
+  | 'track_spending'
+  | 'build_credit'
+
+export type AgeBracket = '18-24' | '25-34' | '35-44' | '45-54' | '55-64' | '65+' | 'under-18'
+
+/** GET /api/profile */
+export interface ProfileResponse {
+  first_name: string
+  last_name: string
+  email: string
+  /** E.164 such as +12125550100, or null when none was given. */
+  phone: string | null
+  age: number | null
+  age_bracket: AgeBracket | null
+  age_consent_personalization: boolean
+  marketing_consent: boolean
+  employment_status: EmploymentStatus | null
+  income_range: IncomeRange | null
+  referral_source: ReferralSource | null
+  financial_goals: FinancialGoal[]
+  profile_prompt_skip_count: number
+  profile_completed: boolean
+  show_profile_prompt: boolean
+}
+
+/** PUT /api/profile body; every field is optional and omitted fields are left unchanged. */
+export interface ProfileUpdateRequest {
+  employment_status?: EmploymentStatus
+  income_range?: IncomeRange
+  referral_source?: ReferralSource
+  financial_goals?: FinancialGoal[]
+  age_consent_personalization?: boolean
+  /** True when the user dismissed the finish-your-profile prompt without answering. */
+  skipped?: boolean
 }
 
 /** POST /api/auth/refresh success shape */

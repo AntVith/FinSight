@@ -31,6 +31,8 @@ import type {
   LearnProgressResponse,
   LinkedItem,
   LinkTokenResponse,
+  ProfileResponse,
+  ProfileUpdateRequest,
   SyncResponse,
   Transaction,
 } from '../types'
@@ -176,6 +178,16 @@ export const loginWithCredentials = async (
   payload: AuthCredentialsPayload
 ): Promise<AuthTokenEnvelopeResponse> => {
   const response = await api.post<AuthTokenEnvelopeResponse>('/api/auth/login', payload)
+  return response.data
+}
+
+export const getProfile = async (): Promise<ProfileResponse> => {
+  const response = await api.get<ProfileResponse>('/api/profile')
+  return response.data
+}
+
+export const updateProfile = async (payload: ProfileUpdateRequest): Promise<ProfileResponse> => {
+  const response = await api.put<ProfileResponse>('/api/profile', payload)
   return response.data
 }
 

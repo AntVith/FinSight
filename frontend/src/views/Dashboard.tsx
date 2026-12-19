@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { fetchAccounts, fetchInsights, fetchTransactions, syncTransactions } from '../api/client'
 import { OverviewLoadingSkeleton } from '../components/OverviewLoadingSkeleton/OverviewLoadingSkeleton'
+import { FinishProfileModal } from '../components/FinishProfileModal/FinishProfileModal'
 import { DashboardSubNav } from '../components/DashboardSubNav/DashboardSubNav'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
 import { useSyncRateLimit } from '../hooks/useSyncRateLimit'
@@ -360,6 +361,7 @@ export const Dashboard = () => {
         )}
 
         <Outlet context={outletContext} />
+        <FinishProfileModal />
       </div>
     </div>
     </>

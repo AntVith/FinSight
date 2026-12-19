@@ -100,7 +100,14 @@ describe('AuthProvider', () => {
     )
     const { result } = await renderSession()
     await act(async () => {
-      await result.current.signUpWithCredentials({ email: 'new@example.test', password: FAKE_PASSWORD })
+      await result.current.signUpWithCredentials({
+        first_name: 'Pat',
+        last_name: 'Example',
+        email: 'new@example.test',
+        password: FAKE_PASSWORD,
+        date_of_birth: '1990-04-12',
+        terms_accepted: true,
+      })
     })
     expect(registeredEmail).toBe('new@example.test')
     expect(result.current.authenticatedUser?.email).toBe('new@example.test')

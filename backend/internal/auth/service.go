@@ -27,6 +27,9 @@ type Service struct {
 	accessTTL  time.Duration
 	refreshTTL time.Duration
 	bcryptCost int
+
+	// clock overrides time.Now in registration so age gates can be tested at fixed dates; nil uses real time.
+	clock func() time.Time
 }
 
 func NewFromEnv() (*Service, error) {

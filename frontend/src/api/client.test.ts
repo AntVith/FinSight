@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { registerAuthExpiredNavigator, unregisterAuthExpiredNavigator } from '../auth/authExpiredNavigator'
 import { server } from '../test/server'
-import type { AuthTokenEnvelopeResponse } from '../types'
+import type { AuthRegisterPayload, AuthTokenEnvelopeResponse, ProfileResponse } from '../types'
 import {
   applyAuthenticatedEnvelope,
   exchangePublicToken,
@@ -12,14 +12,44 @@ import {
   fetchItems,
   fetchLinkToken,
   fetchTransactions,
+  getProfile,
   loginWithCredentials,
   logoutRevokingRefreshServerSide,
   readPersistedAuthBootstrap,
   registerAccount,
   syncTransactions,
+  updateProfile,
 } from './client'
 
 const API = 'http://api.test'
+
+const registerPayload: AuthRegisterPayload = {
+  first_name: 'Pat',
+  last_name: 'Example',
+  email: 'person@example.test',
+  password: 'a-fake-password',
+  phone: '+12125550100',
+  date_of_birth: '1990-04-12',
+  terms_accepted: true,
+}
+
+const profile: ProfileResponse = {
+  first_name: 'Pat',
+  last_name: 'Example',
+  email: 'person@example.test',
+  phone: '+12125550100',
+  age: 34,
+  age_bracket: '25-34',
+  profile_completed: false,
+  age_consent_personalization: false,
+  marketing_consent: false,
+  employment_status: null,
+  income_range: null,
+  referral_source: null,
+  financial_goals: [],
+  profile_prompt_skip_count: 0,
+  show_profile_prompt: true,
+}
 
 const envelope = (access: string, refresh: string): AuthTokenEnvelopeResponse => ({
   access_token: access,
@@ -115,10 +145,39 @@ describe('api client', () => {
   })
 
   describe('endpoint helpers', () => {
-    it('registers an account', async () => {
-      server.use(http.post(`${API}/api/auth/register`, () => HttpResponse.json(envelope('a', 'r'), { status: 201 })))
-      const result = await registerAccount({ email: 'person@example.test', password: 'a-fake-password' })
+    it('registers an account and returns the token envelope', async () => {
+      let body: unknown = null
+      server.use(
+        http.post(`${API}/api/auth/register`, async ({ request }) => {
+          body = await request.json()
+          return HttpResponse.json(envelope('a', 'r'), { status: 201 })
+        })
+      )
+      const result = await registerAccount(registerPayload)
       expect(result.user.id).toBe(7)
+      expect(body).toEqual(registerPayload)
+    })
+
+    it('logs in with credentials and returns the token envelope', async () => {
+      server.use(http.post(`${API}/api/auth/login`, () => HttpResponse.json(envelope('a', 'r'))))
+      const result = await loginWithCredentials({ email: 'a@example.test', password: 'a-fake-password' })
+      expect(result.access_token).toBe('a')
+    })
+
+    it('reads and updates the profile', async () => {
+      signIn()
+      let body: unknown = null
+      server.use(
+        http.get(`${API}/api/profile`, () => HttpResponse.json(profile)),
+        http.put(`${API}/api/profile`, async ({ request }) => {
+          body = await request.json()
+          return HttpResponse.json({ ...profile, employment_status: 'student' })
+        })
+      )
+      expect((await getProfile()).first_name).toBe('Pat')
+      const updated = await updateProfile({ employment_status: 'student', skipped: false })
+      expect(updated.employment_status).toBe('student')
+      expect(body).toEqual({ employment_status: 'student', skipped: false })
     })
 
     it('fetches a link token', async () => {
@@ -216,7 +275,7 @@ describe('api client', () => {
 
     it.each([
       ['login', () => loginWithCredentials({ email: 'a@example.test', password: 'a-fake-password' }), 'post', '/api/auth/login'],
-      ['register', () => registerAccount({ email: 'a@example.test', password: 'a-fake-password' }), 'post', '/api/auth/register'],
+      ['register', () => registerAccount(registerPayload), 'post', '/api/auth/register'],
     ] as const)('does not refresh on a 401 from %s', async (_name, call, _verb, path) => {
       let refreshCalls = 0
       server.use(
