@@ -176,7 +176,7 @@ describe('Register', () => {
       session.signUpWithCredentials.mockResolvedValue(undefined)
       renderRegister()
       await reachAboutYou(user)
-      expect(screen.getByText('Optional. We do not text this number yet.')).toBeInTheDocument()
+      expect(screen.getByText('Optional. We do not verify this number and will not text it.')).toBeInTheDocument()
       await user.type(screen.getByLabelText(/^Date of birth/), '1990-04-12')
       await user.click(screen.getByRole('button', { name: 'Create account' }))
       expect(session.signUpWithCredentials).toHaveBeenCalledTimes(1)

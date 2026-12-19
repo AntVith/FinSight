@@ -351,7 +351,7 @@ export const Register = () => {
                 </label>
               </div>
               <span className={reasonClass}>
-                Optional. We do not text this number yet.
+                Optional. We do not verify this number and will not text it.
               </span>
               {fieldErrors.phone && <span className={errorClass}>{fieldErrors.phone}</span>}
             </div>
