@@ -88,54 +88,26 @@ export interface AuthCredentialsPayload {
   password: string
 }
 
-/** POST /api/auth/register body; date_of_birth is YYYY-MM-DD and phone is US or Canadian. */
+/** POST /api/auth/register body; date_of_birth is YYYY-MM-DD. */
 export interface AuthRegisterPayload extends AuthCredentialsPayload {
   first_name: string
   last_name: string
-  phone: string
+  /** E.164 such as +12125550100; omitted when the user leaves it blank. */
+  phone?: string
   date_of_birth: string
   terms_accepted: boolean
   age_consent_personalization?: boolean
   marketing_consent?: boolean
 }
 
-/** Token envelope from verify-phone, login/verify, and direct login for accounts without a phone. */
+/** POST /api/auth/register + /api/auth/login success shape */
 export interface AuthTokenEnvelopeResponse {
-  status: 'authenticated'
+  status?: 'authenticated'
   access_token: string
   refresh_token: string
   token_type: string
   expires_in: number
   user: AuthenticatedUserSnippet
-}
-
-export type ChallengePurpose = 'signup' | 'login'
-
-/** Open SMS challenge returned by register, login, and resend-code. */
-export interface ChallengeResponse {
-  status: 'challenge_required'
-  purpose: ChallengePurpose
-  challenge_token: string
-  factor_type: 'sms'
-  masked_phone: string
-  code_expires_in_seconds: number
-  resend_available_in_seconds: number
-  voip_warning: boolean
-}
-
-/** POST /api/auth/register: always a signup challenge, never tokens. */
-export type RegisterResponse = ChallengeResponse
-
-/** POST /api/auth/login: tokens or a challenge, discriminated by status. */
-export type LoginResponse = AuthTokenEnvelopeResponse | ChallengeResponse
-
-export interface VerifyCodePayload {
-  challenge_token: string
-  code: string
-}
-
-export interface ResendCodePayload {
-  challenge_token: string
 }
 
 export type EmploymentStatus =
@@ -182,8 +154,8 @@ export interface ProfileResponse {
   first_name: string
   last_name: string
   email: string
-  masked_phone: string | null
-  phone_verified: boolean
+  /** E.164 such as +12125550100, or null when none was given. */
+  phone: string | null
   age: number | null
   age_bracket: AgeBracket | null
   age_consent_personalization: boolean
@@ -206,25 +178,6 @@ export interface ProfileUpdateRequest {
   age_consent_personalization?: boolean
   /** True when the user dismissed the finish-your-profile prompt without answering. */
   skipped?: boolean
-}
-
-/** POST /api/profile/phone body */
-export interface StartAddPhonePayload {
-  phone: string
-}
-
-/** POST /api/profile/phone response; the number is only saved once verified. */
-export interface AddPhoneStartedResponse {
-  masked_phone: string
-  code_expires_in_seconds: number
-  resend_available_in_seconds: number
-  voip_warning: boolean
-}
-
-/** POST /api/profile/phone/verify body; phone must match the start call. */
-export interface VerifyAddPhonePayload {
-  phone: string
-  code: string
 }
 
 /** POST /api/auth/refresh success shape */

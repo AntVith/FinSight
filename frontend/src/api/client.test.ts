@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { registerAuthExpiredNavigator, unregisterAuthExpiredNavigator } from '../auth/authExpiredNavigator'
 import { server } from '../test/server'
-import type { AuthRegisterPayload, AuthTokenEnvelopeResponse, ChallengeResponse, ProfileResponse } from '../types'
+import type { AuthRegisterPayload, AuthTokenEnvelopeResponse, ProfileResponse } from '../types'
 import {
   applyAuthenticatedEnvelope,
   exchangePublicToken,
@@ -17,13 +17,8 @@ import {
   logoutRevokingRefreshServerSide,
   readPersistedAuthBootstrap,
   registerAccount,
-  resendCode,
-  startAddPhone,
   syncTransactions,
   updateProfile,
-  verifyAddPhone,
-  verifyLoginChallenge,
-  verifyPhone,
 } from './client'
 
 const API = 'http://api.test'
@@ -33,28 +28,16 @@ const registerPayload: AuthRegisterPayload = {
   last_name: 'Example',
   email: 'person@example.test',
   password: 'a-fake-password',
-  phone: '(212) 555-0100',
+  phone: '+12125550100',
   date_of_birth: '1990-04-12',
   terms_accepted: true,
 }
-
-const challenge = (purpose: ChallengeResponse['purpose'] = 'signup'): ChallengeResponse => ({
-  status: 'challenge_required',
-  purpose,
-  challenge_token: 'fake-challenge',
-  factor_type: 'sms',
-  masked_phone: '***-***-0100',
-  code_expires_in_seconds: 600,
-  resend_available_in_seconds: 30,
-  voip_warning: false,
-})
 
 const profile: ProfileResponse = {
   first_name: 'Pat',
   last_name: 'Example',
   email: 'person@example.test',
-  masked_phone: '***-***-0100',
-  phone_verified: true,
+  phone: '+12125550100',
   age: 34,
   age_bracket: '25-34',
   profile_completed: false,
@@ -69,7 +52,6 @@ const profile: ProfileResponse = {
 }
 
 const envelope = (access: string, refresh: string): AuthTokenEnvelopeResponse => ({
-  status: 'authenticated',
   access_token: access,
   refresh_token: refresh,
   token_type: 'Bearer',
@@ -163,67 +145,23 @@ describe('api client', () => {
   })
 
   describe('endpoint helpers', () => {
-    it('registers an account and returns the signup challenge', async () => {
+    it('registers an account and returns the token envelope', async () => {
       let body: unknown = null
       server.use(
         http.post(`${API}/api/auth/register`, async ({ request }) => {
           body = await request.json()
-          return HttpResponse.json(challenge(), { status: 201 })
+          return HttpResponse.json(envelope('a', 'r'), { status: 201 })
         })
       )
       const result = await registerAccount(registerPayload)
-      expect(result.status).toBe('challenge_required')
+      expect(result.user.id).toBe(7)
       expect(body).toEqual(registerPayload)
     })
 
-    it('verifies the signup code and returns tokens', async () => {
-      let body: unknown = null
-      server.use(
-        http.post(`${API}/api/auth/verify-phone`, async ({ request }) => {
-          body = await request.json()
-          return HttpResponse.json(envelope('a', 'r'))
-        })
-      )
-      const result = await verifyPhone({ challenge_token: 'fake-challenge', code: '123456' })
-      expect(result.user.id).toBe(7)
-      expect(body).toEqual({ challenge_token: 'fake-challenge', code: '123456' })
-    })
-
-    it('resends a code for an open challenge', async () => {
-      let body: unknown = null
-      server.use(
-        http.post(`${API}/api/auth/resend-code`, async ({ request }) => {
-          body = await request.json()
-          return HttpResponse.json(challenge('login'))
-        })
-      )
-      const result = await resendCode('fake-challenge')
-      expect(result.purpose).toBe('login')
-      expect(body).toEqual({ challenge_token: 'fake-challenge' })
-    })
-
-    it('returns either a challenge or tokens from login', async () => {
-      server.use(http.post(`${API}/api/auth/login`, () => HttpResponse.json(challenge('login'))))
-      const challenged = await loginWithCredentials({ email: 'a@example.test', password: 'a-fake-password' })
-      expect(challenged.status).toBe('challenge_required')
-
+    it('logs in with credentials and returns the token envelope', async () => {
       server.use(http.post(`${API}/api/auth/login`, () => HttpResponse.json(envelope('a', 'r'))))
-      const authenticated = await loginWithCredentials({ email: 'a@example.test', password: 'a-fake-password' })
-      expect(authenticated.status).toBe('authenticated')
-    })
-
-    it('verifies a login code without attaching a bearer token', async () => {
-      signIn('access-xyz')
-      let seenAuthorization: string | null = 'unset'
-      server.use(
-        http.post(`${API}/api/auth/login/verify`, ({ request }) => {
-          seenAuthorization = request.headers.get('Authorization')
-          return HttpResponse.json(envelope('a', 'r'))
-        })
-      )
-      const result = await verifyLoginChallenge({ challenge_token: 'fake-challenge', code: '123456' })
-      expect(result.status).toBe('authenticated')
-      expect(seenAuthorization).toBeNull()
+      const result = await loginWithCredentials({ email: 'a@example.test', password: 'a-fake-password' })
+      expect(result.access_token).toBe('a')
     })
 
     it('reads and updates the profile', async () => {
@@ -240,29 +178,6 @@ describe('api client', () => {
       const updated = await updateProfile({ employment_status: 'student', skipped: false })
       expect(updated.employment_status).toBe('student')
       expect(body).toEqual({ employment_status: 'student', skipped: false })
-    })
-
-    it('starts and verifies adding a phone', async () => {
-      signIn()
-      const bodies: unknown[] = []
-      server.use(
-        http.post(`${API}/api/profile/phone`, async ({ request }) => {
-          bodies.push(await request.json())
-          return HttpResponse.json({
-            masked_phone: '***-***-0100',
-            code_expires_in_seconds: 600,
-            resend_available_in_seconds: 30,
-            voip_warning: false,
-          })
-        }),
-        http.post(`${API}/api/profile/phone/verify`, async ({ request }) => {
-          bodies.push(await request.json())
-          return HttpResponse.json(profile)
-        })
-      )
-      expect((await startAddPhone({ phone: '2125550100' })).masked_phone).toBe('***-***-0100')
-      expect((await verifyAddPhone({ phone: '2125550100', code: '123456' })).phone_verified).toBe(true)
-      expect(bodies).toEqual([{ phone: '2125550100' }, { phone: '2125550100', code: '123456' }])
     })
 
     it('fetches a link token', async () => {

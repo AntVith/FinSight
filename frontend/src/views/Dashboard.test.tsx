@@ -65,8 +65,7 @@ const profileBody = (showProfilePrompt: boolean) => ({
   first_name: 'Test',
   last_name: 'Person',
   email: 'fake@example.com',
-  masked_phone: null,
-  phone_verified: true,
+  phone: null,
   age: 30,
   age_bracket: '25-34',
   age_consent_personalization: true,
@@ -339,8 +338,7 @@ describe('Dashboard', () => {
     const profileRequests = useProfile(false)
     renderDashboard()
     await screen.findByText('Fake summary of spending.')
-    // The finish-profile modal and the add-phone banner each load the profile once.
-    await waitFor(() => expect(profileRequests.count).toBe(2))
+    await waitFor(() => expect(profileRequests.count).toBe(1))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

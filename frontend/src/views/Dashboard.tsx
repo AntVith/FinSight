@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { fetchAccounts, fetchInsights, fetchTransactions, syncTransactions } from '../api/client'
 import { OverviewLoadingSkeleton } from '../components/OverviewLoadingSkeleton/OverviewLoadingSkeleton'
-import { AddPhonePrompt } from '../components/AddPhonePrompt/AddPhonePrompt'
 import { FinishProfileModal } from '../components/FinishProfileModal/FinishProfileModal'
 import { DashboardSubNav } from '../components/DashboardSubNav/DashboardSubNav'
 import { RotatingStatusMarquee } from '../components/RotatingStatusMarquee/RotatingStatusMarquee'
@@ -359,7 +358,6 @@ export const Dashboard = () => {
           </div>
         )}
 
-        <AddPhonePrompt />
         <Outlet context={outletContext} />
         <FinishProfileModal />
       </div>
