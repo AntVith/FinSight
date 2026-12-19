@@ -34,32 +34,29 @@ tags:
     description: AI-generated financial insights
   - name: budgets
     description: Monthly category budgets and spend pace
+  - name: learn
+    description: Learn tab lesson progress and optional user-declared profile
   - name: auth
     description: Registration, login, and token rotation
+  - name: profile
+    description: Signed-in user profile and optional profile answers
 
 paths:
   /api/auth/register:
     post:
       tags: [auth]
       summary: Register a password-backed account
+      description: |
+        Creates the account and returns tokens immediately, in the same envelope
+        as login. Email is the unique identifier. The phone is optional,
+        unverified and never texted; several accounts may share one number.
+        Date of birth and the full phone number are never returned by this call.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [email, password]
-              properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  minLength: 10
-                first_name:
-                  type: string
-                last_name:
-                  type: string
+              $ref: '#/components/schemas/RegisterRequest'
       responses:
         '201':
           description: Account created, returns bearer + rotated refresh payloads
@@ -68,7 +65,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthTokenEnvelope'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: |
+            Validation failed and nothing was stored. Examples:
+            terms not accepted, blank first or last name, invalid email, short
+            password, invalid date of birth, invalid phone number (US or Canadian only),
+            or under 18 ("You must be 18 or older to create an account").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: Duplicate email address
           content:
@@ -85,11 +90,15 @@ paths:
                 error: registration is disabled
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /api/auth/login:
     post:
       tags: [auth]
       summary: Obtain tokens with password credentials
+      description: |
+        Password only. Unknown email and wrong password return the identical 401.
       requestBody:
         required: true
         content:
@@ -103,16 +112,24 @@ paths:
                 password:
                   type: string
       responses:
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
         '200':
           description: Login successful
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthTokenEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid email or password (same body for both)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid email or password
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   /api/auth/refresh:
     post:
@@ -605,6 +622,176 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/learn/progress:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Completed lessons and learn profile
+      responses:
+        '200':
+          description: Completed lessons (oldest first) and the optional profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnProgress'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Reset all completed lessons
+      responses:
+        '204':
+          description: Progress cleared
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/learn/progress/{lesson_id}:
+    put:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Mark a lesson complete
+      description: |
+        Idempotent; repeating the call keeps the original `completed_at`. A
+        user can store at most 100 completed lessons.
+      parameters:
+        - name: lesson_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z0-9][a-z0-9-]{0,63}$'
+            example: debit-vs-credit
+      responses:
+        '200':
+          description: The stored completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnCompletion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The per-user completed lesson limit was reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/learn/profile:
+    put:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Partially update the learn profile
+      description: |
+        Optional, user-declared answers collected only in the Learn tab. Send
+        only the fields to change; an explicit `null` clears a field. At least
+        one known field is required; unknown fields are rejected. Values are
+        never logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearnProfile'
+      responses:
+        '200':
+          description: The profile after the update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Remove the learn profile
+      responses:
+        '204':
+          description: Profile removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/profile:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Read the signed-in user's profile
+      description: |
+        Owner only: the user id always comes from the access token. The date of
+        birth is never returned; the response carries the derived `age` and
+        `age_bracket` instead (null when no date of birth is stored, as for
+        legacy accounts). `phone` is the owner's own normalized E.164 number, or
+        null. It is unverified and never texted.
+        `show_profile_prompt` is true when `profile_prompt_skip_count` is below 2
+        and no profile answer is stored yet.
+      responses:
+        '200':
+          description: The profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      security:
+        - BearerAuth: []
+      tags: [profile]
+      summary: Save optional profile answers, or record a skipped prompt
+      description: |
+        Partial update: omitted fields are unchanged. All values are validated
+        against the enums below before anything is written; any failure returns
+        400 and stores nothing. Profile answers (`employment_status`,
+        `income_range`, `referral_source`, `financial_goals`) are accepted only
+        when `age_consent_personalization` is true, either sent in the same
+        request or already stored; otherwise 400. Sending
+        `age_consent_personalization: false` withdraws consent and clears stored
+        answers. `skipped: true` increments `profile_prompt_skip_count` (capped
+        at 2) and stores nothing else; every other field in that request is
+        ignored. The enum values are proposed and pending product approval.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: The profile after the update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
 components:
   securitySchemes:
@@ -613,6 +800,40 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    LearnCompletion:
+      type: object
+      required: [lesson_id, completed_at]
+      properties:
+        lesson_id:
+          type: string
+          example: debit-vs-credit
+        completed_at:
+          type: string
+          format: date-time
+    LearnProfile:
+      type: object
+      properties:
+        monthly_income_band:
+          type: string
+          nullable: true
+          enum: [under_2k, 2k_4k, 4k_6k, 6k_9k, 9k_plus]
+          description: Declared monthly income band, null when unanswered.
+        has_children:
+          type: boolean
+          nullable: true
+        has_student_loans:
+          type: boolean
+          nullable: true
+    LearnProgress:
+      type: object
+      required: [completed, profile]
+      properties:
+        completed:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearnCompletion'
+        profile:
+          $ref: '#/components/schemas/LearnProfile'
     Budget:
       type: object
       required: [category_primary, monthly_limit]
@@ -656,6 +877,127 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BudgetLine'
+    RegisterRequest:
+      type: object
+      required: [first_name, last_name, email, password, date_of_birth, terms_accepted]
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        phone:
+          type: string
+          description: Optional. US or Canadian number (+1 or 10 digits; spaces, dashes and parentheses accepted), normalized to E.164. Stored unverified and never texted.
+          example: '+12125550100'
+        date_of_birth:
+          type: string
+          format: date
+          description: YYYY-MM-DD; must be 18 or older. Stored, never returned.
+          example: '1990-04-12'
+        terms_accepted:
+          type: boolean
+          description: Must be true
+        age_consent_personalization:
+          type: boolean
+          default: false
+          description: Optional opt-in to use age and profile answers to personalize insights
+        marketing_consent:
+          type: boolean
+          default: false
+    EmploymentStatus:
+      type: string
+      enum: [employed_full_time, employed_part_time, self_employed, student, retired, unemployed, other, prefer_not_to_say]
+    IncomeRange:
+      type: string
+      description: Range only, never an exact figure
+      enum: [under_25k, 25k_50k, 50k_75k, 75k_100k, 100k_150k, 150k_plus, prefer_not_to_say]
+    ReferralSource:
+      type: string
+      enum: [search, friend_or_family, social_media, news_or_blog, app_store, other]
+    FinancialGoal:
+      type: string
+      enum: [save_emergency_fund, pay_off_debt, save_for_home, save_for_retirement, invest, budget_better, track_spending, build_credit]
+    Profile:
+      type: object
+      required: [first_name, last_name, email, phone, age, age_bracket, age_consent_personalization, marketing_consent, employment_status, income_range, referral_source, financial_goals, profile_prompt_skip_count, profile_completed, show_profile_prompt]
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          description: The owner's normalized E.164 number, or null
+          example: '+12125550100'
+        age:
+          type: integer
+          nullable: true
+          description: Whole years derived from the stored date of birth at read time; the date itself is never returned
+        age_bracket:
+          type: string
+          nullable: true
+          enum: [18-24, 25-34, 35-44, 45-54, 55-64, 65+, under-18]
+        age_consent_personalization:
+          type: boolean
+        marketing_consent:
+          type: boolean
+        employment_status:
+          allOf:
+            - $ref: '#/components/schemas/EmploymentStatus'
+          nullable: true
+        income_range:
+          allOf:
+            - $ref: '#/components/schemas/IncomeRange'
+          nullable: true
+        referral_source:
+          allOf:
+            - $ref: '#/components/schemas/ReferralSource'
+          nullable: true
+        financial_goals:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FinancialGoal'
+        profile_prompt_skip_count:
+          type: integer
+          minimum: 0
+          maximum: 2
+        profile_completed:
+          type: boolean
+          description: True once any profile answer is stored
+        show_profile_prompt:
+          type: boolean
+          description: True when skip count is below 2 and no profile answer is stored
+    ProfileUpdate:
+      type: object
+      description: All fields optional; omitted fields are unchanged
+      properties:
+        employment_status:
+          $ref: '#/components/schemas/EmploymentStatus'
+        income_range:
+          $ref: '#/components/schemas/IncomeRange'
+        referral_source:
+          $ref: '#/components/schemas/ReferralSource'
+        financial_goals:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FinancialGoal'
+        age_consent_personalization:
+          type: boolean
+        skipped:
+          type: boolean
+          description: When true, only the skip counter changes and other fields are ignored
     AuthTokenEnvelope:
       type: object
       required: [access_token, refresh_token, token_type, expires_in, user]

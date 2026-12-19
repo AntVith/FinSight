@@ -12,8 +12,11 @@ import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardTransactions } from './DashboardTransactions'
 
+// The profile modal remembers per page session who saw it, so every test signs in a fresh user id.
+const session = { authenticatedUser: { id: 7, email: 'fake@example.com' } }
+let nextUserId = 700
 vi.mock('../context/AuthContext', () => ({
-  useAuthenticatedSession: () => ({ authenticatedUser: { id: 7, email: 'fake@example.com' } }),
+  useAuthenticatedSession: () => session,
 }))
 
 const API = 'http://api.test'
@@ -26,6 +29,8 @@ const renderDashboard = (path = '/dashboard') =>
           <Route index element={<DashboardOverview />} />
           <Route path="transactions" element={<DashboardTransactions />} />
           <Route path="accounts" element={<DashboardAccounts />} />
+          <Route path="learn" element={<h2>Learn content</h2>} />
+          <Route path="learn/:lessonId" element={<h2>Lesson content</h2>} />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -58,9 +63,40 @@ const useInsight = (insight: object | null) => {
   )
 }
 
+const profileBody = (showProfilePrompt: boolean) => ({
+  first_name: 'Test',
+  last_name: 'Person',
+  email: 'fake@example.com',
+  phone: null,
+  age: 30,
+  age_bracket: '25-34',
+  age_consent_personalization: true,
+  marketing_consent: false,
+  employment_status: null,
+  income_range: null,
+  referral_source: null,
+  financial_goals: [],
+  profile_prompt_skip_count: 0,
+  profile_completed: false,
+  show_profile_prompt: showProfilePrompt,
+})
+
+const useProfile = (showProfilePrompt: boolean) => {
+  const requests = { count: 0 }
+  server.use(
+    http.get(`${API}/api/profile`, () => {
+      requests.count += 1
+      return HttpResponse.json(profileBody(showProfilePrompt))
+    })
+  )
+  return requests
+}
+
 describe('Dashboard', () => {
   beforeEach(() => {
+    session.authenticatedUser.id = nextUserId++
     vi.spyOn(console, 'error').mockImplementation(() => {})
+    useProfile(false)
   })
 
   afterEach(() => {
@@ -283,5 +319,38 @@ describe('Dashboard', () => {
     renderDashboard('/dashboard/transactions')
     const table = await screen.findByRole('table')
     expect(within(table).getByText('Corner Shop')).toBeInTheDocument()
+  })
+
+  it('mounts the finish-your-profile modal once when the prompt is due', async () => {
+    useLedger()
+    useInsight(makeInsight())
+    const profileRequests = useProfile(true)
+    renderDashboard()
+    expect(await screen.findByRole('dialog', { name: 'Finish your profile' })).toBeInTheDocument()
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    // A request from a previous test can land late, so assert the count stops growing instead of its value.
+    const requestsAtOpen = profileRequests.count
+    await new Promise((resolve) => window.setTimeout(resolve, 50))
+    expect(profileRequests.count).toBe(requestsAtOpen)
+  })
+
+  it('shows no profile modal when the prompt is not due', async () => {
+    useLedger()
+    useInsight(makeInsight())
+    const profileRequests = useProfile(false)
+    renderDashboard()
+    await screen.findByText('Fake summary of spending.')
+    await waitFor(() => expect(profileRequests.count).toBe(1))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('titles learn routes Learn with a single h1', async () => {
+    useLedger([makeTransaction({ Name: 'Corner Shop' })], [makeAccount({ name: 'Everyday' })])
+    useInsight(null)
+    renderDashboard('/dashboard/learn/some-lesson')
+    expect(await screen.findByText('Lesson content')).toBeInTheDocument()
+    const headings = screen.getAllByRole('heading', { level: 1 })
+    expect(headings).toHaveLength(1)
+    expect(headings[0]).toHaveTextContent('Learn')
   })
 })

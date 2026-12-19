@@ -5,6 +5,7 @@ import type {
   Insight,
   InsightHistoryItem,
   InsightTrends,
+  LearnProgressResponse,
   LinkedItem,
   Transaction,
 } from '../src/types'
@@ -20,6 +21,7 @@ export interface ScenarioData {
   delayMs: number | Record<string, number>
   errors: Record<string, number>
   rateLimitSync: boolean
+  learn: LearnProgressResponse
 }
 
 export interface ApiResult {
@@ -35,6 +37,7 @@ export const buildBudgetSummary: (month?: string, limits?: Record<string, number
 export const buildInsight: (overrides?: Partial<Insight>) => Insight
 export const buildInsightHistory: () => InsightHistoryItem[]
 export const buildInsightTrends: () => InsightTrends
+export const buildLearnProgress: (completedIds?: string[], profile?: Partial<LearnProgressResponse['profile']>) => LearnProgressResponse
 export const buildAuthEnvelope: () => AuthTokenEnvelopeResponse
 export const buildScenarioData: (overrides?: Partial<ScenarioData> & { empty?: boolean }) => ScenarioData
 export const resolveApiCall: (

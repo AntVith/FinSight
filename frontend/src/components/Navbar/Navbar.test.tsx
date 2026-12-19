@@ -90,7 +90,7 @@ describe('Navbar', () => {
       renderNavbar({ presentationVariant: 'application', authenticatedUserMailbox: 'jo@example.test' })
       await user.click(screen.getByRole('button', { name: 'Menu' }))
       const sheet = screen.getByRole('navigation', { name: 'Dashboard sections' })
-      expect(sheet).toHaveTextContent('OverviewTransactionsAccountsBudgetsConnect bank')
+      expect(sheet).toHaveTextContent('OverviewTransactionsAccountsBudgetsLearnConnect bank')
     })
 
     it('shows the marketing menu while keeping Get started visible', async () => {

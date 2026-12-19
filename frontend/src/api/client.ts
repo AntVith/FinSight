@@ -25,8 +25,14 @@ import type {
   InsightHistoryItem,
   InsightResponse,
   InsightTrends,
+  LearnCompletion,
+  LearnProfile,
+  LearnProfilePatch,
+  LearnProgressResponse,
   LinkedItem,
   LinkTokenResponse,
+  ProfileResponse,
+  ProfileUpdateRequest,
   SyncResponse,
   Transaction,
 } from '../types'
@@ -175,6 +181,16 @@ export const loginWithCredentials = async (
   return response.data
 }
 
+export const getProfile = async (): Promise<ProfileResponse> => {
+  const response = await api.get<ProfileResponse>('/api/profile')
+  return response.data
+}
+
+export const updateProfile = async (payload: ProfileUpdateRequest): Promise<ProfileResponse> => {
+  const response = await api.put<ProfileResponse>('/api/profile', payload)
+  return response.data
+}
+
 export const logoutRevokingRefreshServerSide = async (): Promise<void> => {
   const refreshTokenPlain = getStoredRefreshToken()
   // Clear locally first so a slow revoke cannot wipe tokens from a later login/register.
@@ -291,4 +307,27 @@ export const applyAuthenticatedEnvelope = (
 
   persistAuthSession(envelope.access_token, envelope.refresh_token, nextUserSnippet)
   return nextUserSnippet
+}
+
+export const fetchLearnProgress = async (): Promise<LearnProgressResponse> => {
+  const response = await api.get<LearnProgressResponse>('/api/learn/progress')
+  return response.data
+}
+
+export const completeLearnLesson = async (lessonId: string): Promise<LearnCompletion> => {
+  const response = await api.put<LearnCompletion>(`/api/learn/progress/${encodeURIComponent(lessonId)}`)
+  return response.data
+}
+
+export const resetLearnProgress = async (): Promise<void> => {
+  await api.delete('/api/learn/progress')
+}
+
+export const saveLearnProfile = async (patch: LearnProfilePatch): Promise<LearnProfile> => {
+  const response = await api.put<LearnProfile>('/api/learn/profile', patch)
+  return response.data
+}
+
+export const clearLearnProfile = async (): Promise<void> => {
+  await api.delete('/api/learn/profile')
 }
