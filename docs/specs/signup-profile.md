@@ -22,7 +22,7 @@ Signup collects only email, password, and optional names, so FinSight knows noth
 ## Scope
 
 ### Backend
-- Migration `006` on `finsight.users`, edited in place (it was never merged): `phone_e164` nullable with no unique index; `date_of_birth date`; `age_consent_personalization boolean not null default false`; `marketing_consent boolean not null default false`; `terms_accepted_version` and `terms_accepted_at`; nullable `employment_status`, `income_range`, `referral_source`, `financial_goals text[]`; a skip counter for the profile prompt. Append-only and idempotent; existing rows stay valid.
+- Migration `007_phone_profile.sql` on `finsight.users` (renumbered from 006 because PR #30 took 006_learn): `phone_e164` nullable with no unique index; `date_of_birth date`; `age_consent_personalization boolean not null default false`; `marketing_consent boolean not null default false`; `terms_accepted_version` and `terms_accepted_at`; nullable `employment_status`, `income_range`, `referral_source`, `financial_goals text[]`; a skip counter for the profile prompt. Append-only and idempotent; existing rows stay valid.
 - Register extended with first name, last name, DOB, optional phone, both consent flags, and terms acceptance. It returns tokens immediately (same response shape as today). Gated by `REGISTRATION_ENABLED` as today.
 - Phone validation: optional; if present it must be a US or Canada number (NANP format), normalized to E.164 using plain Go code (no library). Not unique, never verified, never sent anything.
 - Login is unchanged (email and password, tokens returned).
@@ -47,7 +47,7 @@ Signup collects only email, password, and optional names, so FinSight knows noth
 - Sending any marketing (only the consent flag is stored). No Plaid changes; no use of transaction data to infer demographics.
 
 ## Third-party and real-world constraints
-This scope uses no third-party service, adds no new env vars, adds no new dependencies, and touches no human-gate item other than migration 006 and the auth handler changes (register handler and `AuthContext` simplification).
+This scope uses no third-party service, adds no new env vars, adds no new dependencies, and touches no human-gate item other than migration 007 and the auth handler changes (register handler and `AuthContext` simplification).
 
 Checklist for any future feature that depends on an external service. Answer every line BEFORE planning, and put the answers in the spec:
 1. Trial or sandbox limits and expiry: what can the free or test tier do, what are the caps, when does it end?
@@ -58,7 +58,7 @@ Checklist for any future feature that depends on an external service. Answer eve
 
 ## Acceptance criteria
 Each must be testable by a command, a test, or a concrete manual check. 1 to 12 are backend; 13 to 20 are frontend.
-1. Migration `006` applies on a database at `005`, is safe to run twice, and existing `finsight.users` rows stay valid with null phone, DOB, and profile fields (Go DB test). The file is the edited 006, not a new 007.
+1. Migration `007` applies on a database at `006`, is safe to run twice, and existing `finsight.users` rows stay valid with null phone, DOB, and profile fields (Go DB test).
 2. Registering with valid fake fields (adult DOB, first and last name, accepted terms) returns 200 or 201 with access and refresh tokens immediately, and no verification step exists (Go test). No SMS sender, `SMS_PROVIDER`, or phone library appears in code or `go.mod`.
 3. Registering without accepted terms, or with a blank first or last name, returns 400 and creates no user (Go test).
 4. An under-18 DOB returns 400 with the exact message "You must be 18 or older to create an account", and no user row is created (Go test, including the day before and the day of an 18th birthday).
@@ -81,7 +81,7 @@ Each must be testable by a command, a test, or a concrete manual check. 1 to 12 
 
 ## Risks
 Human gates (ask the human before implementation):
-- DB migration: `backend/db/migrations/006` edited in place. Safe only because 006 was never merged; confirm no environment has applied it.
+- DB migration: `backend/db/migrations/007_phone_profile.sql`. Safe to renumber from 006 because the old file was never merged or applied in any environment.
 - Auth code: register handler in `backend/api/auth_handlers.go`, `backend/internal/auth` if touched, and `AuthContext` simplification.
 - No env vars, dependencies, deploy config, or Plaid changes are expected. If implementation seems to need one, stop and ask.
 Other risks:

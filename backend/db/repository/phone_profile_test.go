@@ -19,14 +19,14 @@ func deleteUser(t *testing.T, email string) {
 	}
 }
 
-func TestMigration006RerunsAndKeepsLegacyRowsValid(t *testing.T) {
+func TestMigration007RerunsAndKeepsLegacyRowsValid(t *testing.T) {
 	testdb.Open(t)
 	ctx := context.Background()
 	if err := db.RunMigrations(ctx); err != nil {
 		t.Fatalf("second run: %v", err)
 	}
 	// The runner skips applied files, so execute the SQL directly to prove idempotence.
-	script, err := os.ReadFile("../migrations/006_phone_profile.sql")
+	script, err := os.ReadFile("../migrations/007_phone_profile.sql")
 	if err != nil {
 		t.Fatalf("read migration: %v", err)
 	}
