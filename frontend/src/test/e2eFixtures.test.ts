@@ -4,6 +4,7 @@ import {
   buildAccounts,
   buildAuthEnvelope,
   buildBudgetSummary,
+  buildLearnProgress,
   buildScenarioData,
   buildTransactionLedger,
   resolveApiCall,
@@ -59,5 +60,20 @@ describe('visual harness fixtures', () => {
     expect(resolveApiCall(buildScenarioData({ errors: { '/api/accounts': 500 } }), 'GET', '/api/accounts')?.status).toBe(500)
     expect(resolveApiCall(buildScenarioData({ rateLimitSync: true }), 'POST', '/api/transactions/sync')?.status).toBe(429)
     expect(buildScenarioData({ empty: true }).accounts).toEqual([])
+  })
+
+  it('mocks the learn endpoints', () => {
+    const data = buildScenarioData({ learn: buildLearnProgress(['debit-vs-credit'], { has_children: true }) })
+    const progress = resolveApiCall(data, 'GET', '/api/learn/progress')
+    expect(progress?.status).toBe(200)
+    expect(progress?.body).toEqual({
+      completed: [{ lesson_id: 'debit-vs-credit', completed_at: expect.any(String) }],
+      profile: { monthly_income_band: null, has_children: true, has_student_loans: null },
+    })
+    expect(resolveApiCall(data, 'PUT', '/api/learn/progress/account-types')?.status).toBe(200)
+    expect(resolveApiCall(data, 'PUT', '/api/learn/profile')?.status).toBe(200)
+    expect(resolveApiCall(data, 'DELETE', '/api/learn/progress')?.status).toBe(204)
+    expect(resolveApiCall(data, 'DELETE', '/api/learn/profile')?.status).toBe(204)
+    expect(resolveApiCall(data, 'DELETE', '/api/learn/progress/x')).toBeNull()
   })
 })

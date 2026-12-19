@@ -34,6 +34,8 @@ tags:
     description: AI-generated financial insights
   - name: budgets
     description: Monthly category budgets and spend pace
+  - name: learn
+    description: Learn tab lesson progress and optional user-declared profile
   - name: auth
     description: Registration, login, and token rotation
   - name: profile
@@ -620,6 +622,115 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/learn/progress:
+    get:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Completed lessons and learn profile
+      responses:
+        '200':
+          description: Completed lessons (oldest first) and the optional profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnProgress'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Reset all completed lessons
+      responses:
+        '204':
+          description: Progress cleared
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/learn/progress/{lesson_id}:
+    put:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Mark a lesson complete
+      description: |
+        Idempotent; repeating the call keeps the original `completed_at`. A
+        user can store at most 100 completed lessons.
+      parameters:
+        - name: lesson_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z0-9][a-z0-9-]{0,63}$'
+            example: debit-vs-credit
+      responses:
+        '200':
+          description: The stored completion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnCompletion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The per-user completed lesson limit was reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/learn/profile:
+    put:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Partially update the learn profile
+      description: |
+        Optional, user-declared answers collected only in the Learn tab. Send
+        only the fields to change; an explicit `null` clears a field. At least
+        one known field is required; unknown fields are rejected. Values are
+        never logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearnProfile'
+      responses:
+        '200':
+          description: The profile after the update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      security:
+        - BearerAuth: []
+      tags: [learn]
+      summary: Remove the learn profile
+      responses:
+        '204':
+          description: Profile removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /api/profile:
     get:
@@ -689,6 +800,40 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    LearnCompletion:
+      type: object
+      required: [lesson_id, completed_at]
+      properties:
+        lesson_id:
+          type: string
+          example: debit-vs-credit
+        completed_at:
+          type: string
+          format: date-time
+    LearnProfile:
+      type: object
+      properties:
+        monthly_income_band:
+          type: string
+          nullable: true
+          enum: [under_2k, 2k_4k, 4k_6k, 6k_9k, 9k_plus]
+          description: Declared monthly income band, null when unanswered.
+        has_children:
+          type: boolean
+          nullable: true
+        has_student_loans:
+          type: boolean
+          nullable: true
+    LearnProgress:
+      type: object
+      required: [completed, profile]
+      properties:
+        completed:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearnCompletion'
+        profile:
+          $ref: '#/components/schemas/LearnProfile'
     Budget:
       type: object
       required: [category_primary, monthly_limit]

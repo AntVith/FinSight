@@ -109,6 +109,11 @@ func NewRouter(authService *finsightAuth.Service) http.Handler {
 			r.Delete("/budgets/{category_primary}", deleteBudgetHandler)
 			r.Get("/profile", getProfileHandler)
 			r.Put("/profile", putProfileHandler)
+			r.Get("/learn/progress", getLearnProgressHandler)
+			r.Put("/learn/progress/{lesson_id}", putLearnLessonHandler)
+			r.Delete("/learn/progress", deleteLearnProgressHandler)
+			r.Put("/learn/profile", putLearnProfileHandler)
+			r.Delete("/learn/profile", deleteLearnProfileHandler)
 		})
 	})
 

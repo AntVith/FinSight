@@ -91,7 +91,9 @@ export const Dashboard = () => {
       ? 'Accounts'
       : pathname.startsWith('/dashboard/budgets')
         ? 'Budgets'
-        : 'Overview'
+        : pathname.startsWith('/dashboard/learn')
+          ? 'Learn'
+          : 'Overview'
 
   // After a row is chosen in the mobile menu, move focus to the new page heading (not on tab clicks or first load).
   const focusHeadingRequested =

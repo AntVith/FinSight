@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
@@ -101,6 +101,34 @@ describe('App routing', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(session.signOutAndClearStoredSession).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('heading', { level: 1, name: 'Personal finance, simplified.' })).toBeInTheDocument()
+  })
+
+  it('makes no learn API call for signed-out visitors', async () => {
+    const learnRequests = vi.fn()
+    server.use(
+      http.get('http://api.test/api/learn/progress', () => {
+        learnRequests()
+        return HttpResponse.json({ completed: [], profile: {} })
+      })
+    )
+    renderAt('/')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(learnRequests).not.toHaveBeenCalled()
+  })
+
+  it('shows the level icon in the account menu for signed-in users', async () => {
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    server.use(
+      http.get('http://api.test/api/learn/progress', () =>
+        HttpResponse.json({
+          completed: [],
+          profile: { monthly_income_band: null, has_children: null, has_student_loans: null },
+        })
+      )
+    )
+    renderAt('/connect')
+    const menuButton = screen.getByRole('button', { name: 'Account menu' })
+    await waitFor(() => expect(within(menuButton).getByRole('img', { name: 'Sprout' })).toBeInTheDocument())
   })
 
   it('moves focus to the new page heading when a mobile menu row is chosen', async () => {

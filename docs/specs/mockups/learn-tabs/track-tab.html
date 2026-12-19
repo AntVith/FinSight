@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn: track tab (desktop 1280)</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}a{color:var(--acc-ink)}button{font:inherit;color:inherit}
+.wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}.mute{color:var(--mute);font-size:14px}.note{background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--mute);margin:0 0 16px}
+h1{font-size:40px;margin:4px 0 16px}h2{font-size:22px;margin:0 0 4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:10px;padding:12px 18px;border:0;background:none;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:15px;text-decoration:none;border-radius:8px 8px 0 0}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}.tab:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ring{position:relative;width:30px;height:30px}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round}.ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.panel{padding-top:24px}.panel[hidden]{display:none}
+.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:12px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--on-acc);border-radius:8px;padding:8px 16px;text-decoration:none;white-space:nowrap}
+.summary{display:flex;gap:24px;margin:12px 0 20px;flex-wrap:wrap}.stat{background:var(--soft);border-radius:12px;padding:10px 16px}.stat b{display:block;font-size:20px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar>div{height:100%;background:var(--acc)}
+.cards{display:grid;gap:12px}
+.card{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none}
+.btn.sm{padding:4px 12px;font-size:14px;border-radius:7px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card.done{padding:8px 16px;gap:12px;background:var(--soft);border-color:transparent;font-size:14px}.card.done .num{width:22px;height:22px;font-size:12px}.card.done b{font-weight:500}.card.done .xp{background:none;color:var(--mute);font-weight:400;padding:0}
+.card:hover{border-color:var(--acc)}.card.next{border:2px solid var(--acc);background:var(--acc-soft)}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}.done .num{background:var(--acc);color:var(--on-acc)}
+.grow{flex:1}.xp{font-weight:600;font-size:13px;color:var(--acc-ink);background:var(--acc-soft);border-radius:99px;padding:2px 10px;white-space:nowrap}.next .xp{background:var(--card)}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}.pill.done{background:var(--acc-soft);color:var(--acc-ink)}.pill.prog{background:var(--warn-bg);color:var(--warn)}
+.rel{font-size:12px;color:var(--acc-ink)}.foot{margin-top:28px;color:var(--mute);font-size:14px}
+.ann{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.ann div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}.ann b{display:block;margin-bottom:4px}
+button.dk{float:right;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main class="wrap">
+<button class="dk" id="dk" aria-pressed="false">Dark</button>
+<p class="note">Track tab detail. The You tab is a link here; open <a href="you-tab.html">you-tab.html</a> for it. Tabs below respond to click and Left, Right, Home, End.</p>
+<h1>Learn</h1>
+<div class="tabs" role="tablist" aria-label="Learn sections">
+ <a class="tab" href="you-tab.html" role="tab" aria-selected="false" tabindex="-1">You <span class="pill">Seedling</span></a>
+ <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="ring" data-ring="4/6"></span>Money foundations</button>
+ <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span class="ring" data-ring="0/4"></span>Taxes and programs</button>
+</div>
+<section class="panel" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
+ <div class="head"><div><h2>Money foundations</h2><div class="mute">Accounts, cards, budgets, safety nets, scams, and compound interest.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">Next: Spot scams and protect your accounts</span><a class="btn sm" href="#">Continue</a></span></div>
+ <div class="summary"><div class="stat"><b>4 of 6</b><span class="mute">lessons completed</span></div><div class="stat"><b>50 of 80 XP</b><span class="mute">earned in this track</span></div><div class="stat" style="flex:1;min-width:220px"><span class="mute">Track progress</span><div class="bar"><div style="width:62%"></div></div></div></div>
+ <div class="cards">
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Debit cards vs credit cards</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Checking, savings, and other account types</b><span class="vh"> Completed</span></span><span class="xp">+10 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Budgeting with the 50/30/20 rule</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Build your emergency fund</b><span class="vh"> Completed</span></span><span class="xp">+15 XP</span></a>
+  <a class="card next" href="#"><span class="num">5</span><span class="grow"><b>Spot scams and protect your accounts</b><br><span class="mute">About 4 min read, 3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">6</span><span class="grow"><b>How compound interest works</b><br><span class="mute">3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill">Not started</span></a>
+ </div>
+ <p class="foot">General education, not tax or legal advice</p>
+ <div class="ann"><div><b>Up next, not locked</b>The next lesson is highlighted but every card stays open. No gating.</div><div><b>XP on the card</b>Earned XP once done, available XP before. Repeats add none.</div><div><b>Review is free</b>Completed cards stay readable and re-takeable for practice; they say "Completed".</div></div>
+</section>
+<section class="panel" role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>
+ <div class="head"><div><h2>Taxes and programs</h2><div class="mute">Trump accounts and the basics of getting ready for tax season.</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">First: What a Trump account is</span><a class="btn sm" href="#">Start</a></span></div>
+ <div class="summary"><div class="stat"><b>0 of 4</b><span class="mute">lessons completed</span></div><div class="stat"><b>0 of 70 XP</b><span class="mute">earned in this track</span></div></div>
+ <div class="cards">
+  <a class="card next" href="#"><span class="num">7</span><span class="grow"><b>What a Trump account is</b><br><span class="mute">3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="xp">+20 XP</span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">8</span><span class="grow"><b>Trump accounts for children: seed money and contribution limit</b><br><span class="mute">3 quiz questions</span><br><span class="rel">Related to your answer</span></span><span class="xp">+20 XP</span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">9</span><span class="grow"><b>Your tax-year checklist: what to gather</b><br><span class="mute">3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">10</span><span class="grow"><b>Deductions vs credits: the common ones</b><br><span class="mute">3 quiz questions</span></span><span class="xp">+15 XP</span><span class="pill">Not started</span></a>
+ </div><p class="foot">General education, not tax or legal advice. Tax year 2026, last reviewed Dec 2026.</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('.ring').forEach(function(r){var a=r.dataset.ring.split('/'),f=a[0]/a[1],c=2*Math.PI*11;
+ r.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-f)+'"/></svg><i aria-hidden="true">'+a[0]+'/'+a[1]+'</i><span class="vh">'+a[0]+' of '+a[1]+' completed</span>'});
+var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+function sel(t,focus){if(!t.id)return;tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(x.id)document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus()}
+tabs.forEach(function(t,i){if(t.id)t.addEventListener('click',function(){sel(t)});t.addEventListener('keydown',function(e){var n=null;
+ if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowLeft')n=tabs[(i+tabs.length-1)%tabs.length];if(e.key==='Home')n=tabs[0];if(e.key==='End')n=tabs[tabs.length-1];
+ if(n&&n.id){e.preventDefault();sel(n,true)}else if(n){e.preventDefault();n.focus()}})});
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>
