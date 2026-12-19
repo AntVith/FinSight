@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
+import { useTheme } from '../../context/ThemeContext'
 import type { IncomeBand } from '../../types'
 import { formatCurrency } from '../../utils/formatters'
 import {
@@ -17,16 +18,28 @@ interface Props {
 const SAMPLE_YEARS = 20
 const SAMPLE_RATE_PERCENT = 5
 
+interface ChartColors {
+  axis: string
+  grid: string
+  tooltip: { backgroundColor: string; border: string; color: string }
+}
+
+const chartColors = (isDark: boolean): ChartColors =>
+  isDark
+    ? { axis: '#9ca3af', grid: '#374151', tooltip: { backgroundColor: '#111827', border: '1px solid #374151', color: '#f3f4f6' } }
+    : { axis: '#475569', grid: '#e2e8f0', tooltip: { backgroundColor: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a' } }
+
 const centsToDollars = (cents: number): number => cents / 100
 
 const BudgetPanel = ({ incomeBand }: { incomeBand: IncomeBand | null }) => {
+  const colors = chartColors(useTheme().isDark)
   const split = incomeBand ? budgetSplitForBand(incomeBand) : null
   if (!split) {
     return (
       <div>
         <p className="text-slate-700 dark:text-gray-300">
           See an approximate 50/30/20 split for your month.{' '}
-          <Link to="/dashboard/learn#about-you" className="text-emerald-700 dark:text-emerald-400 underline">
+          <Link to="/dashboard/learn?tab=you#about-you" className="text-emerald-700 dark:text-emerald-400 underline">
             Add your income to get the most out of Learn
           </Link>
         </p>
@@ -46,10 +59,10 @@ const BudgetPanel = ({ incomeBand }: { incomeBand: IncomeBand | null }) => {
       <div className="h-48" role="img" aria-label="Approximate 50/30/20 budget split">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} />
-            <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+            <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} />
+            <XAxis dataKey="name" stroke={colors.axis} tick={{ fill: colors.axis }} />
+            <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} stroke={colors.axis} tick={{ fill: colors.axis }} />
+            <Tooltip formatter={(value) => formatCurrency(Number(value))} contentStyle={colors.tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
             <Bar dataKey="dollars" fill="#22c55e" />
           </BarChart>
         </ResponsiveContainer>
@@ -66,6 +79,7 @@ const BudgetPanel = ({ incomeBand }: { incomeBand: IncomeBand | null }) => {
 }
 
 const GrowthPanel = () => {
+  const colors = chartColors(useTheme().isDark)
   const points = compoundGrowth(SAMPLE_YEARS, SAMPLE_RATE_PERCENT) ?? []
   const rows = points.map((point) => ({ year: point.year, dollars: centsToDollars(point.balanceCents) }))
   const last = points[points.length - 1]
@@ -78,10 +92,10 @@ const GrowthPanel = () => {
       <div className="h-48" role="img" aria-label="Sample compound growth over 20 years">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="year" />
-            <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} />
-            <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+            <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} />
+            <XAxis dataKey="year" stroke={colors.axis} tick={{ fill: colors.axis }} />
+            <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} stroke={colors.axis} tick={{ fill: colors.axis }} />
+            <Tooltip formatter={(value) => formatCurrency(Number(value))} contentStyle={colors.tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
             <Line type="monotone" dataKey="dollars" stroke="#22c55e" dot={false} />
           </LineChart>
         </ResponsiveContainer>

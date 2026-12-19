@@ -31,7 +31,7 @@ describe('CalculatorPanel', () => {
     renderPanel('budget', null)
     expect(screen.getByRole('link', { name: 'Add your income to get the most out of Learn' })).toHaveAttribute(
       'href',
-      '/dashboard/learn#about-you',
+      '/dashboard/learn?tab=you#about-you',
     )
   })
 
