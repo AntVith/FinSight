@@ -59,7 +59,7 @@ describe('YourNumbersPanel', () => {
     vi.mocked(client.fetchInsightTrends).mockResolvedValue({ months: [] })
     renderPanel(null)
     expect(await screen.findByText('Sample figures, not your data')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /add your income/i })).toHaveAttribute('href', '/dashboard/learn#about-you')
+    expect(screen.getByRole('link', { name: /add your income/i })).toHaveAttribute('href', '/dashboard/learn?tab=you#about-you')
   })
 
   it('asks to link an account, not to add income, when a band is set but no data exists', async () => {

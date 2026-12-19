@@ -19,6 +19,7 @@ const yesNo = (value: boolean): string => (value ? 'Yes' : 'No')
 
 interface RowProps {
   title: string
+  summary: string
   prompt: string
   answer: string | null
   editing: boolean
@@ -28,12 +29,13 @@ interface RowProps {
   children: React.ReactNode
 }
 
-const CtaRow = ({ title, prompt, answer, editing, onEdit, onRemove, onSkip, children }: RowProps) => (
-  <li className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-4">
-    <p className="font-medium text-slate-900 dark:text-white">{title}</p>
+const CtaRow = ({ title, summary, prompt, answer, editing, onEdit, onRemove, onSkip, children }: RowProps) => (
+  <li className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-3">
     {answer !== null && !editing ? (
-      <div className="mt-1 flex flex-wrap items-center gap-3">
-        <span className="text-slate-700 dark:text-gray-300">{answer}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 flex-1 text-sm text-slate-700 dark:text-gray-300">
+          <span className="font-medium text-slate-900 dark:text-white">{summary}:</span> {answer}
+        </span>
         <button type="button" onClick={onEdit} className="text-sm text-emerald-700 dark:text-emerald-400 underline">
           Edit
         </button>
@@ -42,7 +44,8 @@ const CtaRow = ({ title, prompt, answer, editing, onEdit, onRemove, onSkip, chil
         </button>
       </div>
     ) : (
-      <div className="mt-1 space-y-2">
+      <div className="space-y-2">
+        <p className="font-medium text-slate-900 dark:text-white">{title}</p>
         <p className="text-sm text-slate-600 dark:text-gray-400">{prompt}</p>
         {children}
         <button type="button" onClick={onSkip} className="text-sm text-slate-600 dark:text-gray-400 underline">
@@ -92,6 +95,7 @@ export const AboutYouCtas = () => {
   const rows: Array<{
     key: FieldKey
     title: string
+    summary: string
     prompt: string
     answer: string | null
     body: React.ReactNode
@@ -99,6 +103,7 @@ export const AboutYouCtas = () => {
     {
       key: 'monthly_income_band',
       title: 'Add your income to get the most out of Learn',
+      summary: 'Monthly income',
       prompt: 'Pick the range your monthly income falls in. It tailors examples and nothing else.',
       answer: profile.monthly_income_band ? BAND_LABELS[profile.monthly_income_band] : null,
       body: (
@@ -133,6 +138,7 @@ export const AboutYouCtas = () => {
     {
       key: 'has_children',
       title: 'Do you have children?',
+      summary: 'Children',
       prompt: 'We will suggest lessons that may be relevant to you.',
       answer: profile.has_children === null ? null : yesNo(profile.has_children),
       body: yesNoButtons('has_children'),
@@ -140,6 +146,7 @@ export const AboutYouCtas = () => {
     {
       key: 'has_student_loans',
       title: 'Do you have student loans?',
+      summary: 'Student loans',
       prompt: 'We will suggest lessons that may be relevant to you.',
       answer: profile.has_student_loans === null ? null : yesNo(profile.has_student_loans),
       body: yesNoButtons('has_student_loans'),
@@ -167,6 +174,7 @@ export const AboutYouCtas = () => {
           <CtaRow
             key={row.key}
             title={row.title}
+            summary={row.summary}
             prompt={row.prompt}
             answer={row.answer}
             editing={editing === row.key}
