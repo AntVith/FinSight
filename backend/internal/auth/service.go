@@ -14,7 +14,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/AntVith/FinSight/backend/db/repository"
-	"github.com/AntVith/FinSight/backend/internal/sms"
 )
 
 const minimumPasswordCharacters = 10
@@ -28,12 +27,6 @@ type Service struct {
 	accessTTL  time.Duration
 	refreshTTL time.Duration
 	bcryptCost int
-
-	// sender, clock and codeGenerator back phone verification; nil clock and generator use real time and crypto/rand.
-	sender        sms.SMSSender
-	clock         func() time.Time
-	codeGenerator func() (string, error)
-	demoEmail     string
 }
 
 func NewFromEnv() (*Service, error) {
@@ -68,7 +61,6 @@ func NewFromEnv() (*Service, error) {
 		accessTTL:  time.Duration(accessSeconds) * time.Second,
 		refreshTTL: time.Duration(refreshSeconds) * time.Second,
 		bcryptCost: bcryptCost,
-		demoEmail:  strings.ToLower(strings.TrimSpace(os.Getenv("DEMO_USER_EMAIL"))),
 	}, nil
 }
 
