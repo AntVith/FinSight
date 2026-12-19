@@ -5,10 +5,14 @@ import type { QuizQuestion } from '../../types'
 interface Props {
   questions: QuizQuestion[]
   onPassed: () => void
+  /** Retaking a finished lesson (read once, when the quiz opens): answers are checked but nothing is saved and no XP is added. */
+  practice?: boolean
 }
 
 /** LessonQuiz checks all answers at once and calls onPassed when every answer is right. */
-export const LessonQuiz = ({ questions, onPassed }: Props) => {
+export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = false }: Props) => {
+  // Snapshot at mount so passing a graded quiz does not flip it into practice mode mid-read.
+  const [practice] = useState(practiceOnOpen)
   const [selections, setSelections] = useState<Array<number | null>>(() => questions.map(() => null))
   const [checked, setChecked] = useState(false)
 
@@ -22,12 +26,13 @@ export const LessonQuiz = ({ questions, onPassed }: Props) => {
 
   const check = () => {
     setChecked(true)
-    if (allCorrect) onPassed()
+    if (allCorrect && !practice) onPassed()
   }
 
   return (
     <section aria-label="Quiz" className="space-y-5">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Quick quiz</h2>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{practice ? 'Practice quiz' : 'Quick quiz'}</h2>
+      {practice && <p className="text-sm text-slate-600 dark:text-gray-400">Retake this for practice. No extra XP.</p>}
       {questions.map((question, questionIndex) => (
         <fieldset key={question.prompt} className="space-y-2">
           <legend className="font-medium text-slate-900 dark:text-white">{question.prompt}</legend>
@@ -59,7 +64,7 @@ export const LessonQuiz = ({ questions, onPassed }: Props) => {
       >
         Check answers
       </button>
-      {checked && allCorrect && <p role="status" className="text-emerald-800 dark:text-emerald-300">All correct. Nice work.</p>}
+      {checked && allCorrect && <p role="status" className="text-emerald-800 dark:text-emerald-300">{practice ? 'All correct. Nice review.' : 'All correct. Nice work.'}</p>}
     </section>
   )
 }

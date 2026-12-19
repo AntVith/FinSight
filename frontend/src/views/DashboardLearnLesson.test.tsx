@@ -7,6 +7,7 @@ import { LEARN_DISCLAIMER, lessonStamp, lessons } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
+import { levelForXp } from '../utils/learnLevels'
 import { DashboardLearnLesson } from './DashboardLearnLesson'
 
 const renderLesson = (lessonId: string, overrides: Partial<LearnContextValue> = {}) => {
@@ -47,10 +48,43 @@ describe('DashboardLearnLesson', () => {
     expect(value.completeLesson).toHaveBeenCalledWith(lesson.id)
   })
 
-  it('shows a completed state instead of the quiz', () => {
-    renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
+  it('keeps a completed lesson readable and offers a practice quiz that never calls the API', async () => {
+    const user = userEvent.setup()
+    const value = renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
     expect(screen.getByText(/Lesson completed/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Check answers' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Practice quiz' })).toBeInTheDocument()
+    for (const [index, question] of lesson.quiz.entries()) {
+      const radios = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === `quiz-${index}`)
+      await user.click(radios[question.correctIndex])
+    }
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByText(/All correct/)).toBeInTheDocument()
+    expect(value.completeLesson).not.toHaveBeenCalled()
+  })
+
+  it('links back to the track tab of the lesson', () => {
+    renderLesson(lessons.find((candidate) => candidate.track === 'taxes_and_programs')?.id ?? '')
+    expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute(
+      'href',
+      '/dashboard/learn?tab=taxes-and-programs',
+    )
+  })
+
+  it('celebrates a level change once after the lesson page sees it', () => {
+    const quiet = makeLearnValue()
+    const view = (value: LearnContextValue) => (
+      <MemoryRouter initialEntries={[`/dashboard/learn/${lesson.id}`]}>
+        <LearnContext.Provider value={value}>
+          <Routes>
+            <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
+          </Routes>
+        </LearnContext.Provider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(view(quiet))
+    expect(screen.queryByText(/You reached/)).not.toBeInTheDocument()
+    rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: 20, levelProgress: levelForXp(20) })))
+    expect(screen.getByText('You reached Seedling.')).toBeInTheDocument()
   })
 
   it('shows the income call to action on the budget lesson without a band', () => {

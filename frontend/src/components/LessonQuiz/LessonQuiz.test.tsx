@@ -45,4 +45,16 @@ describe('LessonQuiz', () => {
     expect(screen.getByText('A is right.')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('All correct')
   })
+
+  it('in practice mode checks answers without calling onPassed', async () => {
+    const user = userEvent.setup()
+    const onPassed = vi.fn()
+    render(<LessonQuiz questions={questions} onPassed={onPassed} practice />)
+    expect(screen.getByRole('heading', { name: 'Practice quiz' })).toBeInTheDocument()
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByText(/All correct/)).toBeInTheDocument()
+    expect(onPassed).not.toHaveBeenCalled()
+  })
 })

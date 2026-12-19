@@ -1,9 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { CalculatorPanel } from '../components/CalculatorPanel/CalculatorPanel'
 import { LessonQuiz } from '../components/LessonQuiz/LessonQuiz'
 import { LEARN_DISCLAIMER, lessonStamp, lessons, renderLessonBody } from '../content'
 import { useLearn } from '../context/LearnContext'
+import { learnTabPath, trackSlug } from '../utils/learnTabs'
 
 const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth'> = {
   'budget-50-30-20': 'budget',
@@ -12,8 +14,17 @@ const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth'> = {
 
 export const DashboardLearnLesson = () => {
   const { lessonId } = useParams<{ lessonId: string }>()
-  const { status, completedLessonIds, profile, saveError, completeLesson, reload } = useLearn()
+  const { status, completedLessonIds, profile, levelProgress, saveError, completeLesson, reload } = useLearn()
   const lesson = lessons.find((candidate) => candidate.id === lessonId)
+  const levelAtOpen = useRef(levelProgress.level.id)
+  const [reachedLevelName, setReachedLevelName] = useState<string | null>(null)
+
+  // Celebrate a level change once, only after a pass on this page; later reloads of progress stay quiet.
+  useEffect(() => {
+    if (status !== 'ready' || levelProgress.level.id === levelAtOpen.current) return
+    setReachedLevelName(levelProgress.level.name)
+    levelAtOpen.current = levelProgress.level.id
+  }, [status, levelProgress.level.id, levelProgress.level.name])
 
   if (!lesson) {
     return (
@@ -31,7 +42,10 @@ export const DashboardLearnLesson = () => {
 
   return (
     <article className="space-y-6">
-      <Link to="/dashboard/learn" className="text-sm text-emerald-700 dark:text-emerald-400 underline">
+      <Link
+        to={learnTabPath(trackSlug(lesson.track))}
+        className="text-sm text-emerald-700 dark:text-emerald-400 underline"
+      >
         Back to Learn
       </Link>
       <header>
@@ -63,12 +77,26 @@ export const DashboardLearnLesson = () => {
 
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
-      {completed ? (
+      {completed && (
         <p role="status" className="text-emerald-800 dark:text-emerald-300">
           Lesson completed. You earned {lesson.xp} XP.
         </p>
-      ) : (
-        <LessonQuiz questions={lesson.quiz} onPassed={() => void completeLesson(lesson.id)} />
+      )}
+      {reachedLevelName && (
+        <p
+          role="status"
+          className="rounded-md bg-emerald-50 p-3 font-medium text-emerald-900 motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-95 dark:bg-emerald-400/10 dark:text-emerald-200"
+        >
+          You reached {reachedLevelName}.
+        </p>
+      )}
+      {status !== 'loading' && (
+        <LessonQuiz
+          key={lesson.id}
+          questions={lesson.quiz}
+          practice={completed}
+          onPassed={() => void completeLesson(lesson.id)}
+        />
       )}
 
       <footer className="text-sm text-slate-600 dark:text-gray-400">
