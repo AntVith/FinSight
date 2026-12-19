@@ -11,7 +11,7 @@
 //   expectConsoleErrors  true when the scenario forces API errors on purpose
 //   allowPending  true to screenshot while mocked requests are still in flight (loading states)
 
-import { FROZEN_NOW_ISO, buildBudgetSummary, buildTransactionLedger } from './fixtures.mjs'
+import { FROZEN_NOW_ISO, buildBudgetSummary, buildLearnProgress, buildTransactionLedger } from './fixtures.mjs'
 
 const DEFAULT_VIEWPORTS = [1280, 390]
 
@@ -286,6 +286,39 @@ const baseScenarios = [
       await page.waitForTimeout(300)
     },
   },
+  { name: 'learn-new-user', path: '/dashboard/learn?tab=you' },
+  {
+    name: 'learn-progressed',
+    path: '/dashboard/learn?tab=you',
+    data: {
+      learn: buildLearnProgress(
+        ['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund'],
+        { monthly_income_band: '4k_6k', has_children: true, has_student_loans: true }
+      ),
+    },
+  },
+  {
+    name: 'learn-track-money',
+    path: '/dashboard/learn?tab=money-foundations',
+    data: {
+      learn: buildLearnProgress(['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund']),
+    },
+  },
+  {
+    name: 'learn-track-taxes',
+    path: '/dashboard/learn?tab=taxes-and-programs',
+    data: { learn: buildLearnProgress([], { has_children: true }) },
+  },
+  {
+    name: 'learn-tab-switch',
+    path: '/dashboard/learn',
+    after: async (page) => {
+      await page.getByRole('tab', { name: /^Taxes and programs/ }).click()
+      await page.waitForTimeout(300)
+    },
+  },
+  { name: 'learn-load-error', path: '/dashboard/learn', expectConsoleErrors: true, data: { errors: { '/api/learn/progress': 500 } } },
+  { name: 'learn-lesson', path: '/dashboard/learn/debit-vs-credit' },
   ...landingViewportShots,
   {
     name: 'landing-reduced-motion',
@@ -309,7 +342,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }
