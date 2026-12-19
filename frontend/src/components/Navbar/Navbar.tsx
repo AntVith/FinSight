@@ -89,6 +89,7 @@ const dashboardSheetItems: MobileNavItem[] = [
   { label: 'Transactions', to: '/dashboard/transactions' },
   { label: 'Accounts', to: '/dashboard/accounts' },
   { label: 'Budgets', to: '/dashboard/budgets' },
+  { label: 'Learn', to: '/dashboard/learn' },
   { label: 'Connect bank', to: '/connect', secondary: true },
 ]
 

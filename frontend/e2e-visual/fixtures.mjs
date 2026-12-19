@@ -227,6 +227,15 @@ export const buildInsightTrends = () => ({
   }),
 })
 
+/** Learn progress payload; `completedIds` become completions dated just before the frozen clock. */
+export const buildLearnProgress = (completedIds = [], profile = {}) => ({
+  completed: completedIds.map((lessonId, index) => ({
+    lesson_id: lessonId,
+    completed_at: `2026-06-${pad(10 + index)}T09:00:00Z`,
+  })),
+  profile: { monthly_income_band: null, has_children: null, has_student_loans: null, ...profile },
+})
+
 export const buildAuthEnvelope = () => ({
   access_token: FAKE_ACCESS_TOKEN,
   refresh_token: FAKE_REFRESH_TOKEN,
@@ -242,6 +251,7 @@ export const buildAuthEnvelope = () => ({
  *   delayMs: number | {[path]: number}  response delay (all or per path)
  *   errors: {[path]: status}            respond with that error status
  *   rateLimitSync: true                 POST /api/transactions/sync answers 429
+ *   learn: buildLearnProgress(...)      GET /api/learn/progress payload
  */
 export const buildScenarioData = (overrides = {}) => {
   const base = overrides.empty
@@ -253,6 +263,7 @@ export const buildScenarioData = (overrides = {}) => {
         insight: { status: 'no insights yet' },
         insightHistory: [],
         insightTrends: { months: [] },
+        learn: buildLearnProgress(),
       }
     : {
         accounts: buildAccounts(),
@@ -262,6 +273,7 @@ export const buildScenarioData = (overrides = {}) => {
         insight: buildInsight(),
         insightHistory: buildInsightHistory(),
         insightTrends: buildInsightTrends(),
+        learn: buildLearnProgress(),
       }
   return { delayMs: 0, errors: {}, rateLimitSync: false, ...base, ...overrides }
 }
@@ -312,8 +324,19 @@ export const resolveApiCall = (data, method, pathname, query = new URLSearchPara
       return withDelay(json(200, data.insightTrends))
     case 'GET /api/budgets':
       return withDelay(json(200, { ...data.budgets, month: query.get('month') ?? data.budgets.month }))
+    case 'GET /api/learn/progress':
+      return withDelay(json(200, data.learn))
+    case 'DELETE /api/learn/progress':
+    case 'DELETE /api/learn/profile':
+      return withDelay({ status: 204, body: null })
+    case 'PUT /api/learn/profile':
+      return withDelay(json(200, data.learn.profile))
     default:
       break
+  }
+  const lessonMatch = pathname.match(/^\/api\/learn\/progress\/([a-z0-9][a-z0-9-]{0,63})$/)
+  if (lessonMatch && method === 'PUT') {
+    return withDelay(json(200, { lesson_id: lessonMatch[1], completed_at: FROZEN_NOW_ISO }))
   }
   const budgetMatch = pathname.match(/^\/api\/budgets\/([^/]+)$/)
   if (budgetMatch && method === 'PUT') {

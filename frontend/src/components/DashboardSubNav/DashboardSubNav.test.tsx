@@ -24,6 +24,18 @@ describe('DashboardSubNav', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
   })
 
+  it('links the Learn tab and marks it current on lesson pages', () => {
+    installViewport(1280)
+    render(
+      <MemoryRouter initialEntries={['/dashboard/learn/some-lesson']}>
+        <DashboardSubNav />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/dashboard/learn')
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
+  })
+
   it('sticks under the navbar and below its overlays, on desktop and mobile', () => {
     installViewport(390)
     const { container } = renderSubNav(<button type="button">Slot action</button>)

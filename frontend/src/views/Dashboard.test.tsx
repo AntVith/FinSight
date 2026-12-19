@@ -26,6 +26,8 @@ const renderDashboard = (path = '/dashboard') =>
           <Route index element={<DashboardOverview />} />
           <Route path="transactions" element={<DashboardTransactions />} />
           <Route path="accounts" element={<DashboardAccounts />} />
+          <Route path="learn" element={<h2>Learn content</h2>} />
+          <Route path="learn/:lessonId" element={<h2>Lesson content</h2>} />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -283,5 +285,15 @@ describe('Dashboard', () => {
     renderDashboard('/dashboard/transactions')
     const table = await screen.findByRole('table')
     expect(within(table).getByText('Corner Shop')).toBeInTheDocument()
+  })
+
+  it('titles learn routes Learn with a single h1', async () => {
+    useLedger([makeTransaction({ Name: 'Corner Shop' })], [makeAccount({ name: 'Everyday' })])
+    useInsight(null)
+    renderDashboard('/dashboard/learn/some-lesson')
+    expect(await screen.findByText('Lesson content')).toBeInTheDocument()
+    const headings = screen.getAllByRole('heading', { level: 1 })
+    expect(headings).toHaveLength(1)
+    expect(headings[0]).toHaveTextContent('Learn')
   })
 })

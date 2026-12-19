@@ -1,5 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+
+import { LearnContext } from '../../context/LearnContext'
+import { LevelIcon } from '../LevelIcon/LevelIcon'
 
 interface Props {
   email: string
@@ -50,6 +53,10 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
     setInternalOpen(next)
     onOpenChange?.(next)
   }
+
+  // Read the context directly: the Navbar renders outside LearnProvider on some routes, and the icon is optional.
+  const learn = useContext(LearnContext)
+  const levelId = learn?.status === 'ready' ? learn.levelProgress.level.id : null
 
   const menuId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -132,6 +139,11 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
         <span className="grid place-items-center w-9 h-9 rounded-full text-white bg-brand-600 group-hover:bg-brand-700 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
           <UserGlyph />
         </span>
+        {levelId && (
+          <span className="absolute -bottom-1 -right-1 grid place-items-center rounded-full bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/10">
+            <LevelIcon levelId={levelId} size={18} />
+          </span>
+        )}
       </button>
 
       {isOpen && (
