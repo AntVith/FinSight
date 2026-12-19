@@ -2,7 +2,7 @@
 
 - Slug: signup-profile
 - Status: draft
-- Supersedes: `docs/specs/signup-phone-2fa.md` (left unchanged for history)
+- Supersedes: the earlier SMS spec (kept only on the closed agent/signup-phone-2fa branch)
 - Branch: agent/signup-profile, base SHA 9005ab2d2b0e34c9e79886f513e5af5d6e62a901
 
 ## Problem
