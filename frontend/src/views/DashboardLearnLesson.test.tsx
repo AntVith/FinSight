@@ -87,6 +87,21 @@ describe('DashboardLearnLesson', () => {
     expect(screen.getByText('You reached Seedling.')).toBeInTheDocument()
   })
 
+  it('does not celebrate when progress finishes loading on a deep link', () => {
+    const view = (value: LearnContextValue) => (
+      <MemoryRouter initialEntries={[`/dashboard/learn/${lesson.id}`]}>
+        <LearnContext.Provider value={value}>
+          <Routes>
+            <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
+          </Routes>
+        </LearnContext.Provider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(view(makeLearnValue({ status: 'loading' })))
+    rerender(view(makeLearnValue({ status: 'ready', completedLessonIds: [lesson.id], xp: 20, levelProgress: levelForXp(20) })))
+    expect(screen.queryByText(/You reached/)).not.toBeInTheDocument()
+  })
+
   it('shows the income call to action on the budget lesson without a band', () => {
     renderLesson('budget-50-30-20')
     expect(screen.getByRole('link', { name: 'Add your income to get the most out of Learn' })).toBeInTheDocument()

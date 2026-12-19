@@ -16,12 +16,18 @@ export const DashboardLearnLesson = () => {
   const { lessonId } = useParams<{ lessonId: string }>()
   const { status, completedLessonIds, profile, levelProgress, saveError, completeLesson, reload } = useLearn()
   const lesson = lessons.find((candidate) => candidate.id === lessonId)
-  const levelAtOpen = useRef(levelProgress.level.id)
+  const levelAtOpen = useRef<string | null>(null)
   const [reachedLevelName, setReachedLevelName] = useState<string | null>(null)
 
   // Celebrate a level change once, only after a pass on this page; later reloads of progress stay quiet.
   useEffect(() => {
-    if (status !== 'ready' || levelProgress.level.id === levelAtOpen.current) return
+    if (status !== 'ready') return
+    // The first ready level is the baseline; the loading seed is not a real level.
+    if (levelAtOpen.current === null) {
+      levelAtOpen.current = levelProgress.level.id
+      return
+    }
+    if (levelProgress.level.id === levelAtOpen.current) return
     setReachedLevelName(levelProgress.level.name)
     levelAtOpen.current = levelProgress.level.id
   }, [status, levelProgress.level.id, levelProgress.level.name])
