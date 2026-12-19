@@ -1,69 +1,51 @@
-// Package phone normalizes and masks phone numbers for signup and 2FA.
+// Package phone normalizes and masks the optional, unverified phone number collected at signup.
 package phone
 
 import (
 	"errors"
 	"fmt"
 	"strings"
-
-	"github.com/nyaruka/phonenumbers"
 )
 
-// DefaultRegion is used when the caller supplies a national-format number.
-const DefaultRegion = "US"
-
-// ErrInvalid means the input is not a dialable number.
+// ErrInvalid means the input is not a US or Canadian (NANP) number.
 var ErrInvalid = errors.New("phone: invalid number")
 
-// ErrUnsupportedRegion means the number is valid but outside the US/CA allowlist.
-var ErrUnsupportedRegion = errors.New("phone: region not supported")
+// nationalNumberDigits is the length of a NANP number without the +1 country code.
+const nationalNumberDigits = 10
 
-// ErrLandline means the number cannot receive SMS.
-var ErrLandline = errors.New("phone: landline numbers cannot receive codes")
-
-// allowedRegions is the launch allowlist; widen deliberately, SMS cost and abuse vary by country.
-var allowedRegions = map[string]bool{"US": true, "CA": true}
-
-// Result is a normalized number plus advisory flags.
-type Result struct {
-	E164 string
-	// VoIP is true when the number is VoIP; it is allowed but the caller may warn.
-	VoIP bool
-}
-
-// numberType is swappable so tests can cover line types the metadata rarely reports for US/CA.
-var numberType = func(n *phonenumbers.PhoneNumber) phonenumbers.PhoneNumberType {
-	return phonenumbers.GetNumberType(n)
-}
-
-// Normalize parses raw (any common format) into E.164. Landlines are rejected and VoIP is
-// flagged. Unknown or mixed line types are allowed because type detection is unreliable,
-// and US/CA metadata reports most numbers as fixed-or-mobile.
-func Normalize(raw, defaultRegion string) (Result, error) {
+// Normalize turns a US or Canadian number in any common format into E.164 (+1XXXXXXXXXX).
+// It accepts a leading +1 or 1, or exactly ten digits, with spaces, dashes, dots and
+// parentheses as separators. The area code and exchange must start with 2 through 9.
+// There is no carrier or line-type lookup: the number is stored unverified and never texted.
+func Normalize(raw string) (string, error) {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		return Result{}, ErrInvalid
+	hasPlus := strings.HasPrefix(trimmed, "+")
+	digits := make([]byte, 0, len(trimmed))
+	for index := 0; index < len(trimmed); index++ {
+		character := trimmed[index]
+		switch {
+		case character >= '0' && character <= '9':
+			digits = append(digits, character)
+		case character == ' ', character == '-', character == '.', character == '(', character == ')':
+		case character == '+' && index == 0:
+		default:
+			return "", ErrInvalid
+		}
 	}
-	if defaultRegion == "" {
-		defaultRegion = DefaultRegion
+
+	national := string(digits)
+	switch {
+	case len(national) == nationalNumberDigits && !hasPlus:
+	case len(national) == nationalNumberDigits+1 && national[0] == '1':
+		national = national[1:]
+	default:
+		return "", ErrInvalid
 	}
-	parsed, err := phonenumbers.Parse(trimmed, defaultRegion)
-	if err != nil {
-		return Result{}, ErrInvalid
+	// national[0] is the area code's first digit and national[3] the exchange's first digit.
+	if national[0] < '2' || national[3] < '2' {
+		return "", ErrInvalid
 	}
-	if !phonenumbers.IsValidNumber(parsed) {
-		return Result{}, ErrInvalid
-	}
-	if !allowedRegions[phonenumbers.GetRegionCodeForNumber(parsed)] {
-		return Result{}, ErrUnsupportedRegion
-	}
-	switch numberType(parsed) {
-	case phonenumbers.FIXED_LINE:
-		return Result{}, ErrLandline
-	case phonenumbers.VOIP:
-		return Result{E164: phonenumbers.Format(parsed, phonenumbers.E164), VoIP: true}, nil
-	}
-	return Result{E164: phonenumbers.Format(parsed, phonenumbers.E164)}, nil
+	return "+1" + national, nil
 }
 
 // Mask hides all but the last four digits, for example ***-***-1234.

@@ -3,12 +3,9 @@ package phone
 import (
 	"errors"
 	"testing"
-
-	"github.com/nyaruka/phonenumbers"
 )
 
-// libphonenumber rejects the 555 area code, so fixtures use a valid but unassigned-style
-// New York number (212-555-01xx is the reserved fictional range).
+// 212-555-01xx is the reserved fictional range, so fixtures never match a real subscriber.
 const fakeUS = "+12125550100"
 
 func TestNormalize(t *testing.T) {
@@ -23,60 +20,36 @@ func TestNormalize(t *testing.T) {
 		{"dashed", "212-555-0100", fakeUS, nil},
 		{"parens", "(212) 555-0100", fakeUS, nil},
 		{"dotted", "212.555.0100", fakeUS, nil},
+		{"ten digits", "2125550100", fakeUS, nil},
+		{"leading one without plus", "1 212 555 0100", fakeUS, nil},
+		{"surrounding whitespace", "  212-555-0100  ", fakeUS, nil},
 		{"canada", "+1 416 555 0123", "+14165550123", nil},
+		{"lowest valid leading digits", "+12022025555", "+12022025555", nil},
 		{"seven digits", "5550100", "", ErrInvalid},
+		{"nine digits", "212555010", "", ErrInvalid},
+		{"eleven digits not starting with one", "22125550100", "", ErrInvalid},
+		{"twelve digits", "+121255501000", "", ErrInvalid},
 		{"letters", "abc", "", ErrInvalid},
+		{"letters inside", "212-555-01OO", "", ErrInvalid},
 		{"empty", "", "", ErrInvalid},
 		{"blank", "   ", "", ErrInvalid},
-		{"sixteen digits", "1234567890123456", "", ErrInvalid},
-		{"invalid area code", "+15555550100", "", ErrInvalid},
-		{"uk not allowed", "+442071838750", "", ErrUnsupportedRegion},
+		{"area code starts with zero", "+10125550100", "", ErrInvalid},
+		{"area code starts with one", "+11125550100", "", ErrInvalid},
+		{"exchange starts with zero", "+12120550100", "", ErrInvalid},
+		{"exchange starts with one", "+12121550100", "", ErrInvalid},
+		{"ten digits with plus and no country code", "+2125550100", "", ErrInvalid},
+		{"uk number", "+442071838750", "", ErrInvalid},
+		{"plus in the middle", "212+555-0100", "", ErrInvalid},
+		{"extension text", "212-555-0100 x12", "", ErrInvalid},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := Normalize(tc.raw, "US")
+			got, err := Normalize(tc.raw)
 			if !errors.Is(err, tc.wantErr) {
 				t.Fatalf("err = %v, want %v", err, tc.wantErr)
 			}
-			if got.E164 != tc.want {
-				t.Fatalf("E164 = %q, want %q", got.E164, tc.want)
-			}
-		})
-	}
-}
-
-func TestNormalizeDefaultRegion(t *testing.T) {
-	got, err := Normalize("212-555-0100", "")
-	if err != nil || got.E164 != fakeUS {
-		t.Fatalf("got %+v, %v", got, err)
-	}
-}
-
-func TestNormalizeLineTypes(t *testing.T) {
-	original := numberType
-	defer func() { numberType = original }()
-
-	tests := []struct {
-		name     string
-		lineType phonenumbers.PhoneNumberType
-		wantErr  error
-		wantVoIP bool
-	}{
-		{"landline rejected", phonenumbers.FIXED_LINE, ErrLandline, false},
-		{"voip flagged", phonenumbers.VOIP, nil, true},
-		{"mobile", phonenumbers.MOBILE, nil, false},
-		{"fixed or mobile allowed", phonenumbers.FIXED_LINE_OR_MOBILE, nil, false},
-		{"unknown allowed", phonenumbers.UNKNOWN, nil, false},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			numberType = func(*phonenumbers.PhoneNumber) phonenumbers.PhoneNumberType { return tc.lineType }
-			got, err := Normalize(fakeUS, "US")
-			if !errors.Is(err, tc.wantErr) {
-				t.Fatalf("err = %v, want %v", err, tc.wantErr)
-			}
-			if got.VoIP != tc.wantVoIP {
-				t.Fatalf("VoIP = %v, want %v", got.VoIP, tc.wantVoIP)
+			if got != tc.want {
+				t.Fatalf("E164 = %q, want %q", got, tc.want)
 			}
 		})
 	}

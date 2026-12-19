@@ -5,23 +5,20 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/AntVith/FinSight/backend/db/repository"
 	finsightAuth "github.com/AntVith/FinSight/backend/internal/auth"
-	"github.com/AntVith/FinSight/backend/internal/phone"
 	"github.com/AntVith/FinSight/backend/internal/profile"
 )
 
-// profileEnvelope is the owner-only profile view. The date of birth and full phone are
-// never included; age is derived at read time.
+// profileEnvelope is the owner-only profile view. The date of birth is never included and
+// age is derived at read time. The phone is the owner's own unverified number.
 type profileEnvelope struct {
 	FirstName                 string   `json:"first_name"`
 	LastName                  string   `json:"last_name"`
 	Email                     string   `json:"email"`
-	MaskedPhone               *string  `json:"masked_phone"`
-	PhoneVerified             bool     `json:"phone_verified"`
+	Phone                     *string  `json:"phone"`
 	Age                       *int     `json:"age"`
 	AgeBracket                *string  `json:"age_bracket"`
 	AgeConsentPersonalization bool     `json:"age_consent_personalization"`
@@ -48,7 +45,7 @@ func newProfileEnvelope(user *repository.User, now time.Time) profileEnvelope {
 		FirstName:                 user.FirstName,
 		LastName:                  user.LastName,
 		Email:                     user.Email,
-		PhoneVerified:             user.PhoneVerifiedAt != nil,
+		Phone:                     nullableString(user.PhoneE164),
 		AgeConsentPersonalization: user.AgeConsentPersonalization,
 		MarketingConsent:          user.MarketingConsent,
 		EmploymentStatus:          nullableString(user.EmploymentStatus),
@@ -58,17 +55,13 @@ func newProfileEnvelope(user *repository.User, now time.Time) profileEnvelope {
 		ProfilePromptSkipCount:    user.ProfilePromptSkipCount,
 		ProfileCompleted:          answers.HasAny(),
 	}
-	if user.PhoneE164 != "" {
-		masked := phone.Mask(user.PhoneE164)
-		envelope.MaskedPhone = &masked
-	}
 	if user.DateOfBirth != nil {
 		age := finsightAuth.DeriveAge(*user.DateOfBirth, now)
 		bracket := finsightAuth.AgeBracket(age)
 		envelope.Age, envelope.AgeBracket = &age, &bracket
 	}
 	envelope.ShowProfilePrompt = user.ProfilePromptSkipCount < profile.MaxProfilePromptSkips &&
-		!envelope.ProfileCompleted && envelope.PhoneVerified
+		!envelope.ProfileCompleted
 	return envelope
 }
 
@@ -176,84 +169,4 @@ func profileValidationMessage(err error) string {
 		return "personalization consent is required to save profile answers"
 	}
 	return "one or more profile values are not allowed"
-}
-
-type addPhoneRequest struct {
-	Phone string `json:"phone"`
-	Code  string `json:"code"`
-}
-
-type addPhoneStartedEnvelope struct {
-	MaskedPhone              string `json:"masked_phone"`
-	CodeExpiresInSeconds     int64  `json:"code_expires_in_seconds"`
-	ResendAvailableInSeconds int64  `json:"resend_available_in_seconds"`
-	VoIPWarning              bool   `json:"voip_warning"`
-}
-
-// writeAddPhoneError maps add-phone failures. A wrong code is 400, not 401, because a 401
-// on an authenticated route would trigger the client's token refresh.
-func writeAddPhoneError(responseWriter http.ResponseWriter, operation string, err error) {
-	if errors.Is(err, finsightAuth.ErrPhoneAlreadyVerified) {
-		writeError(responseWriter, http.StatusConflict, "this account already has a verified phone")
-		return
-	}
-	if errors.Is(err, finsightAuth.ErrInvalidCode) || errors.Is(err, finsightAuth.ErrInvalidChallenge) {
-		writeError(responseWriter, http.StatusBadRequest, invalidCodeMessage)
-		return
-	}
-	writeChallengeFlowError(responseWriter, operation, err)
-}
-
-func addPhoneStartHandler(authService *finsightAuth.Service) http.HandlerFunc {
-	return func(responseWriter http.ResponseWriter, request *http.Request) {
-		userIdentifier, authenticated := finsightAuth.AuthenticatedUserID(request.Context())
-		if !authenticated {
-			writeError(responseWriter, http.StatusUnauthorized, "unauthorized")
-			return
-		}
-		var decoded addPhoneRequest
-		if err := json.NewDecoder(request.Body).Decode(&decoded); err != nil {
-			writeError(responseWriter, http.StatusBadRequest, "invalid request body")
-			return
-		}
-		pending, err := authService.StartAddPhone(request.Context(), userIdentifier, decoded.Phone)
-		if err != nil {
-			writeAddPhoneError(responseWriter, "profile add phone", err)
-			return
-		}
-		writeJSON(responseWriter, http.StatusOK, addPhoneStartedEnvelope{
-			MaskedPhone:              pending.MaskedPhone,
-			CodeExpiresInSeconds:     pending.CodeExpiresInSeconds,
-			ResendAvailableInSeconds: pending.ResendAvailableInSeconds,
-			VoIPWarning:              pending.VoIPWarning,
-		})
-	}
-}
-
-func addPhoneVerifyHandler(authService *finsightAuth.Service) http.HandlerFunc {
-	return func(responseWriter http.ResponseWriter, request *http.Request) {
-		userIdentifier, authenticated := finsightAuth.AuthenticatedUserID(request.Context())
-		if !authenticated {
-			writeError(responseWriter, http.StatusUnauthorized, "unauthorized")
-			return
-		}
-		var decoded addPhoneRequest
-		if err := json.NewDecoder(request.Body).Decode(&decoded); err != nil {
-			writeError(responseWriter, http.StatusBadRequest, "invalid request body")
-			return
-		}
-		if strings.TrimSpace(decoded.Phone) == "" || strings.TrimSpace(decoded.Code) == "" {
-			writeError(responseWriter, http.StatusBadRequest, "phone and code are required")
-			return
-		}
-		if err := authService.VerifyAddPhone(request.Context(), userIdentifier, decoded.Phone, decoded.Code); err != nil {
-			writeAddPhoneError(responseWriter, "profile verify phone", err)
-			return
-		}
-		user := loadProfileUser(responseWriter, request, "profile verify phone")
-		if user == nil {
-			return
-		}
-		writeJSON(responseWriter, http.StatusOK, newProfileEnvelope(user, time.Now()))
-	}
 }

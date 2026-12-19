@@ -50,12 +50,41 @@ type refreshTokenPairEnvelope struct {
 	ExpiresIn    int64  `json:"expires_in"`
 }
 
+// writeRegisterError maps signup failures to HTTP. Validation failures are 400 with their own
+// message; everything unexpected stays generic for the client and is logged server-side
+// without request fields.
+func writeRegisterError(responseWriter http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, repository.ErrEmailTaken):
+		writeError(responseWriter, http.StatusConflict, "email already registered")
+	case errors.Is(err, finsightAuth.ErrUnderage):
+		writeError(responseWriter, http.StatusBadRequest, "You must be 18 or older to create an account")
+	case errors.Is(err, finsightAuth.ErrInvalidDateOfBirth):
+		writeError(responseWriter, http.StatusBadRequest, "enter a valid date of birth")
+	case errors.Is(err, finsightAuth.ErrInvalidPhone):
+		writeError(responseWriter, http.StatusBadRequest, "enter a valid US or Canadian phone number")
+	case errors.Is(err, finsightAuth.ErrTermsNotAccepted),
+		errors.Is(err, finsightAuth.ErrNameRequired),
+		errors.Is(err, finsightAuth.ErrInvalidEmail),
+		errors.Is(err, finsightAuth.ErrPasswordTooShort):
+		writeError(responseWriter, http.StatusBadRequest, err.Error())
+	default:
+		log.Printf("auth register: %v", err)
+		writeError(responseWriter, http.StatusInternalServerError, "registration failed")
+	}
+}
+
 func authRegisterPOST(authService *finsightAuth.Service) http.HandlerFunc {
 	type registerRequestEnvelope struct {
-		Email     string `json:"email"`
-		Password  string `json:"password"`
-		FirstName string `json:"first_name"`
-		LastName  string `json:"last_name"`
+		Email                     string `json:"email"`
+		Password                  string `json:"password"`
+		FirstName                 string `json:"first_name"`
+		LastName                  string `json:"last_name"`
+		Phone                     string `json:"phone"`
+		DateOfBirth               string `json:"date_of_birth"`
+		TermsAccepted             bool   `json:"terms_accepted"`
+		AgeConsentPersonalization bool   `json:"age_consent_personalization"`
+		MarketingConsent          bool   `json:"marketing_consent"`
 	}
 
 	return func(responseWriter http.ResponseWriter, request *http.Request) {
@@ -76,34 +105,29 @@ func authRegisterPOST(authService *finsightAuth.Service) http.HandlerFunc {
 			return
 		}
 
-		accessTokenPlain, refreshTokenPlain, expiresInSeconds, userIdentifier, err := authService.Register(
-			request.Context(),
-			normalizedEmail,
-			decoded.Password,
-			decoded.FirstName,
-			decoded.LastName,
-		)
-		if errors.Is(err, repository.ErrEmailTaken) {
-			writeError(responseWriter, http.StatusConflict, "email already registered")
-			return
-		}
-		if errors.Is(err, finsightAuth.ErrPasswordTooShort) {
-			writeError(responseWriter, http.StatusBadRequest, err.Error())
-			return
-		}
+		tokens, err := authService.RegisterAccount(request.Context(), finsightAuth.RegisterInput{
+			Email:                     normalizedEmail,
+			Password:                  decoded.Password,
+			FirstName:                 decoded.FirstName,
+			LastName:                  decoded.LastName,
+			Phone:                     decoded.Phone,
+			DateOfBirth:               decoded.DateOfBirth,
+			TermsAccepted:             decoded.TermsAccepted,
+			AgeConsentPersonalization: decoded.AgeConsentPersonalization,
+			MarketingConsent:          decoded.MarketingConsent,
+		})
 		if err != nil {
-			log.Printf("auth register: %v", err)
-			writeError(responseWriter, http.StatusInternalServerError, "registration failed")
+			writeRegisterError(responseWriter, err)
 			return
 		}
 
 		writeJSON(responseWriter, http.StatusCreated, tokenResponseEnvelope{
-			AccessToken:  accessTokenPlain,
-			RefreshToken: refreshTokenPlain,
+			AccessToken:  tokens.AccessToken,
+			RefreshToken: tokens.RefreshToken,
 			TokenType:    "Bearer",
-			ExpiresIn:    expiresInSeconds,
+			ExpiresIn:    tokens.ExpiresIn,
 			User: tokenUserSummaryLeaf{
-				ID:    userIdentifier,
+				ID:    tokens.UserID,
 				Email: normalizedEmail,
 			},
 		})
@@ -135,7 +159,7 @@ func authLoginPOST(authService *finsightAuth.Service) http.HandlerFunc {
 			decoded.Password,
 		)
 		if errors.Is(err, finsightAuth.ErrInvalidCredentials) {
-			writeError(responseWriter, http.StatusUnauthorized, "invalid email or password")
+			writeError(responseWriter, http.StatusUnauthorized, "Invalid email or password")
 			return
 		}
 		if err != nil {
