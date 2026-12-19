@@ -88,7 +88,7 @@ func TestRegisterSuccessReturnsTokensAndUser(t *testing.T) {
 	mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(21))
 	mock.ExpectExec(`INSERT INTO finsight\.refresh_tokens`).WillReturnResult(sqlmock.NewResult(1, 1))
 
-	recorder := send(router, http.MethodPost, "/api/auth/register", `{"email":" `+fakeEmail+` ","password":"`+fakePassword+`"}`, "10.20.0.1", nil)
+	recorder := send(router, http.MethodPost, "/api/auth/register", `{"email":" `+fakeEmail+` ","password":"`+fakePassword+`","first_name":"Fake","last_name":"Person","phone":"(212) 555-0100","date_of_birth":"1990-04-12","terms_accepted":true}`, "10.20.0.1", nil)
 	if recorder.Code != http.StatusCreated {
 		t.Fatalf("expected 201, got %d %s", recorder.Code, recorder.Body.String())
 	}
@@ -109,7 +109,7 @@ func TestRegisterErrorMapping(t *testing.T) {
 	}{
 		{
 			name: "email already registered",
-			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `"}`,
+			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `","first_name":"Fake","last_name":"Person","phone":"(212) 555-0100","date_of_birth":"1990-04-12","terms_accepted":true}`,
 			arrange: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnError(&pq.Error{Code: "23505"})
 			},
@@ -118,14 +118,14 @@ func TestRegisterErrorMapping(t *testing.T) {
 		},
 		{
 			name:     "password too short",
-			body:     `{"email":"` + fakeEmail + `","password":"short"}`,
+			body:     `{"email":"` + fakeEmail + `","password":"short","first_name":"Fake","last_name":"Person","date_of_birth":"1990-04-12","terms_accepted":true}`,
 			arrange:  func(mock sqlmock.Sqlmock) {},
 			wantCode: http.StatusBadRequest,
 			wantMsg:  "password must be at least 10 characters",
 		},
 		{
 			name: "database failure is hidden from the client",
-			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `"}`,
+			body: `{"email":"` + fakeEmail + `","password":"` + fakePassword + `","first_name":"Fake","last_name":"Person","phone":"(212) 555-0100","date_of_birth":"1990-04-12","terms_accepted":true}`,
 			arrange: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(`INSERT INTO finsight\.users`).WillReturnError(errors.New("connection string leaked"))
 			},
@@ -168,7 +168,7 @@ func TestLoginErrorMapping(t *testing.T) {
 				mock.ExpectQuery(`FROM finsight\.users`).WillReturnError(sql.ErrNoRows)
 			},
 			wantCode: http.StatusUnauthorized,
-			wantMsg:  "invalid email or password",
+			wantMsg:  "Invalid email or password",
 		},
 		{
 			name: "lookup failure",

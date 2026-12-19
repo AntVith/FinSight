@@ -88,6 +88,16 @@ go run ./cmd/seeddemo --force-relink
 
 `ENCRYPTION_KEY` must be exactly 32 characters (`openssl rand -base64 24`). Changing it without `--force-relink` leaves encrypted Plaid tokens unreadable.
 
+#### Signup and profile
+
+Signup collects first and last name (both required), email, password, date of birth (18+), required terms acceptance, an optional phone, and two unticked optional consents (`age_consent_personalization`, `marketing_consent`). Email stays the unique identifier.
+
+`POST /api/auth/register` creates the account and returns the same token envelope as login (`201`); `POST /api/auth/login` is password only (`200`). Both are public and per-IP limited, and `REGISTRATION_ENABLED=false` closes signup. Wrong email and wrong password return the same `401`. A duplicate email returns `409`.
+
+The phone is optional and unverified: a US or Canadian number (`+1` or 10 digits, area code and exchange starting 2 to 9) is normalized to E.164 and stored, never texted and never marked verified. Several accounts may share one number. The date of birth is stored as a date and checked server-side (`You must be 18 or older to create an account`); age and age bracket are derived at read time. Date of birth, phone and passwords are never logged or put in JWT claims.
+
+`GET` and `PUT /api/profile` (Bearer-protected, owner only) return the profile, including the owner's own `phone`, derived `age` and `age_bracket`, and `show_profile_prompt`, which is true while fewer than 2 prompts were skipped and no answer is stored. Profile answers need `age_consent_personalization`. Migration `006_phone_profile.sql` adds the nullable columns. See `backend/openapi.yaml` for the schemas.
+
 #### Budgets
 
 `GET /api/budgets?month=YYYY-MM`, `PUT /api/budgets/{category_primary}` and `DELETE /api/budgets/{category_primary}` (all Bearer-protected, see `backend/openapi.yaml`) manage monthly category limits. Spend comes from one shared repository aggregation, `MonthlyCategorySpend`: outflows only, UTC month boundaries, `INCOME`, `TRANSFER_IN`, `TRANSFER_OUT` and `LOAN_PAYMENTS` always excluded, pending included only when the caller asks (budgets do; later history views should not). Migration `004_budgets.sql` creates `finsight.budgets`.

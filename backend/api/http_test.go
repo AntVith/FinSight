@@ -160,7 +160,11 @@ func TestRegisterValidation(t *testing.T) {
 	}{
 		{"malformed json", `{`, "invalid request body"},
 		{"missing fields", `{"email":" ","password":""}`, "email and password are required"},
-		{"short password", `{"email":"a@example.test","password":"short"}`, "password must be at least"},
+		{"short password", `{"email":"a@example.test","password":"short","first_name":"Fake","last_name":"Person","date_of_birth":"1990-04-12","terms_accepted":true}`, "password must be at least"},
+		{"terms not accepted", `{"email":"a@example.test","password":"fake-password-123","first_name":"Fake","last_name":"Person","date_of_birth":"1990-04-12"}`, "terms must be accepted"},
+		{"blank name", `{"email":"a@example.test","password":"fake-password-123","first_name":" ","last_name":"Person","date_of_birth":"1990-04-12","terms_accepted":true}`, "first and last name are required"},
+		{"future date of birth", `{"email":"a@example.test","password":"fake-password-123","first_name":"Fake","last_name":"Person","date_of_birth":"2999-01-01","terms_accepted":true}`, "enter a valid date of birth"},
+		{"invalid phone", `{"email":"a@example.test","password":"fake-password-123","first_name":"Fake","last_name":"Person","date_of_birth":"1990-04-12","terms_accepted":true,"phone":"123"}`, "enter a valid US or Canadian phone number"},
 		{"oversized body", `{"email":"` + strings.Repeat("a", 70<<10) + `"}`, "invalid request body"},
 	}
 	for index, tc := range cases {
