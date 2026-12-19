@@ -1,5 +1,7 @@
 # Build plan: signup-phone-2fa
 
+> Superseded: SMS and 2FA were dropped. See docs/specs/signup-profile.md. Kept as history only.
+
 Spec: docs/specs/signup-phone-2fa.md. Base 318b11a. AC = spec acceptance criteria numbers.
 
 ## Human approvals needed before step 1 (ask once)

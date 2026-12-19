@@ -1,7 +1,7 @@
 # Spec: Signup and login redesign with profile fields, SMS verification, and 2FA
 
 - Slug: signup-phone-2fa
-- Status: draft
+- Status: superseded by docs/specs/signup-profile.md (SMS and 2FA were dropped; kept as history)
 
 ## Problem
 Signup today collects only email, password, and optional first and last name, and `POST /api/auth/register` returns tokens immediately. Login is password only, so one leaked password exposes a product that displays financial data. FinSight also knows nothing about its users (age, goals), so it cannot personalize insights or decide what to build. The human wants a richer, industry-standard signup that includes date of birth and phone number, with SMS verification and two-factor login.
