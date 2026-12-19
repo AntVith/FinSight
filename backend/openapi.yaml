@@ -6,7 +6,7 @@ info:
     Connects to bank accounts via Plaid Link, syncs transactions,
     and generates AI-powered financial insights.
 
-    **Authentication:** Signup is confirmed by an SMS code, and login for accounts with a verified phone is a two-step password plus SMS code flow; the final step yields a short-lived *access*
+    **Authentication:** Register or login yields a short-lived *access*
     JWT (`Authorization: Bearer …`) plus a longer-lived opaque
     `refresh_token` stored server-side under `SHA-256(raw)` in Postgres.
     Plaid linking, sync, insights, and transaction listing require Bearer auth.
@@ -35,22 +35,20 @@ tags:
   - name: budgets
     description: Monthly category budgets and spend pace
   - name: auth
-    description: Registration with phone verification, login with SMS 2FA, and token rotation
+    description: Registration, login, and token rotation
   - name: profile
-    description: Signed-in user profile, optional profile answers, and adding a verified phone
+    description: Signed-in user profile and optional profile answers
 
 paths:
   /api/auth/register:
     post:
       tags: [auth]
-      summary: Start a password-backed signup that must be confirmed by SMS
+      summary: Register a password-backed account
       description: |
-        Creates an account whose phone is not yet verified and texts a 6-digit
-        code to the number. No tokens are issued here; the client must call
-        `POST /api/auth/verify-phone` with the returned `challenge_token` and the
-        code. Accounts that never verify are purged after 24 hours. Email is the
-        unique identifier; several accounts may share one phone number.
-        Date of birth and the full phone number are never returned.
+        Creates the account and returns tokens immediately, in the same envelope
+        as login. Email is the unique identifier. The phone is optional,
+        unverified and never texted; several accounts may share one number.
+        Date of birth and the full phone number are never returned by this call.
       requestBody:
         required: true
         content:
@@ -59,16 +57,16 @@ paths:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
         '201':
-          description: Account created pending phone verification; a code was sent
+          description: Account created, returns bearer + rotated refresh payloads
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ChallengeEnvelope'
+                $ref: '#/components/schemas/AuthTokenEnvelope'
         '400':
           description: |
-            Validation failed. Nothing was stored and no SMS was sent. Examples:
+            Validation failed and nothing was stored. Examples:
             terms not accepted, blank first or last name, invalid email, short
-            password, invalid date of birth, invalid or unsupported phone number,
+            password, invalid date of birth, invalid phone number (US or Canadian only),
             or under 18 ("You must be 18 or older to create an account").
           content:
             application/json:
@@ -93,79 +91,12 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
-  /api/auth/verify-phone:
-    post:
-      tags: [auth]
-      summary: Confirm the signup code and receive tokens
-      description: |
-        Public (no bearer token): it completes signup. A code works once, expires
-        after 10 minutes and is locked after 5 wrong attempts. Wrong, expired,
-        used, locked and forged-challenge failures all return the same 400 (not 401,
-        so the client's token-refresh handling is never triggered).
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VerifyCodeRequest'
-      responses:
-        '200':
-          description: Phone verified; tokens issued
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthTokenEnvelope'
-        '400':
-          $ref: '#/components/responses/InvalidCodeBadRequest'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-
-  /api/auth/resend-code:
-    post:
-      tags: [auth]
-      summary: Send a fresh code for an open signup or login challenge
-      description: |
-        Invalidates the previous code. Allowed 30 seconds after the last send and
-        at most 5 times per phone per hour (across accounts). Both limits return 429
-        with a Retry-After header. A forged or invalid challenge returns 400 with the
-        generic code error body.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [challenge_token]
-              properties:
-                challenge_token:
-                  type: string
-      responses:
-        '200':
-          description: A new code was sent
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ChallengeEnvelope'
-        '400':
-          $ref: '#/components/responses/InvalidCodeBadRequest'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
   /api/auth/login:
     post:
       tags: [auth]
-      summary: Check password credentials; returns tokens or an SMS challenge
+      summary: Obtain tokens with password credentials
       description: |
-        Accounts with a verified phone receive `status: challenge_required` (no
-        tokens) and a code is texted to the masked number; finish with
-        `POST /api/auth/login/verify`. Accounts without a phone (legacy and the
-        demo account) receive tokens directly with `status: authenticated`.
-        An account whose signup was never verified receives a challenge with
-        `purpose: signup`; finish it with `POST /api/auth/verify-phone`.
-        Unknown email and wrong password return the identical 401.
-        Returns 429 when a code is due but the per-IP hourly text budget is spent.
+        Password only. Unknown email and wrong password return the identical 401.
       requestBody:
         required: true
         content:
@@ -180,11 +111,11 @@ paths:
                   type: string
       responses:
         '200':
-          description: Tokens or a challenge, discriminated by `status`
+          description: Login successful
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
+                $ref: '#/components/schemas/AuthTokenEnvelope'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -195,30 +126,6 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 error: Invalid email or password
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-
-  /api/auth/login/verify:
-    post:
-      tags: [auth]
-      summary: Confirm a login code and receive tokens
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VerifyCodeRequest'
-      responses:
-        '200':
-          description: Code accepted; tokens issued
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthTokenEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/InvalidCode'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
@@ -724,9 +631,10 @@ paths:
         Owner only: the user id always comes from the access token. The date of
         birth is never returned; the response carries the derived `age` and
         `age_bracket` instead (null when no date of birth is stored, as for
-        legacy accounts). The phone is returned masked only.
-        `show_profile_prompt` is true when `profile_prompt_skip_count` is below 2,
-        no profile answer is stored yet, and the phone is verified.
+        legacy accounts). `phone` is the owner's own normalized E.164 number, or
+        null. It is unverified and never texted.
+        `show_profile_prompt` is true when `profile_prompt_skip_count` is below 2
+        and no profile answer is stored yet.
       responses:
         '200':
           description: The profile
@@ -771,100 +679,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
-  /api/profile/phone:
-    post:
-      security:
-        - BearerAuth: []
-      tags: [profile]
-      summary: Start adding a phone number to an account that has none verified
-      description: |
-        For legacy accounts without a verified phone. Texts a 6-digit code (hashed
-        at rest, valid 10 minutes, 5 attempts) to the number. The number is not
-        saved to the account until `POST /api/profile/phone/verify` succeeds. Call
-        again with the same number to resend (30 second cooldown, 5 sends per
-        phone per hour). Returns 409 when the account already has a verified phone.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [phone]
-              properties:
-                phone:
-                  type: string
-                  description: US or Canadian number in any common format
-                  example: '(212) 555-0100'
-      responses:
-        '200':
-          description: Code sent
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AddPhoneStarted'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          description: The account already has a verified phone
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
-  /api/profile/phone/verify:
-    post:
-      security:
-        - BearerAuth: []
-      tags: [profile]
-      summary: Confirm the code and verify the new phone
-      description: |
-        Saves the phone to the account and marks it verified. A wrong, expired,
-        used or locked code returns one generic 400 (never 401, so the client's
-        token refresh is not triggered). Returns 409 when the account already has
-        a verified phone.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [phone, code]
-              properties:
-                phone:
-                  type: string
-                  description: The same number sent to the start call
-                  example: '(212) 555-0100'
-                code:
-                  type: string
-                  example: '123456'
-      responses:
-        '200':
-          description: Phone verified; the updated profile
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Profile'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          description: The account already has a verified phone
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -920,7 +734,7 @@ components:
             $ref: '#/components/schemas/BudgetLine'
     RegisterRequest:
       type: object
-      required: [first_name, last_name, email, password, phone, date_of_birth, terms_accepted]
+      required: [first_name, last_name, email, password, date_of_birth, terms_accepted]
       properties:
         first_name:
           type: string
@@ -934,7 +748,7 @@ components:
           minLength: 10
         phone:
           type: string
-          description: US or Canadian number; spaces, dashes and parentheses are accepted and it is normalized to E.164
+          description: Optional. US or Canadian number (+1 or 10 digits; spaces, dashes and parentheses accepted), normalized to E.164. Stored unverified and never texted.
           example: '+12125550100'
         date_of_birth:
           type: string
@@ -951,15 +765,6 @@ components:
         marketing_consent:
           type: boolean
           default: false
-    VerifyCodeRequest:
-      type: object
-      required: [challenge_token, code]
-      properties:
-        challenge_token:
-          type: string
-        code:
-          type: string
-          example: '123456'
     EmploymentStatus:
       type: string
       enum: [employed_full_time, employed_part_time, self_employed, student, retired, unemployed, other, prefer_not_to_say]
@@ -975,7 +780,7 @@ components:
       enum: [save_emergency_fund, pay_off_debt, save_for_home, save_for_retirement, invest, budget_better, track_spending, build_credit]
     Profile:
       type: object
-      required: [first_name, last_name, email, masked_phone, phone_verified, age, age_bracket, age_consent_personalization, marketing_consent, employment_status, income_range, referral_source, financial_goals, profile_prompt_skip_count, profile_completed, show_profile_prompt]
+      required: [first_name, last_name, email, phone, age, age_bracket, age_consent_personalization, marketing_consent, employment_status, income_range, referral_source, financial_goals, profile_prompt_skip_count, profile_completed, show_profile_prompt]
       properties:
         first_name:
           type: string
@@ -983,12 +788,11 @@ components:
           type: string
         email:
           type: string
-        masked_phone:
+        phone:
           type: string
           nullable: true
-          example: '***-***-0100'
-        phone_verified:
-          type: boolean
+          description: The owner's normalized E.164 number, or null
+          example: '+12125550100'
         age:
           type: integer
           nullable: true
@@ -1027,7 +831,7 @@ components:
           description: True once any profile answer is stored
         show_profile_prompt:
           type: boolean
-          description: True when skip count is below 2, the profile is not completed, and the phone is verified
+          description: True when skip count is below 2 and no profile answer is stored
     ProfileUpdate:
       type: object
       description: All fields optional; omitted fields are unchanged
@@ -1049,66 +853,10 @@ components:
         skipped:
           type: boolean
           description: When true, only the skip counter changes and other fields are ignored
-    AddPhoneStarted:
-      type: object
-      required: [masked_phone, code_expires_in_seconds, resend_available_in_seconds, voip_warning]
-      properties:
-        masked_phone:
-          type: string
-          example: '***-***-0100'
-        code_expires_in_seconds:
-          type: integer
-          example: 600
-        resend_available_in_seconds:
-          type: integer
-          example: 30
-        voip_warning:
-          type: boolean
-    ChallengeEnvelope:
-      type: object
-      required: [status, purpose, challenge_token, factor_type, masked_phone, code_expires_in_seconds, resend_available_in_seconds, voip_warning]
-      properties:
-        status:
-          type: string
-          enum: [challenge_required]
-        purpose:
-          type: string
-          enum: [signup, login]
-          description: signup completes at /api/auth/verify-phone; login completes at /api/auth/login/verify
-        challenge_token:
-          type: string
-          description: Opaque signed token, valid 30 minutes
-        factor_type:
-          type: string
-          enum: [sms]
-        masked_phone:
-          type: string
-          example: '***-***-0100'
-        code_expires_in_seconds:
-          type: integer
-          example: 600
-        resend_available_in_seconds:
-          type: integer
-          example: 30
-        voip_warning:
-          type: boolean
-          description: True when the number is VoIP and delivery may be less reliable
-    LoginResponse:
-      oneOf:
-        - $ref: '#/components/schemas/AuthTokenEnvelope'
-        - $ref: '#/components/schemas/ChallengeEnvelope'
-      discriminator:
-        propertyName: status
-        mapping:
-          authenticated: '#/components/schemas/AuthTokenEnvelope'
-          challenge_required: '#/components/schemas/ChallengeEnvelope'
     AuthTokenEnvelope:
       type: object
-      required: [status, access_token, refresh_token, token_type, expires_in, user]
+      required: [access_token, refresh_token, token_type, expires_in, user]
       properties:
-        status:
-          type: string
-          enum: [authenticated]
         access_token:
           type: string
         refresh_token:
@@ -1409,24 +1157,6 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: invalid or expired access token
-
-    InvalidCode:
-      description: Wrong, expired, used or locked code, or an invalid challenge (one generic body)
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            error: That code is not correct or has expired.
-
-    InvalidCodeBadRequest:
-      description: Wrong, expired, used or locked code, or an invalid challenge (one generic body; 400 so the client does not try a token refresh)
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            error: That code is not correct or has expired.
 
     Forbidden:
       description: Authenticated but not permitted (e.g. demo account link policy)
