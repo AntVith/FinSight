@@ -46,18 +46,12 @@ export const levelForXp = (xp: number): LevelProgress => {
 }
 
 export interface LearnBadge {
-  id: 'first_lesson' | 'track_finished' | 'quiz_first_try'
+  id: 'first_lesson' | 'track_finished'
   name: string
 }
 
-/**
- * Badges derived from progress, never stored. `firstTryQuizLessonIds` lists
- * lessons whose quiz was answered correctly on the first attempt.
- */
-export const deriveBadges = (
-  completedLessonIds: readonly string[],
-  firstTryQuizLessonIds: readonly string[] = [],
-): LearnBadge[] => {
+/** Badges derived from progress, never stored. */
+export const deriveBadges = (completedLessonIds: readonly string[]): LearnBadge[] => {
   const completed = new Set(completedLessonIds)
   const badges: LearnBadge[] = []
   if (lessons.some((lesson) => completed.has(lesson.id))) {
@@ -68,8 +62,5 @@ export const deriveBadges = (
     lessons.filter((lesson) => lesson.track === trackId).every((lesson) => completed.has(lesson.id)),
   )
   if (finishedTrack) badges.push({ id: 'track_finished', name: 'Track finished' })
-  if (firstTryQuizLessonIds.some((lessonId) => completed.has(lessonId))) {
-    badges.push({ id: 'quiz_first_try', name: 'Quiz first try' })
-  }
   return badges
 }

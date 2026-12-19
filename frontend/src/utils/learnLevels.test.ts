@@ -60,9 +60,8 @@ describe('deriveBadges', () => {
     expect(deriveBadges(trackLessons).map((badge) => badge.id)).toContain('track_finished')
   })
 
-  it('awards quiz first try only for a completed lesson', () => {
-    const id = lessons[0].id
-    expect(deriveBadges([id], [id]).map((badge) => badge.id)).toContain('quiz_first_try')
-    expect(deriveBadges([], [id])).toEqual([])
+  it('never awards a first-try badge', () => {
+    const everyBadge = deriveBadges(lessons.map((lesson) => lesson.id)).map((badge) => badge.id)
+    expect(everyBadge).toEqual(['first_lesson', 'track_finished'])
   })
 })
