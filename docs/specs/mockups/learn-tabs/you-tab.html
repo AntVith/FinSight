@@ -4,8 +4,8 @@
 <style>
 :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;
 --acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;
---warn:#92400e;--warn-bg:#fef3c7;--done:#0b7285;--done-bg:#e1f4f8;--leaf:#2f855a;--trunk:#8a5a2b}
-.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--done-bg:#10303a;--leaf:#68d391;--trunk:#c08a52}
+--warn:#92400e;--warn-bg:#fef3c7;--done:#0b7285;--done-bg:#e1f4f8;--leaf:#1fa2b8;--trunk:#8a5a2b}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--done-bg:#10303a;--leaf:#5cd0e6;--trunk:#c08a52}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
 a{color:var(--acc-ink)}
 .top{display:flex;align-items:center;gap:16px;padding:12px 32px;border-bottom:1px solid var(--line)}
@@ -43,7 +43,7 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 .about .q{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.about .q:first-of-type{border-top:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer}.chip[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .meter{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}.meter .bar{margin:0}
-.badges{display:flex;gap:10px;flex-wrap:wrap}.badge{width:92px;text-align:center;font-size:12px}.badge b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 4px;background:var(--acc-soft);font-size:20px}.badge.off b{background:var(--soft);filter:grayscale(1);opacity:.5}.badge.off{color:var(--mute)}
+.bsec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.bsec h3{font-size:14px;color:var(--mute);margin-bottom:8px}.badges{display:flex;gap:8px;flex-wrap:wrap}.bchip{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px;color:var(--mute)}.bchip.on{background:var(--acc-soft);border-color:var(--acc-tint);color:var(--ink)}
 .cards{display:grid;gap:12px}.card{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:inherit}
 .card.done{padding:8px 16px;gap:12px;background:var(--soft);border-color:transparent;font-size:14px}.card.done .num{width:22px;height:22px;font-size:12px}.card.done b{font-weight:500}.card.done .xp{font-size:13px;color:var(--mute);white-space:nowrap}
 .card:hover{border-color:var(--acc)}.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}.card.done .num{background:var(--acc);color:var(--on-acc)}
@@ -72,9 +72,9 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
     <div style="flex:1"><div class="mute">Your level</div><h2 style="font-size:28px">Seedling</h2><div>50 XP, 10 XP to Sapling</div>
     <div class="bar" role="progressbar" aria-valuenow="50" aria-valuemin="20" aria-valuemax="60" aria-label="Progress to Sapling"><div style="width:75%"></div></div></div></div>
     <div class="ladder" id="ladder"></div>
-    <p class="mute" style="margin:14px 0 0">XP comes only from finishing lessons and quizzes. Never from spending or linking accounts.</p></div>
-   <div class="box"><h2>Badges</h2><p class="mute" style="margin-top:0">Learning milestones only.</p><div class="badges">
-    <div class="badge"><b aria-hidden="true">1</b>First lesson</div><div class="badge off"><b aria-hidden="true">T</b>Track finished<br>Not yet</div></div></div>
+    <p class="mute" style="margin:14px 0 0">XP comes only from finishing lessons and quizzes. Never from spending or linking accounts.</p>
+    <div class="bsec"><h3>Badges</h3><div class="badges">
+     <span class="bchip on">First lesson<span class="vh">, earned</span></span><span class="bchip">Track finished<span class="vh">, not yet earned</span></span></div></div></div>
    <div class="box"><h2>Your numbers</h2><p class="mute" style="margin-top:0">Average monthly spending against a 50/30/20 split. Targets are approximate.</p>
     <div class="meter"><span>Needs</span><div class="bar"><div style="width:78%"></div></div><span>$1,947 of about $2,500</span></div>
     <div class="meter"><span>Wants</span><div class="bar"><div style="width:4%"></div></div><span>$63 of about $1,500</span></div>
@@ -119,12 +119,12 @@ h1{font-size:40px;margin:4px 0 16px}h2{font-size:20px;margin:0 0 6px}h3{font-siz
 <script>
 // Demo thresholds only: Sprout 0, Seedling 20, Sapling 60, Young tree 105, Money tree 135.
 var NAMES=["Sprout","Seedling","Sapling","Young tree","Money tree"];
-function plant(l,s){var t='#8a5a2b',g='#2f855a',h=s;
+function plant(l,s){var t='#8a5a2b',g='#1fa2b8',h=s;
  var p={1:'<path d="M20 34V24" stroke="'+t+'" stroke-width="2.5"/><ellipse cx="15" cy="22" rx="5" ry="3" fill="'+g+'"/><ellipse cx="25" cy="21" rx="5" ry="3" fill="'+g+'"/>',
- 2:'<path d="M20 34V18" stroke="'+t+'" stroke-width="2.5"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="'+g+'"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="'+g+'"/><ellipse cx="20" cy="12" rx="4" ry="3" fill="#48a06f"/>',
- 3:'<path d="M20 34V14" stroke="'+t+'" stroke-width="3"/><circle cx="20" cy="12" r="7" fill="'+g+'"/><circle cx="13" cy="17" r="4.5" fill="#48a06f"/><circle cx="27" cy="17" r="4.5" fill="#48a06f"/>',
- 4:'<path d="M20 35V16" stroke="'+t+'" stroke-width="4"/><circle cx="20" cy="12" r="9" fill="'+g+'"/><circle cx="12" cy="18" r="6" fill="#48a06f"/><circle cx="28" cy="18" r="6" fill="#48a06f"/>',
- 5:'<path d="M20 35V16" stroke="'+t+'" stroke-width="5"/><circle cx="20" cy="12" r="10" fill="'+g+'"/><circle cx="11" cy="18" r="6.5" fill="#48a06f"/><circle cx="29" cy="18" r="6.5" fill="#48a06f"/><circle cx="16" cy="9" r="2.2" fill="#d69e2e"/><circle cx="25" cy="13" r="2.2" fill="#d69e2e"/><circle cx="20" cy="18" r="2.2" fill="#d69e2e"/>'}[l];
+ 2:'<path d="M20 34V18" stroke="'+t+'" stroke-width="2.5"/><ellipse cx="13" cy="19" rx="6" ry="3.5" fill="'+g+'"/><ellipse cx="27" cy="16" rx="6" ry="3.5" fill="'+g+'"/><ellipse cx="20" cy="12" rx="4" ry="3" fill="#5cd0e6"/>',
+ 3:'<path d="M20 34V14" stroke="'+t+'" stroke-width="3"/><circle cx="20" cy="12" r="7" fill="'+g+'"/><circle cx="13" cy="17" r="4.5" fill="#5cd0e6"/><circle cx="27" cy="17" r="4.5" fill="#5cd0e6"/>',
+ 4:'<path d="M20 35V16" stroke="'+t+'" stroke-width="4"/><circle cx="20" cy="12" r="9" fill="'+g+'"/><circle cx="12" cy="18" r="6" fill="#5cd0e6"/><circle cx="28" cy="18" r="6" fill="#5cd0e6"/>',
+ 5:'<path d="M20 35V16" stroke="'+t+'" stroke-width="5"/><circle cx="20" cy="12" r="10" fill="'+g+'"/><circle cx="11" cy="18" r="6.5" fill="#5cd0e6"/><circle cx="29" cy="18" r="6.5" fill="#5cd0e6"/><circle cx="16" cy="9" r="2.2" fill="#d69e2e"/><circle cx="25" cy="13" r="2.2" fill="#d69e2e"/><circle cx="20" cy="18" r="2.2" fill="#d69e2e"/>'}[l];
  return '<svg width="'+h+'" height="'+h+'" viewBox="0 0 40 40" aria-hidden="true">'+p+'<rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg>'}
 document.querySelectorAll('[data-plant]').forEach(function(e){e.innerHTML=plant(+e.dataset.plant,+e.dataset.size)});
 var lad=document.getElementById('ladder'),cur=2;NAMES.forEach(function(n,i){var d=document.createElement('div');d.className='step'+(i+1===cur?' on':i+1<cur?' past':'');d.innerHTML='<div class="pl">'+plant(i+1,30)+'</div>'+n+'<br>'+[0,20,60,105,135][i]+' XP';lad.appendChild(d)});

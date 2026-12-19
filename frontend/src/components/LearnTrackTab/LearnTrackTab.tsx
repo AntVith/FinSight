@@ -48,7 +48,7 @@ export const LearnTrackTab = ({ track }: Props) => {
               className="h-2 w-full rounded-full bg-slate-200 dark:bg-gray-800"
             >
               <div
-                className="h-2 rounded-full bg-emerald-500 motion-safe:transition-[width] motion-safe:duration-500"
+                className="h-2 rounded-full bg-brand-500 motion-safe:transition-[width] motion-safe:duration-500"
                 style={{ width: `${percent}%` }}
               />
             </div>
@@ -61,7 +61,7 @@ export const LearnTrackTab = ({ track }: Props) => {
                 <span className="text-sm text-slate-700 dark:text-gray-300">{next.title}</span>
               </div>
             ) : (
-              <p className="text-sm text-emerald-800 dark:text-emerald-300">
+              <p className="text-sm text-brand-800 dark:text-brand-300">
                 Track finished. Every lesson stays open if you want to revisit it.
               </p>
             )}

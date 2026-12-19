@@ -36,7 +36,7 @@ export const DashboardLearnLesson = () => {
     return (
       <div className="space-y-3">
         <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">We could not find that lesson</h2>
-        <Link to="/dashboard/learn" className="text-emerald-700 dark:text-emerald-400 underline">
+        <Link to="/dashboard/learn" className="text-brand-700 dark:text-brand-300 underline">
           Back to Learn
         </Link>
       </div>
@@ -50,7 +50,7 @@ export const DashboardLearnLesson = () => {
     <article className="space-y-6">
       <Link
         to={learnTabPath(trackSlug(lesson.track))}
-        className="text-sm text-emerald-700 dark:text-emerald-400 underline"
+        className="text-sm text-brand-700 dark:text-brand-300 underline"
       >
         Back to Learn
       </Link>
@@ -84,14 +84,14 @@ export const DashboardLearnLesson = () => {
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
       {completed && (
-        <p role="status" className="text-emerald-800 dark:text-emerald-300">
+        <p role="status" className="text-brand-800 dark:text-brand-300">
           Lesson completed. You earned {lesson.xp} XP.
         </p>
       )}
       {reachedLevelName && (
         <p
           role="status"
-          className="rounded-md bg-emerald-50 p-3 font-medium text-emerald-900 motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-95 dark:bg-emerald-400/10 dark:text-emerald-200"
+          className="rounded-md bg-brand-50 p-3 font-medium text-brand-900 motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-95 dark:bg-brand-400/10 dark:text-brand-200"
         >
           You reached {reachedLevelName}.
         </p>
@@ -110,7 +110,7 @@ export const DashboardLearnLesson = () => {
         <ul>
           {lesson.sources.map((source) => (
             <li key={source.url}>
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 dark:text-emerald-400 underline">
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 dark:text-brand-300 underline">
                 {source.label}
               </a>
             </li>

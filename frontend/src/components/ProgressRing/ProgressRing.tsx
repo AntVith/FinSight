@@ -22,7 +22,7 @@ export const ProgressRing = ({ done, total, size = 30 }: Props) => {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
-          className="stroke-emerald-500 motion-safe:transition-[stroke-dashoffset] motion-safe:duration-500"
+          className="stroke-brand-500 motion-safe:transition-[stroke-dashoffset] motion-safe:duration-500"
         />
       </svg>
     </span>

@@ -97,9 +97,9 @@ export const LearnTabs = ({ tabs, selected, onSelect }: Props) => {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onSelect(tab.slug)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`-mb-px flex min-h-14 min-w-24 shrink-0 items-center gap-2.5 border-b-[3px] px-4 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${
+              className={`-mb-px flex min-h-14 min-w-24 shrink-0 items-center gap-2.5 border-b-[3px] px-4 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
                 isSelected
-                  ? "border-emerald-500 font-semibold text-slate-900 dark:text-white"
+                  ? "border-brand-500 font-semibold text-slate-900 dark:text-white"
                   : "border-transparent text-slate-600 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800/60"
               }`}
             >

@@ -21,13 +21,14 @@ const SAMPLE_RATE_PERCENT = 5
 interface ChartColors {
   axis: string
   grid: string
+  series: string
   tooltip: { backgroundColor: string; border: string; color: string }
 }
 
 const chartColors = (isDark: boolean): ChartColors =>
   isDark
-    ? { axis: '#9ca3af', grid: '#374151', tooltip: { backgroundColor: '#111827', border: '1px solid #374151', color: '#f3f4f6' } }
-    : { axis: '#475569', grid: '#e2e8f0', tooltip: { backgroundColor: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a' } }
+    ? { axis: '#9ca3af', series: '#5cd0e6', grid: '#374151', tooltip: { backgroundColor: '#111827', border: '1px solid #374151', color: '#f3f4f6' } }
+    : { axis: '#475569', series: '#0b7285', grid: '#e2e8f0', tooltip: { backgroundColor: '#ffffff', border: '1px solid #e2e8f0', color: '#0f172a' } }
 
 const centsToDollars = (cents: number): number => cents / 100
 
@@ -39,7 +40,7 @@ const BudgetPanel = ({ incomeBand }: { incomeBand: IncomeBand | null }) => {
       <div>
         <p className="text-slate-700 dark:text-gray-300">
           See an approximate 50/30/20 split for your month.{' '}
-          <Link to="/dashboard/learn?tab=you#about-you" className="text-emerald-700 dark:text-emerald-400 underline">
+          <Link to="/dashboard/learn?tab=you#about-you" className="text-brand-700 dark:text-brand-300 underline">
             Add your income to get the most out of Learn
           </Link>
         </p>
@@ -63,7 +64,7 @@ const BudgetPanel = ({ incomeBand }: { incomeBand: IncomeBand | null }) => {
             <XAxis dataKey="name" stroke={colors.axis} tick={{ fill: colors.axis }} />
             <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} stroke={colors.axis} tick={{ fill: colors.axis }} />
             <Tooltip formatter={(value) => formatCurrency(Number(value))} contentStyle={colors.tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
-            <Bar dataKey="dollars" fill="#22c55e" />
+            <Bar dataKey="dollars" fill={colors.series} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -96,7 +97,7 @@ const GrowthPanel = () => {
             <XAxis dataKey="year" stroke={colors.axis} tick={{ fill: colors.axis }} />
             <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} stroke={colors.axis} tick={{ fill: colors.axis }} />
             <Tooltip formatter={(value) => formatCurrency(Number(value))} contentStyle={colors.tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
-            <Line type="monotone" dataKey="dollars" stroke="#22c55e" dot={false} />
+            <Line type="monotone" dataKey="dollars" stroke={colors.series} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

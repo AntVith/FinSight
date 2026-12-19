@@ -44,7 +44,7 @@ const ShareRow = ({ label, actual, target }: RowProps) => {
         </span>
       </div>
       <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-gray-800">
-        <div className="h-2 rounded-full bg-emerald-500" style={{ width: `${fill}%` }} />
+        <div className="h-2 rounded-full bg-brand-500" style={{ width: `${fill}%` }} />
       </div>
     </li>
   )
@@ -115,7 +115,7 @@ export const YourNumbersPanel = () => {
             under {formatCategoryName('FOOD_AND_DRINK')}. Everything else counts as wants. Runway uses checking and savings balances.
           </p>
           {!split && (
-            <Link to="/dashboard/learn?tab=you#about-you" className="text-sm text-emerald-700 dark:text-emerald-400 underline">
+            <Link to="/dashboard/learn?tab=you#about-you" className="text-sm text-brand-700 dark:text-brand-300 underline">
               Add your income to maximize your learn experience
             </Link>
           )}

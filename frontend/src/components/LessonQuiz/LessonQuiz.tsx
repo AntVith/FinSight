@@ -40,7 +40,7 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
             <label key={option} className="flex items-center gap-2 text-slate-800 dark:text-gray-200">
               <input
                 type="radio"
-                className="accent-emerald-600 dark:accent-emerald-500 dark:[color-scheme:dark]"
+                className="accent-brand-600 dark:accent-brand-500 dark:[color-scheme:dark]"
                 name={`quiz-${questionIndex}`}
                 checked={selections[questionIndex] === optionIndex}
                 onChange={() => select(questionIndex, optionIndex)}
@@ -52,7 +52,7 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
             <p className="text-sm text-amber-800 dark:text-amber-200">Not quite. Try another answer.</p>
           )}
           {checked && selections[questionIndex] === question.correctIndex && (
-            <p className="text-sm text-emerald-800 dark:text-emerald-300">{question.explanation}</p>
+            <p className="text-sm text-brand-800 dark:text-brand-300">{question.explanation}</p>
           )}
         </fieldset>
       ))}
@@ -60,11 +60,11 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
         type="button"
         disabled={!allAnswered}
         onClick={check}
-        className="rounded-md bg-emerald-600 px-4 py-2 text-white disabled:opacity-50"
+        className="rounded-md bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
       >
         Check answers
       </button>
-      {checked && allCorrect && <p role="status" className="text-emerald-800 dark:text-emerald-300">{practice ? 'All correct. Nice review.' : 'All correct. Nice work.'}</p>}
+      {checked && allCorrect && <p role="status" className="text-brand-800 dark:text-brand-300">{practice ? 'All correct. Nice review.' : 'All correct. Nice work.'}</p>}
     </section>
   )
 }

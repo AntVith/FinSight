@@ -27,7 +27,7 @@ const ResumeCard = () => {
   return (
     <section
       aria-label="Pick up where you left off"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-400/30 dark:bg-emerald-400/10"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-brand-200 bg-brand-50 p-4 dark:border-brand-400/30 dark:bg-brand-400/10"
     >
       <div className="min-w-0 flex-1">
         <h2 className="text-sm text-slate-600 dark:text-gray-400">Pick up where you left off</h2>
@@ -37,6 +37,35 @@ const ResumeCard = () => {
         </p>
       </div>
       <LearnContinueButton to={`/dashboard/learn/${next.id}`} label={buttonLabel} />
+    </section>
+  )
+}
+
+const BadgesSection = () => {
+  const { completedLessonIds } = useLearn()
+  const earned = new Set(deriveBadges(completedLessonIds).map((badge) => badge.id))
+  const all = [
+    { id: 'first_lesson', name: 'First lesson' },
+    { id: 'track_finished', name: 'Track finished' },
+  ] as const
+  return (
+    <section aria-label="Badges" className="space-y-2 border-t border-slate-200 pt-4 dark:border-white/10">
+      <h3 className="text-sm font-semibold text-slate-600 dark:text-gray-400">Badges</h3>
+      <ul className="flex flex-wrap gap-2">
+        {all.map((badge) => (
+          <li
+            key={badge.id}
+            className={`rounded-full border px-3 py-1 text-sm ${
+              earned.has(badge.id)
+                ? 'border-brand-300 bg-brand-50 text-brand-900 dark:border-brand-400/40 dark:bg-brand-400/10 dark:text-brand-200'
+                : 'border-slate-200 text-slate-500 dark:border-white/10 dark:text-gray-400'
+            }`}
+          >
+            {badge.name}
+            <span className="sr-only">{earned.has(badge.id) ? ', earned' : ', not yet earned'}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -63,7 +92,7 @@ const LevelCard = () => {
             className="mt-2 h-2.5 w-full rounded-full bg-slate-200 dark:bg-gray-800"
           >
             <div
-              className="h-2.5 rounded-full bg-emerald-500 motion-safe:transition-[width] motion-safe:duration-500"
+              className="h-2.5 rounded-full bg-brand-500 motion-safe:transition-[width] motion-safe:duration-500"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -79,7 +108,7 @@ const LevelCard = () => {
               aria-current={current ? 'step' : undefined}
               className={`flex-1 text-center text-xs ${current ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-gray-400'}`}
             >
-              <span aria-hidden="true" className={`mx-auto mb-1 grid h-10 w-10 place-items-center rounded-full ${reached ? 'bg-emerald-50 dark:bg-emerald-400/10' : 'opacity-50'} ${current ? 'ring-2 ring-emerald-500' : ''}`}>
+              <span aria-hidden="true" className={`mx-auto mb-1 grid h-10 w-10 place-items-center rounded-full ${reached ? 'bg-brand-50 dark:bg-brand-400/10' : 'opacity-50'} ${current ? 'ring-2 ring-brand-500' : ''}`}>
                 <LevelIcon levelId={step.id} size={28} />
               </span>
               <span className="block">{step.name}</span>
@@ -91,35 +120,7 @@ const LevelCard = () => {
       <p className="text-sm text-slate-600 dark:text-gray-400">
         XP comes only from finishing lessons and quizzes, never from spending or linking accounts.
       </p>
-    </section>
-  )
-}
-
-const BadgesCard = () => {
-  const { completedLessonIds } = useLearn()
-  const earned = new Set(deriveBadges(completedLessonIds).map((badge) => badge.id))
-  const all = [
-    { id: 'first_lesson', name: 'First lesson' },
-    { id: 'track_finished', name: 'Track finished' },
-  ] as const
-  return (
-    <section aria-label="Badges" className={`${CARD} space-y-3`}>
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Badges</h2>
-      <ul className="flex flex-wrap gap-3">
-        {all.map((badge) => (
-          <li
-            key={badge.id}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              earned.has(badge.id)
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-400/10 dark:text-emerald-200'
-                : 'border-slate-200 text-slate-500 dark:border-white/10 dark:text-gray-400'
-            }`}
-          >
-            {badge.name}
-            <span className="sr-only">{earned.has(badge.id) ? ', earned' : ', not yet earned'}</span>
-          </li>
-        ))}
-      </ul>
+      <BadgesSection />
     </section>
   )
 }
@@ -129,7 +130,7 @@ const PickedForYou = () => {
   const picked = pickedForYou(profile, completedLessonIds)
   if (picked.length === 0) return null
   return (
-    <section aria-label="Picked for you" className="space-y-3">
+    <section aria-label="Picked for you" className={`${CARD} space-y-3`}>
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Picked for you</h2>
       <ul className="space-y-2">
         {picked.map((lesson) => (
@@ -167,18 +168,15 @@ export const LearnYouTab = () => {
       )}
       <ResumeCard />
       {/* DOM order is the phone order; columns are placed explicitly from lg up. */}
-      <div className="grid items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
         <div className="lg:col-start-1 lg:row-start-1">
           <LevelCard />
         </div>
-        <div className="lg:col-start-1 lg:row-start-2">
-          <BadgesCard />
-        </div>
-        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1 space-y-5">
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 space-y-5">
           <AboutYouCtas />
           <PickedForYou />
         </div>
-        <div className="lg:col-start-1 lg:row-start-3">
+        <div className="lg:col-start-1 lg:row-start-2">
           <YourNumbersPanel />
         </div>
       </div>

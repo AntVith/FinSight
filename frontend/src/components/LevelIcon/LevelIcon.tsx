@@ -7,7 +7,7 @@ interface Props {
   className?: string
 }
 
-const LEAF = '#22c55e'
+const LEAF = '#1fa2b8'
 const TRUNK = '#92400e'
 
 const Stage = ({ levelId }: { levelId: LearnLevel['id'] }) => {

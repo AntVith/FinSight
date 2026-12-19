@@ -30,13 +30,13 @@ interface RowProps {
 }
 
 const CtaRow = ({ title, summary, prompt, answer, editing, onEdit, onRemove, onSkip, children }: RowProps) => (
-  <li className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-3">
+  <li className="py-3 first:pt-0 last:pb-0">
     {answer !== null && !editing ? (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="min-w-0 flex-1 text-sm text-slate-700 dark:text-gray-300">
           <span className="font-medium text-slate-900 dark:text-white">{summary}:</span> {answer}
         </span>
-        <button type="button" onClick={onEdit} className="text-sm text-emerald-700 dark:text-emerald-400 underline">
+        <button type="button" onClick={onEdit} className="text-sm text-brand-700 dark:text-brand-300 underline">
           Edit
         </button>
         <button type="button" onClick={onRemove} className="text-sm text-slate-600 dark:text-gray-400 underline">
@@ -128,7 +128,7 @@ export const AboutYouCtas = () => {
             type="button"
             disabled={pendingBand === ''}
             onClick={() => pendingBand !== '' && void save({ monthly_income_band: pendingBand })}
-            className="rounded-md bg-emerald-600 px-3 py-1 text-sm text-white disabled:opacity-50"
+            className="rounded-md bg-brand-600 px-3 py-1 text-sm text-white disabled:opacity-50"
           >
             Save
           </button>
@@ -157,8 +157,8 @@ export const AboutYouCtas = () => {
   if (visibleRows.length === 0) {
     // Keep the anchor alive so links to #about-you still land and skipped questions can be reopened.
     return (
-      <section id="about-you" aria-label="About you" className="space-y-1">
-        <button type="button" onClick={() => setSkipped([])} className="text-sm text-emerald-700 dark:text-emerald-400 underline">
+      <section id="about-you" aria-label="About you" className="rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+        <button type="button" onClick={() => setSkipped([])} className="text-sm text-brand-700 dark:text-brand-300 underline">
           About you: answer optional questions
         </button>
       </section>
@@ -166,10 +166,10 @@ export const AboutYouCtas = () => {
   }
 
   return (
-    <section id="about-you" aria-label="About you" className="space-y-3">
+    <section id="about-you" aria-label="About you" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">About you</h2>
       <p className="text-sm text-slate-600 dark:text-gray-400">All optional. You can change or remove any answer at any time.</p>
-      <ul className="space-y-3">
+      <ul className="divide-y divide-slate-200 dark:divide-white/10">
         {visibleRows.map((row) => (
           <CtaRow
             key={row.key}

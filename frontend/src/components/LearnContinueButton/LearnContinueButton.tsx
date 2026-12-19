@@ -9,7 +9,7 @@ interface Props {
 export const LearnContinueButton = ({ to, label }: Props) => (
   <Link
     to={to}
-    className="inline-flex w-auto shrink-0 items-center rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+    className="inline-flex w-auto shrink-0 items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
   >
     {label}
   </Link>

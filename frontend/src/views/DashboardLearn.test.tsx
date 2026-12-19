@@ -152,12 +152,20 @@ describe('DashboardLearn', () => {
   describe('You tab', () => {
     it('orders sections for a phone: level, badges, about you, picked for you, your numbers', () => {
       renderLearn({ profile: { monthly_income_band: null, has_children: true, has_student_loans: null } })
-      const names = ['Your level', 'Badges', 'About you', 'Picked for you', 'Your numbers']
+      const names = ['Your level', 'About you', 'Picked for you', 'Your numbers']
       const positions = names.map((name) => screen.getByRole('region', { name }))
       positions.slice(1).forEach((section, index) => {
         expect(positions[index].compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       })
       expect(screen.getByRole('img', { name: 'Sprout' })).toBeInTheDocument()
+    })
+
+    it('nests Badges in the level card and gives About you and Picked for you card borders', () => {
+      renderLearn({ profile: { monthly_income_band: null, has_children: true, has_student_loans: null } })
+      expect(screen.getByRole('region', { name: 'Your level' })).toContainElement(screen.getByRole('region', { name: 'Badges' }))
+      expect(screen.getByRole('region', { name: 'About you' })).toHaveClass('rounded-lg', 'border')
+      expect(screen.getByRole('region', { name: 'Picked for you' })).toHaveClass('rounded-lg', 'border')
+      expect(document.getElementById('about-you')).toBe(screen.getByRole('region', { name: 'About you' }))
     })
 
     it('shows the level ladder and XP to the next level', () => {

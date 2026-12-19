@@ -73,7 +73,7 @@ export const DashboardLearn = () => {
             aria-labelledby={tabId(tab.slug)}
             tabIndex={0}
             hidden={!active}
-            className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500"
+            className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
           >
             {active && (track ? <LearnTrackTab track={track} /> : <LearnYouTab />)}
           </div>
