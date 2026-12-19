@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyAuthenticatedEnvelope } from '../api/client'
 import { triggerAuthExpiredNavigator } from '../auth/authExpiredNavigator'
 import { server } from '../test/server'
-import type { AuthRegisterPayload, AuthTokenEnvelopeResponse, ChallengeResponse } from '../types'
+import type { AuthTokenEnvelopeResponse } from '../types'
 import { AuthProvider, useAuthenticatedSession } from './AuthContext'
 
 const API = 'http://api.test'
@@ -15,29 +15,7 @@ const API = 'http://api.test'
 const FAKE_EMAIL = 'user@example.test'
 const FAKE_PASSWORD = 'fake-password-1'
 
-const registerPayload: AuthRegisterPayload = {
-  first_name: 'Pat',
-  last_name: 'Example',
-  email: 'new@example.test',
-  password: FAKE_PASSWORD,
-  phone: '(212) 555-0100',
-  date_of_birth: '1990-04-12',
-  terms_accepted: true,
-}
-
-const challenge = (purpose: ChallengeResponse['purpose'], token = 'fake-challenge'): ChallengeResponse => ({
-  status: 'challenge_required',
-  purpose,
-  challenge_token: token,
-  factor_type: 'sms',
-  masked_phone: '***-***-0100',
-  code_expires_in_seconds: 600,
-  resend_available_in_seconds: 30,
-  voip_warning: false,
-})
-
 const envelope = (email = FAKE_EMAIL): AuthTokenEnvelopeResponse => ({
-  status: 'authenticated',
   access_token: 'fake-access',
   refresh_token: 'fake-refresh',
   token_type: 'Bearer',
@@ -111,99 +89,21 @@ describe('AuthProvider', () => {
     expect(result.current.authenticatedUser).toBeNull()
   })
 
-  it('registers, holds the signup challenge, and signs in only after the code is verified', async () => {
-    let verifiedBody: unknown = null
+  it('registers a new account and signs in', async () => {
+    let registeredEmail = ''
     server.use(
-      http.post(`${API}/api/auth/register`, () => HttpResponse.json(challenge('signup'), { status: 201 })),
-      http.post(`${API}/api/auth/verify-phone`, async ({ request }) => {
-        verifiedBody = await request.json()
-        return HttpResponse.json(envelope('new@example.test'))
+      http.post(`${API}/api/auth/register`, async ({ request }) => {
+        const body = (await request.json()) as { email: string }
+        registeredEmail = body.email
+        return HttpResponse.json(envelope(body.email), { status: 201 })
       })
     )
     const { result } = await renderSession()
     await act(async () => {
-      await result.current.signUpWithCredentials(registerPayload)
+      await result.current.signUpWithCredentials({ email: 'new@example.test', password: FAKE_PASSWORD })
     })
-    expect(result.current.pendingChallenge?.purpose).toBe('signup')
-    expect(result.current.authenticatedUser).toBeNull()
-    expect(sessionStorage.length).toBe(0)
-
-    await act(async () => {
-      await result.current.verifySignupCode('123456')
-    })
-    expect(verifiedBody).toEqual({ challenge_token: 'fake-challenge', code: '123456' })
+    expect(registeredEmail).toBe('new@example.test')
     expect(result.current.authenticatedUser?.email).toBe('new@example.test')
-    expect(result.current.pendingChallenge).toBeNull()
-  })
-
-  it('keeps the challenge and stays signed out when a code is rejected', async () => {
-    server.use(
-      http.post(`${API}/api/auth/register`, () => HttpResponse.json(challenge('signup'), { status: 201 })),
-      http.post(`${API}/api/auth/verify-phone`, () => HttpResponse.json({ error: 'invalid code' }, { status: 400 }))
-    )
-    const { result } = await renderSession()
-    await act(async () => {
-      await result.current.signUpWithCredentials(registerPayload)
-    })
-    await act(async () => {
-      await expect(result.current.verifySignupCode('000000')).rejects.toMatchObject({
-        response: { status: 400 },
-      })
-    })
-    expect(result.current.pendingChallenge).not.toBeNull()
-    expect(result.current.authenticatedUser).toBeNull()
-  })
-
-  it('returns a login challenge without applying tokens, then completes with the code', async () => {
-    server.use(
-      http.post(`${API}/api/auth/login`, () => HttpResponse.json(challenge('login'))),
-      http.post(`${API}/api/auth/login/verify`, () => HttpResponse.json(envelope()))
-    )
-    const { result } = await renderSession()
-    let loginResult: Awaited<ReturnType<typeof result.current.signInWithPassword>> | null = null
-    await act(async () => {
-      loginResult = await result.current.signInWithPassword({ email: FAKE_EMAIL, password: FAKE_PASSWORD })
-    })
-    expect(loginResult).toMatchObject({ status: 'challenge_required' })
-    expect(result.current.authenticatedUser).toBeNull()
-    expect(sessionStorage.length).toBe(0)
-
-    await act(async () => {
-      await result.current.verifyLoginCode('123456')
-    })
-    expect(result.current.authenticatedUser).toEqual({ id: 7, email: FAKE_EMAIL })
-    expect(result.current.pendingChallenge).toBeNull()
-  })
-
-  it('replaces the pending challenge on resend and can clear it', async () => {
-    server.use(
-      http.post(`${API}/api/auth/register`, () => HttpResponse.json(challenge('signup'), { status: 201 })),
-      http.post(`${API}/api/auth/resend-code`, async ({ request }) => {
-        const body = (await request.json()) as { challenge_token: string }
-        return HttpResponse.json(challenge('signup', `${body.challenge_token}-2`))
-      })
-    )
-    const { result } = await renderSession()
-    await act(async () => {
-      await result.current.signUpWithCredentials(registerPayload)
-    })
-    await act(async () => {
-      await result.current.resendCode()
-    })
-    expect(result.current.pendingChallenge?.challenge_token).toBe('fake-challenge-2')
-    act(() => {
-      result.current.clearPendingChallenge()
-    })
-    expect(result.current.pendingChallenge).toBeNull()
-  })
-
-  it('rejects code actions when no challenge is pending', async () => {
-    const { result } = await renderSession()
-    await act(async () => {
-      await expect(result.current.verifySignupCode('123456')).rejects.toThrow('No verification is pending')
-      await expect(result.current.verifyLoginCode('123456')).rejects.toThrow('No verification is pending')
-      await expect(result.current.resendCode()).rejects.toThrow('No verification is pending')
-    })
   })
 
   it('signs out and clears local state', async () => {
@@ -243,19 +143,6 @@ describe('AuthProvider', () => {
       await act(async () => {
         await expect(result.current.enterDemoSandboxSession()).rejects.toThrow(
           'Demo credentials are not configured'
-        )
-      })
-      expect(result.current.authenticatedUser).toBeNull()
-    })
-
-    it('refuses a demo account that answers with a challenge', async () => {
-      vi.stubEnv('VITE_DEMO_EMAIL', 'demo@example.test')
-      vi.stubEnv('VITE_DEMO_PASSWORD', 'fake-demo-password')
-      server.use(http.post(`${API}/api/auth/login`, () => HttpResponse.json(challenge('login'))))
-      const { result } = await renderSession()
-      await act(async () => {
-        await expect(result.current.enterDemoSandboxSession()).rejects.toThrow(
-          'Demo account requires a verification code'
         )
       })
       expect(result.current.authenticatedUser).toBeNull()
