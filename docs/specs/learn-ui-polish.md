@@ -10,7 +10,7 @@ The human reviewed the shipped Learn tab on screen and found it not good enough:
 1. Budgets month switcher: the Previous and Next buttons are near invisible in dark mode (dark text on a dark surface), carry no icon, and Next is dimmed on the latest month with no reason (`frontend/src/views/DashboardBudgets.tsx:78-100`).
 2. After a passed quiz, the lesson page shows "Lesson completed. You earned 10 XP." far above the quiz, then a plain "All correct. Nice work." line, with no next step (`DashboardLearnLesson.tsx`, `LessonQuiz.tsx`).
 3. The lesson page has a duplicated heading (shared H1 "Learn" plus the lesson title as a small H2), an underlined "Back to Learn" text link, and loose grey metadata lines.
-4. Every dashboard page shows a small uppercase "Dashboard" label above its H1 (`Dashboard.tsx:321-323`). It says nothing the sub-nav does not.
+4. Every dashboard tab repeats where the user is three times: the active sub-nav pill, a small uppercase "Dashboard" label (`Dashboard.tsx:321-323`), and a large title (Overview, Transactions, Accounts, Budgets, Learn) at `Dashboard.tsx:324-330`. The human asked for the label and the large visible title to go.
 
 ## Why this slipped
 The Learn spec was reviewed against its own acceptance criteria and those criteria were too weak in four ways. Owning it:
@@ -19,13 +19,13 @@ The Learn spec was reviewed against its own acceptance criteria and those criter
 - No post-action or state matrix. Nothing required partial score, retake, already-completed, save-failed, or last-lesson states, or a next step after completion.
 - No evidence step. The spec asked for tests but no screenshots in light, dark, and 390 for every changed screen, and the review looked at code and passing tests, not rendered pixels.
 
-Stronger rules, applied to every UI spec from now on and written as criteria below (C1 to C6 and the "How to verify visually" section): every screen has a mockup; every interactive control has a contrast, focus, and 44px criterion in light and dark; every user action lists its after-state and each variant; the PR attaches screenshots for light, dark, and 390.
+Stronger rules, applied to every UI spec from now on and written as criteria below and in "How to verify visually": every screen has a mockup; every interactive control has a contrast, focus, and 44px criterion in light and dark; every user action lists its after-state and each variant; the PR attaches screenshots for light, dark, and 390.
 
 ## User value
 - Anyone using dark mode can see and understand the month controls.
 - Finishing a lesson feels like an achievement and points to the obvious next step, without pressure.
 - The lesson page reads like a polished article: one clear title, a way back to the right tab, and a comfortable line length.
-- Dashboard pages lose a redundant label and gain a little vertical space.
+- Dashboard tabs lose repeated labels; content starts right under the sub-nav, with more room for the data.
 
 ## Scope
 Frontend only: layout, copy, and tests. Files expected to change: `DashboardBudgets.tsx`, `DashboardLearnLesson.tsx`, `Dashboard.tsx` (header), `components/LessonQuiz/`, `components/LearnContinueButton/` (or its use), and new small components under `src/components/` (for example `LessonHeader`, `LessonResults`) plus their tests. No change to content, routes, API, or progress rules.
@@ -52,24 +52,25 @@ After "Check answers", the quiz area is replaced by a results block directly und
 
 ### 3. Lesson header and navigation (`lesson-header.html`)
 - Breadcrumb at sm and above: "Learn / <Track name> / <Lesson title>" where "Learn" links to `/dashboard/learn`, the track links to `/dashboard/learn?tab=<track slug>`, and the lesson is `aria-current="page"` text. At 390 it collapses to one 44px back control "‹ <Track name>" to the same tab URL. Not an underlined plain link.
-- The lesson title is the page's only H1 (see item 4). It receives focus on route change (existing behavior moves to this H1).
+- The lesson title is the page's only h1 and is visible (see item 4). It receives focus on route change, taking over the role of the shared heading.
 - Chips under the title: track name, "10 XP" (or "Completed, 10 XP earned"), "3 quiz questions". No reading-time chip (not in the content model).
 - One compact meta line: "Tax year 2026 · Last reviewed Dec 12, 2026 · Sources (2)" where Sources anchors to the Sources list at the end (kept). The disclaimer "General education, not tax or legal advice." becomes a small bordered note with an info icon, always visible, same words as today.
 - Progress through the lesson: a three-step indicator "1 Read, 2 Quiz, 3 Done", steps are anchor links; Read is current until the quiz is reached by the end-of-lesson action; Done fills after completion; all filled when already completed. No scroll-percentage and no timer.
 - Body: `max-w-prose` (about 65ch), 16px at 390 and 17px above, line height about 1.7. Calculators keep their width.
 - Next action: no sticky bar (dashboard mobile rule: no bottom bar). An end-of-body card "Ready to check what you learned?" with "Go to the quiz". After completion the same card shows "Next lesson".
 
-### 4. Remove the "Dashboard" eyebrow (`page-header.html`)
-- Delete the small uppercase "Dashboard" paragraph in `Dashboard.tsx` (about line 321). Nothing replaces it: the sub-nav already shows the current page; a per-page subtitle would repeat information (Budgets shows its month in the switcher, Learn its level on the You tab). A subtitle may be added later only if it carries information the page does not already show.
-- Header spacing: with the eyebrow gone, reduce top padding from `py-6 sm:py-10` to `pt-5 sm:pt-8` and keep the existing section gap, so the H1 does not float. Applies to Overview, Transactions, Accounts, Budgets, Learn. The Overview loading skeleton already has no eyebrow; keep it consistent.
-- Lesson routes (`/dashboard/learn/:lessonId`): the shared header does not render "Learn" as an H1. The lesson page's title is the single H1.
-- Existing tests: `Dashboard.test.tsx` was searched for an assertion on the label text; none found by the quick pattern used. The `Navbar.test.tsx` "Dashboard" link is a different element and stays. Engineering must run `npm test` and list any Dashboard test touched.
+### 4. Remove the "Dashboard" label and the visible page title (`page-header.html`)
+- Delete the "Dashboard" paragraph (`Dashboard.tsx` about line 321) and make the page title visually hidden on every tab page: keep the single `h1` (with `pageHeadingRef` and `tabIndex={-1}`) but give it the Tailwind `sr-only` class. Its text stays the tab name (Overview, Transactions, Accounts, Budgets, Learn), so screen readers still get a page heading and the focus-on-navigation behavior still lands on a real heading. The Overview loading skeleton `h1` (about line 280) gets the same treatment.
+- Nothing replaces the visible title, and no per-page subtitle is added. Checked every tab: the shared header holds only the label and the title, no control and no dynamic information, so no page needs the visible title. Budgets keeps its month in the switcher; Learn keeps its level on the You tab.
+- Spacing: with the header gone, content starts directly under the sub-nav. Replace the wrapper `py-6 sm:py-10` with `pt-4 sm:pt-8 pb-6 sm:pb-10`, and keep the existing `space-y-6 sm:space-y-8` between sections. No empty gap where the title was.
+- Lesson routes (`/dashboard/learn/:lessonId`): the shared header renders no h1 at all (visible or hidden); the lesson title is the single, visible h1, because it is not a tab name and nothing else on the page names the lesson.
+- Tests that assert the heading today: `App.test.tsx` lines about 139 to 154 look up `heading level 1` named "Overview", "Transactions", and "Accounts" and check focus on it. These keep passing with an `sr-only` h1 (it stays in the accessibility tree; jsdom does not apply the class) and must not be weakened. No test was found asserting the "Dashboard" label (`Navbar.test.tsx` checks the nav link "Dashboard", a different element that stays). Engineering must run the full suite and list any test touched.
 
 ## Non-goals
 - No backend, API, migration, dependency, auth, Plaid, env, or deploy change.
 - No new content, XP values, level thresholds, or quiz rules (pass still needs all answers right; quiz scores are still not stored).
 - No streaks, timers, loss framing, urgency, leaderboards, sounds, or confetti.
-- No sticky bottom bar. No reading-time estimate. No refactor of other dashboard views beyond the header label.
+- No sticky bottom bar. No reading-time estimate. No refactor of other dashboard views beyond the shared header.
 
 ## Acceptance criteria
 Each is testable by Vitest and Testing Library (V), Playwright or manual screenshots (P), or a concrete manual check (M). PRs attach P and M evidence for light, dark, and 390.
@@ -97,7 +98,7 @@ Quiz results
 18. (V) Copy check: no "streak", "lose", "miss", "hurry", "only", countdown or timer text, no em-dashes, sentence case.
 
 Lesson header
-19. (V) Given `/dashboard/learn/<id>`, the page has exactly one `h1`, its text is the lesson title, and no element in the page header reads "Learn" as a heading.
+19. (V) Given `/dashboard/learn/<id>`, the page has exactly one `h1`, its text is the lesson title, and it is visible (no `sr-only` class).
 20. (V) The breadcrumb is a `nav` labelled "Breadcrumb"; "Learn" links to `/dashboard/learn`; the track link points to `/dashboard/learn?tab=<track slug>` for a lesson in each of the two tracks; the lesson name has `aria-current="page"`.
 21. (P) At 390 the breadcrumb collapses to a single back control "<Track name>" at least 44px tall with the same `href`.
 22. (V) The header shows chips for track, XP, and "3 quiz questions"; a meta line with "Tax year 2026", "Last reviewed <date>" and "Sources (n)"; the disclaimer text "General education, not tax or legal advice." (existing freshness and disclaimer tests still pass). The Sources link targets the Sources list by id.
@@ -106,27 +107,29 @@ Lesson header
 25. (V) At the end of the body, "Go to the quiz" links to the quiz section id; after completion the same card shows "Next lesson".
 26. (M, P) Light, dark, and 390 screenshots of the header; text contrast at least 4.5:1, chip and note borders at least 3:1; focus ring visible on breadcrumb, steps, and end action.
 
-"Dashboard" eyebrow
-27. (V) For each of `/dashboard`, `/dashboard/transactions`, `/dashboard/accounts`, `/dashboard/budgets`, `/dashboard/learn`: the page has exactly one `h1` with the page title, and no element in the page header has the text "Dashboard". The nav link "Dashboard" in `Navbar` is unaffected.
-28. (V) `Dashboard.test.tsx` and the full suite pass; any test updated for the removed label is listed in the PR description.
-29. (P) Header spacing at 1280 and 390 matches `page-header.html`; no page shows an empty gap where the eyebrow was.
-30. (V) Heading focus still works: after a mobile menu navigation the single `h1` receives focus, including the lesson title on lesson routes.
+Page title and "Dashboard" label
+27. (V) For each of `/dashboard`, `/dashboard/transactions`, `/dashboard/accounts`, `/dashboard/budgets`, `/dashboard/learn`: the page has exactly one `h1` whose text is the tab name and whose class list includes `sr-only`; no element in the page header has the text "Dashboard"; the `Navbar` link "Dashboard" is unaffected. The same holds for the Overview loading skeleton.
+28. (V) On `/dashboard/learn/<id>` the shared header renders no h1 and no "Learn" heading; the only h1 is the visible lesson title (criterion 19).
+29. (V) The existing `App.test.tsx` heading and focus tests (about lines 134 to 155) pass unchanged; the full suite passes; any other test touched is listed in the PR description.
+30. (V) Heading focus: after a mobile menu navigation the single h1 receives focus (the hidden tab h1 on tab pages, the lesson title on lesson routes); not on tab clicks or first load (unchanged).
+31. (P) At 1280 and 390, light and dark, no tab shows a visible page title or "Dashboard" text above its content, content begins at the spacing in `page-header.html` (about 32px below the sub-nav at sm and above, 16px at 390), and no page shows an empty gap where the title was.
 
 General
-31. Repo checks pass (`npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched files does not drop; no `fetch`, `axios.create`, `localStorage`, `console.log`, `any`, or new dependency; Tailwind only (inline `style` only for dynamic geometry such as bar width).
+32. Repo checks pass (`npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched files does not drop; no `fetch`, `axios.create`, `localStorage`, `console.log`, `any`, or new dependency; Tailwind only (inline `style` only for dynamic geometry such as bar width).
 
 ## How to verify visually
-Run the app with mocked `/api`, screenshot at 1280 and 390 in light and dark: Budgets (earlier month and latest month, Previous focused), each lesson-results state in `lesson-complete.html`, a lesson header for each track, and the five dashboard page headers. Attach to the PR. A change with no dark and no 390 screenshots is not ready for review.
+Run the app with mocked `/api`, screenshot at 1280 and 390 in light and dark: Budgets (earlier month and latest month, Previous focused), each lesson-results state in `lesson-complete.html`, a lesson header for each track, and the five dashboard tabs. Attach to the PR. A change with no dark and no 390 screenshots is not ready for review.
 
 ## Risks
 - Human gates: none expected. No migration, dependency, auth, env, deploy, or financial data change. The Budgets change touches only layout of a control; it does not change what budget data is read.
-- Heading ownership: the page H1 and focus target currently live in the shared `Dashboard.tsx` header. Making the lesson title the H1 on lesson routes needs a small, careful change to that focus logic. Risk of losing focus management; covered by criterion 30.
+- Heading ownership: the page h1 and focus target live in the shared `Dashboard.tsx` header. Skipping it on lesson routes and putting the h1 in the lesson view needs a small, careful change to that focus logic. Risk of losing focus management; covered by criteria 28 and 30.
+- A visually hidden h1 takes focus with no visible ring. This is the existing behavior (`outline-none`, programmatic focus only) and is acceptable because focus is set by navigation, not by tabbing; flagged so QA does not report it as missing focus styling.
 - `aria-disabled` on Next needs its click handler to ignore activation, or the month will move past the latest.
 - Revealing wrong-answer detail: showing explanations only for correct answers keeps the quiz honest but may frustrate; see open questions.
+- Removing the visible title makes the sub-nav the only visible location cue. On mobile the sub-nav is the Menu control; confirm the current page name is visible there (see open questions).
 
 ## Open questions
 - Should a wrong answer ever reveal the correct answer (for example after a second miss)? Proposed: no, keep today's rule (explanation only once correct).
-- Heading ownership approach: render the lesson title H1 inside `DashboardLearnLesson` and have `Dashboard.tsx` skip its header on lesson routes, or pass the title up through the outlet. Needs a `researcher` look at `Dashboard.tsx` (about lines 88-132, 319-332) and how `pageHeadingRef` is used before engineering plans it.
-- Is there any `Dashboard.test.tsx` assertion on the "Dashboard" label? My quick pattern found none; confirm with `researcher`.
 - Should "Next lesson" prefer the same track first (proposed) or strict content order across tracks?
-- Mockup nit for the CEO: in `lesson-complete.html`, the first pass state shows "10 of 20 XP" correctly in dark and mobile but the light desktop summary line may read "20 of 20 XP to Seedling" (typo, should be "10 of 20 XP"). Fix in the same commit if confirmed.
+- On mobile, is the current tab name visible in the Menu control or header? If not, removing the title leaves no visible cue at 390. Needs a `researcher` look at `DashboardSubNav` and `MobileNavSheet` (the 390 mockup assumes it shows the current tab).
+- Engineering detail for `researcher`: how `pageHeadingRef` and the `focusHeading` location state in `Dashboard.tsx` (about lines 88 to 132) should work when the lesson view owns the h1.

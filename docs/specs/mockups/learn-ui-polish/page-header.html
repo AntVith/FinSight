@@ -1,48 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard page header without the eyebrow</title>
+<title>Dashboard tabs without a visible page title</title>
 <style>
-.t{--ink:#1d1d1f;--mute:#555b66;--line:#d1d5db;--soft:#eef0f3;--bg:#fff;--acc:#0b7285;--page:#f5f5f7;--nav:#fff}
-.t.d{--ink:#f3f4f6;--mute:#b6bcc8;--line:#4b5563;--soft:#1f2937;--bg:#111827;--acc:#7fdcee;--page:#0b0f19;--nav:#111827}
+.t{--ink:#1d1d1f;--mute:#555b66;--line:#d1d5db;--soft:#eef0f3;--bg:#fff;--page:#f5f5f7;--nav:#fff}
+.t.d{--ink:#f3f4f6;--mute:#b6bcc8;--line:#4b5563;--soft:#1f2937;--bg:#111827;--page:#0b0f19;--nav:#111827}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8e8ec;color:#1d1d1f;line-height:1.45}
 .wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}h1.p{font-size:28px;margin:0 0 4px}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#555b66;margin:32px 0 8px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:20px}.t{background:var(--page);color:var(--ink);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .sub{display:flex;gap:6px;padding:10px 20px;background:var(--nav);border-bottom:1px solid var(--line);font-size:14px;overflow:hidden}
-.sub span{padding:6px 12px;border-radius:99px;color:var(--mute);white-space:nowrap}.sub span.on{background:var(--soft);color:var(--ink);font-weight:600}
-.body{padding:24px 20px 20px}.body.after{padding-top:20px}
+.sub span{padding:6px 12px;border-radius:99px;color:var(--mute);white-space:nowrap;min-height:32px}.sub span.on{background:var(--soft);color:var(--ink);font-weight:600}
+.body{padding:20px}.body.before{padding-top:32px}
 .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.35em;color:#9ca3af;margin:0 0 10px}.t.d .eyebrow{color:#6b7280}
-.h{font-size:40px;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1}
-.ph{margin-top:20px;height:70px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-size:13px;display:grid;place-items:center}
-.m390{width:390px;max-width:100%}.m390 .h{font-size:30px}.m390 .sub{padding:8px 12px}.m390 .body{padding:20px 16px}
-.ann{font-size:13px;color:#555b66;margin:8px 0 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.h{font-size:40px;font-weight:600;letter-spacing:-.03em;margin:0 0 24px;line-height:1.1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph{height:84px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-size:13px;display:grid;place-items:center}
+.ph+.ph{margin-top:16px}
+.m390{width:390px;max-width:100%}.m390 .sub{padding:8px 12px}.m390 .body{padding:16px}.m390 .h{font-size:30px}
+.ann{font-size:13px;color:#555b66;margin:8px 0 0}.lt{font-size:32px;font-weight:650;letter-spacing:-.02em;margin:0 0 14px;line-height:1.15}.m390 .lt{font-size:26px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media (max-width:900px){.g,.pair{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
-<h1 class="p">Page header without the "Dashboard" eyebrow</h1>
-<p style="color:#555b66;margin:0">Spec: <code>docs/specs/learn-ui-polish.md</code>, item 4. The small uppercase "Dashboard" line above every page title is removed. Nothing replaces it: the sub-nav already shows where the user is, and the H1 states the page.</p>
+<h1 class="p">Dashboard tabs without a visible page title</h1>
+<p style="color:#555b66;margin:0">Spec: <code>docs/specs/learn-ui-polish.md</code>, item 4. The "Dashboard" eyebrow and the large visible title (Overview, Transactions, Accounts, Budgets, Learn) are both removed. The active sub-nav pill already says where the user is. Each tab page keeps exactly one <code>h1</code>, visually hidden, so screen readers and focus-on-navigation still work. Dashed outlines in this file mark the hidden h1 only for annotation; it is not visible in the app.</p>
 
-<h2>Before and after (Overview, light and dark)</h2>
+<h2>Before and after (Overview)</h2>
 <div class="pair">
-<div><div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body"><p class="eyebrow">Dashboard</p><p class="h">Overview</p><div class="ph">content</div></div></div><p class="ann">Before: two labels say where you are before the page starts (the active sub-nav pill and "Dashboard"). Top padding 40px, eyebrow 10px gap.</p></div>
-<div><div class="t d"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Overview</p><div class="ph">content</div></div></div><p class="ann">After (dark): H1 only. Top padding drops from 40px to 32px at sm and above (24px at 390), and the gap under the H1 keeps the existing 24 to 32px section rhythm, so the title does not float.</p></div>
+<div><div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body before"><p class="eyebrow">Dashboard</p><p class="h">Overview</p><div class="ph">content</div></div></div><p class="ann">Before: the active pill, the "Dashboard" label, and a 40px title all state the location. Content starts about 120px below the sub-nav.</p></div>
+<div><div class="t d"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body"><span class="sr">Overview</span><div class="ph">content</div></div></div><p class="ann">After (dark): content starts directly under the sub-nav. Top padding is 20px at 390 and 32px from sm up (<code>pt-4 sm:pt-8</code>), then the existing section gap. The hidden h1 reads "Overview".</p></div>
 </div>
 
-<h2>After: all five pages, desktop</h2>
+<h2>After: every tab, desktop (light and dark)</h2>
 <div class="g">
-<div><div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Overview</p><div class="ph">Check-in line, KPI tiles</div></div></div></div>
-<div><div class="t d"><div class="sub"><span>Overview</span><span class="on">Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Transactions</p><div class="ph">Search, filters, ledger</div></div></div></div>
-<div><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span class="on">Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Accounts</p><div class="ph">Linked accounts</div></div></div></div>
-<div><div class="t d"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span class="on">Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Budgets</p><div class="ph">Month switcher, budget lines</div></div></div></div>
-<div><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body after"><p class="h">Learn</p><div class="ph">Learn tabs: You, Money foundations, Taxes and programs</div></div></div></div>
+<div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body" style="padding-top:32px"><span class="sr">h1: Overview</span><div class="ph">Check-in line</div><div class="ph">KPI tiles</div></div></div>
+<div class="t d"><div class="sub"><span>Overview</span><span class="on">Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body" style="padding-top:32px"><span class="sr">h1: Transactions</span><div class="ph">Search, filters</div><div class="ph">Ledger</div></div></div>
+<div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span class="on">Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body" style="padding-top:32px"><span class="sr">h1: Accounts</span><div class="ph">Linked accounts</div></div></div>
+<div class="t d"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span class="on">Budgets</span><span>Learn</span></div><div class="body" style="padding-top:32px"><span class="sr">h1: Budgets</span><div class="ph">Month switcher, budget lines</div></div></div>
+<div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body" style="padding-top:32px"><span class="sr">h1: Learn</span><div class="ph">Learn tabs: You, Money foundations, Taxes and programs</div></div></div>
 </div>
-<p class="ann">No per-page subtitle is added. Budgets already shows its month in the switcher; Learn already shows the level on the You tab; a subtitle would repeat them. If a page later needs one, it must carry information the page does not already show.</p>
+<p class="ann">No visible page title on any tab. Checked every tab: none puts a control or dynamic information in the shared header (the header holds only the eyebrow and the title), so the visible title is not needed on any page. Budgets keeps its month in the switcher; Learn keeps its level on the You tab.</p>
 
-<h2>After: mobile 390 (Learn, light and dark)</h2>
+<h2>After: mobile 390 (light and dark)</h2>
 <div class="pair">
-<div class="m390"><div class="t"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body after"><p class="h">Learn</p><div class="ph">tabs</div></div></div></div>
-<div class="m390"><div class="t d"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body after"><p class="h">Learn</p><div class="ph">tabs</div></div></div></div>
+<div class="m390"><div class="t"><div class="sub"><span class="on">Budgets</span><span>Menu</span></div><div class="body"><span class="sr">h1: Budgets</span><div class="ph">month switcher</div><div class="ph">budget lines</div></div></div></div>
+<div class="m390"><div class="t d"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body"><span class="sr">h1: Learn</span><div class="ph">Learn tabs</div></div></div></div>
 </div>
 
-<h2>Lesson routes</h2>
-<div class="pair"><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body after"><p class="ann" style="margin:0 0 8px">The shared header renders no title here.</p><p class="h" style="font-size:32px">Debit cards vs credit cards</p><div class="ph">lesson header, see lesson-header.html</div></div></div>
-<p class="ann">On <code>/dashboard/learn/:lessonId</code> the shared header does not render "Learn" as an H1. The lesson title is the page's only H1 (see <code>lesson-header.html</code>). Every other dashboard route keeps one H1 from the shared header.</p></div>
+<h2>Lesson route keeps a visible title</h2>
+<div class="pair"><div><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body" style="padding-top:24px"><p class="lt">Debit cards vs credit cards</p><div class="ph">lesson header and body, see lesson-header.html</div></div></div></div>
+<div><div class="m390"><div class="t d"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body"><p class="lt">Debit cards vs credit cards</p><div class="ph">lesson header</div></div></div></div></div></div>
+<p class="ann">On <code>/dashboard/learn/:lessonId</code> the shared header renders no title at all. The lesson title is the single visible h1, because it is not a tab name and nothing else on the page names the lesson. It receives focus on navigation, in place of the hidden tab h1.</p>
 </div></body></html>

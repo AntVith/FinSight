@@ -1,21 +1,21 @@
 # product: learn-ui-polish
 
 - Role: product
-- Task: Spec and HTML mockups for four UI fixes: Budgets month switcher, quiz completion state, lesson header and back navigation, removal of the "Dashboard" eyebrow.
+- Task: Spec and HTML mockups for four UI fixes: Budgets month switcher, quiz completion state, lesson header and back navigation, removal of the "Dashboard" label and the visible tab title (sr-only h1 kept).
 - Branch: agent/learn-ui-polish
-- Commit SHA(s): bbc505f (docs(spec): learn ui polish with mockups)
+- Commit SHA(s): to be filled by CEO at commit
 - Status: done
 
 ## Files changed
 ```
-docs/specs/learn-ui-polish.md                      | 132 +++++++++++++++++++++
- docs/specs/mockups/README.md                       |   6 +
- docs/specs/mockups/learn-ui-polish/README.md       |   8 ++
- .../learn-ui-polish/budgets-month-switcher.html    |  69 +++++++++++
- .../mockups/learn-ui-polish/lesson-complete.html   |  94 +++++++++++++++
- .../mockups/learn-ui-polish/lesson-header.html     |  80 +++++++++++++
- .../specs/mockups/learn-ui-polish/page-header.html |  48 ++++++++
- 7 files changed, 437 insertions(+)
+to be filled by CEO at commit (git diff --stat). Files written:
+docs/specs/learn-ui-polish.md
+docs/specs/mockups/learn-ui-polish/README.md
+docs/specs/mockups/learn-ui-polish/budgets-month-switcher.html
+docs/specs/mockups/learn-ui-polish/lesson-complete.html
+docs/specs/mockups/learn-ui-polish/lesson-header.html
+docs/specs/mockups/learn-ui-polish/page-header.html
+ledger/entries/20261220-000349-product-learn-ui-polish.md
 ```
 
 ## Commands run
@@ -24,15 +24,17 @@ none (no Bash). Mockups not opened in a browser; not visually verified.
 ```
 
 ## Not done / skipped
-- Mockups README section and the XP typo were fixed by the CEO at commit.
-- Known typo in `lesson-complete.html` state 1 light: "20 of 20 XP to Seedling" should read "10 of 20 XP".
+- `docs/specs/mockups/README.md` not updated (no edit tool); the folder has its own README. CEO may add a section.
 - No code, tests, or openapi touched.
 
 ## Research used
-- none (own Grep and Read of the listed views and components)
+- none (own Grep and Read of the listed views, components, and tests)
+
+## Revision after human feedback
+- page-header.html and spec item 4 now remove both the "Dashboard" label and the large visible title. Each tab keeps one sr-only h1 (focus target preserved); lesson routes keep the visible lesson title as the only h1. No tab needs a visible title (shared header holds no control). Criteria renumbered: 27 to 31 cover the title, 32 is general. Existing tests asserting the heading: App.test.tsx about lines 139 to 154 (should still pass unchanged).
 
 ## Risks and open questions
-- No human gates expected. Heading ownership on lesson routes needs a researcher look at `Dashboard.tsx`. Confirm no test asserts the "Dashboard" label. Wrong-answer reveal policy and next-lesson ordering are open in the spec.
+- No human gates expected. Open: wrong-answer reveal policy, next-lesson ordering, whether the mobile Menu shows the current tab name, focus handling when the lesson view owns the h1.
 
 ## Suggested next step
-- Run `researcher` on heading and focus handling in `Dashboard.tsx`, then `engineering-manager` in plan mode against the spec.
+- Run `researcher` on DashboardSubNav and heading and focus handling in Dashboard.tsx, then `engineering-manager` in plan mode against the spec.
