@@ -82,6 +82,7 @@ describe('LessonHeader', () => {
     for (const link of links) {
       expect(link).toHaveClass('focus-visible:outline-3', 'dark:focus-visible:outline-cyan-300')
     }
-    expect(screen.getByText(LEARN_DISCLAIMER)).toHaveClass('border', 'border-slate-400')
+    expect(screen.getByText(LEARN_DISCLAIMER)).toHaveClass('border', 'border-slate-500')
+    expect(screen.getByText(/quiz questions?$/)).toHaveClass('border-slate-500', 'dark:border-gray-500')
   })
 })

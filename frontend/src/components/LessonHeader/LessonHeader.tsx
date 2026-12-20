@@ -28,7 +28,7 @@ const crumbLink =
   `inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-brand-800 hover:bg-slate-100 dark:text-brand-300 dark:hover:bg-gray-800 ${FOCUS_RING}`
 const chip =
   'inline-flex items-center rounded-full border px-3 py-1 text-[13px] font-medium'
-const chipNeutral = `${chip} border-slate-300 bg-slate-100 text-slate-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100`
+const chipNeutral = `${chip} border-slate-500 bg-slate-100 text-slate-900 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100`
 const chipAccent = `${chip} border-transparent bg-brand-50 text-brand-900 dark:bg-brand-400/10 dark:text-brand-200`
 
 /** LessonHeader renders the breadcrumb, the page's only h1, chips, meta line, note and progress steps. */
@@ -90,7 +90,7 @@ export const LessonHeader = ({ lesson, completed, headingRef }: Props) => {
           Sources ({lesson.sources.length})
         </a>
       </p>
-      <p className="rounded-lg border border-slate-400 bg-slate-100 px-3 py-2 text-[13px] text-slate-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-400">
+      <p className="rounded-lg border border-slate-500 bg-slate-100 px-3 py-2 text-[13px] text-slate-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-400">
         {LEARN_DISCLAIMER}
       </p>
 
