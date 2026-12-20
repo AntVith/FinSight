@@ -97,6 +97,18 @@ describe('lesson catalog', () => {
     ])
   })
 
+  it('ships stages 4 and 5 with their lesson counts and XP, and 25 lessons worth 400 XP overall', () => {
+    const stageTotals = (trackId: string) => {
+      const stageLessons = lessons.filter((lesson) => lesson.track === trackId)
+      return [stageLessons.length, stageLessons.reduce((total, lesson) => total + lesson.xp, 0)]
+    }
+    expect(stageTotals('debt_and_student_loans')).toEqual([4, 70])
+    expect(stageTotals('goals_and_investing')).toEqual([6, 100])
+    expect(tracks).toHaveLength(5)
+    expect(lessons).toHaveLength(25)
+    expect(lessons.reduce((total, lesson) => total + lesson.xp, 0)).toBe(400)
+  })
+
   it('uses unique ids and positive fixed XP', () => {
     expect(new Set(lessons.map((lesson) => lesson.id)).size).toBe(lessons.length)
     lessons.forEach((lesson) => expect(lesson.xp).toBeGreaterThan(0))

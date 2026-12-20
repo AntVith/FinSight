@@ -11,7 +11,9 @@ const profile = (children: boolean | null, loans: boolean | null) => ({
 
 describe('learnTabs', () => {
   it('derives slugs from track ids', () => {
-    expect(tabSlugs()).toEqual(['you', 'money-foundations', 'taxes-and-programs', 'paychecks-and-credit'])
+    expect(tabSlugs()).toEqual(['you', ...tracks.map((track) => track.id.replace(/_/g, '-'))])
+    expect(tabSlugs().slice(0, 3)).toEqual(['you', 'money-foundations', 'taxes-and-programs'])
+    expect(tabSlugs()).toContain('goals-and-investing')
     expect(trackSlug(tracks[1].id)).toBe('taxes-and-programs')
   })
 

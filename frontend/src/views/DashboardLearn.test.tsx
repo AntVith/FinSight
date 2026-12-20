@@ -4,7 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as client from '../api/client'
-import { LEARN_DISCLAIMER, lessons } from '../content'
+import { LEARN_DISCLAIMER, lessons, tracks } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
@@ -33,6 +33,8 @@ const renderLearn = (overrides: Partial<LearnContextValue> = {}, path = '/dashbo
 
 const tab = (name: RegExp | string) => screen.getByRole('tab', { name })
 
+const lastTrackTab = new RegExp(`^${tracks[tracks.length - 1].title}`)
+
 describe('DashboardLearn', () => {
   beforeEach(() => {
     vi.mocked(client.fetchAccounts).mockResolvedValue([])
@@ -44,10 +46,10 @@ describe('DashboardLearn', () => {
   })
 
   describe('tab strip', () => {
-    it('opens on You with exactly four tabs and the level name badge', () => {
+    it('opens on You with one tab per stage and the level name badge', () => {
       renderLearn()
       const tabs = screen.getAllByRole('tab')
-      expect(tabs).toHaveLength(4)
+      expect(tabs).toHaveLength(tracks.length + 1)
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
       expect(tab(/^You/)).toHaveTextContent('Sprout')
       expect(tab(/^Money foundations/)).toBeInTheDocument()
@@ -90,11 +92,11 @@ describe('DashboardLearn', () => {
       expect(tab(/^Money foundations/)).toHaveFocus()
       expect(tab(/^Money foundations/)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{End}')
-      expect(tab(/^Paychecks and credit/)).toHaveAttribute('aria-selected', 'true')
+      expect(tab(lastTrackTab)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{ArrowRight}')
       expect(tab(/^You/)).toHaveFocus()
       await user.keyboard('{ArrowLeft}')
-      expect(tab(/^Paychecks and credit/)).toHaveFocus()
+      expect(tab(lastTrackTab)).toHaveFocus()
       await user.keyboard('{Home}')
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
     })
@@ -286,7 +288,7 @@ describe('DashboardLearn', () => {
       )
       expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(screen.getByRole('alert')).toHaveTextContent('You can still read every lesson')
-      expect(screen.getAllByRole('tab')).toHaveLength(4)
+      expect(screen.getAllByRole('tab')).toHaveLength(tracks.length + 1)
       await user.click(screen.getByRole('button', { name: 'Try again' }))
       expect(value.reload).toHaveBeenCalled()
       await user.click(tab(/^Money foundations/))
