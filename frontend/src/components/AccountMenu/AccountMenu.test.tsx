@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { LearnContext } from '../../context/LearnContext'
 import type { LearnContextValue, LearnStatus } from '../../context/LearnContext'
-import { levelForXp } from '../../utils/learnLevels'
+import { LEVELS, levelForXp } from '../../utils/learnLevels'
 import { AccountMenu } from './AccountMenu'
 
 const EMAIL = 'a-rather-long-address.for.testing@example.test'
@@ -140,15 +140,15 @@ describe('AccountMenu', () => {
       expect(screen.getByRole('img', { name: levelForXp(0).level.name })).toBeInTheDocument()
     })
 
-    it.each(['loading', 'error'] as const)('shows no icon while %s', (status) => {
+    it.each(['loading', 'error'] as const)('falls back to the first level icon while %s', (status) => {
       renderWithLearn(status, 0)
-      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+      expect(screen.getByRole('img', { name: LEVELS[0].name })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
     })
 
-    it('renders without a Learn provider and without an icon', () => {
+    it('renders the first level icon without a Learn provider', () => {
       renderMenu()
-      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+      expect(screen.getByRole('img', { name: LEVELS[0].name })).toBeInTheDocument()
     })
   })
 })

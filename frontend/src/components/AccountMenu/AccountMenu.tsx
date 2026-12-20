@@ -2,6 +2,7 @@ import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
 import { LearnContext } from '../../context/LearnContext'
+import { LEVELS } from '../../utils/learnLevels'
 import { LevelIcon } from '../LevelIcon/LevelIcon'
 
 interface Props {
@@ -11,23 +12,6 @@ interface Props {
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
-
-const UserGlyph = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="18"
-    height="18"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden
-  >
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-  </svg>
-)
 
 const LogoutGlyph = () => (
   <svg
@@ -56,7 +40,7 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
 
   // Read the context directly: the Navbar renders outside LearnProvider on some routes, and the icon is optional.
   const learn = useContext(LearnContext)
-  const levelId = learn?.status === 'ready' ? learn.levelProgress.level.id : null
+  const levelId = learn?.status === 'ready' ? learn.levelProgress.level.id : LEVELS[0].id
 
   const menuId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -136,14 +120,9 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
         }}
         className="group grid place-items-center w-11 h-11 md:w-9 md:h-9 rounded-full focus:outline-none"
       >
-        <span className="grid place-items-center w-9 h-9 rounded-full text-white bg-brand-600 group-hover:bg-brand-700 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
-          <UserGlyph />
+        <span className="grid place-items-center w-9 h-9 rounded-full bg-brand-50 dark:bg-gray-800 ring-1 ring-brand-200 dark:ring-white/15 group-hover:bg-brand-100 dark:group-hover:bg-gray-700 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
+          <LevelIcon levelId={levelId} size={28} />
         </span>
-        {levelId && (
-          <span className="absolute -bottom-1 -right-1 grid place-items-center rounded-full bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/10">
-            <LevelIcon levelId={levelId} size={18} />
-          </span>
-        )}
       </button>
 
       {isOpen && (
