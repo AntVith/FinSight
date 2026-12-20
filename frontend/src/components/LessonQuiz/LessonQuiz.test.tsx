@@ -90,4 +90,32 @@ describe('LessonQuiz', () => {
     expect(screen.getByLabelText('A').closest('label')).toHaveClass('border-brand-600')
     expect(screen.getByLabelText('B').closest('label')).not.toHaveClass('border-brand-600')
   })
+
+  it('shows the XP earned with the first-pass status', async () => {
+    const user = userEvent.setup()
+    render(<LessonQuiz questions={questions} onPassed={vi.fn()} xp={25} />)
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByRole('status')).toHaveTextContent('All correct. Nice work. You earned 25 XP.')
+  })
+
+  it('shows no extra XP with the practice pass status', async () => {
+    const user = userEvent.setup()
+    render(<LessonQuiz questions={questions} onPassed={vi.fn()} xp={25} practice />)
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByRole('status')).toHaveTextContent('All correct. Nice review. No extra XP.')
+  })
+
+  it('tints a wrong answer row amber after checking', async () => {
+    const user = userEvent.setup()
+    render(<LessonQuiz questions={questions} onPassed={vi.fn()} />)
+    await user.click(screen.getByLabelText('B'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByLabelText('B').closest('label')).toHaveClass('border-amber-500')
+    expect(screen.getByLabelText('D').closest('label')).not.toHaveClass('border-amber-500')
+  })
 })

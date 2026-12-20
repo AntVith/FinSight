@@ -125,6 +125,18 @@ describe('DashboardLearn', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Loading your progress')
       expect(screen.queryByRole('region', { name: 'Your level' })).not.toBeInTheDocument()
     })
+
+    it('loading skeleton mirrors the hero with gradient frame and pulsing placeholders', () => {
+      renderLearn({ status: 'loading' })
+      const skeleton = screen.getByRole('status')
+      expect(skeleton.querySelector('.bg-gradient-to-br')).not.toBeNull()
+      expect(skeleton.querySelectorAll('.motion-safe\\:animate-pulse').length).toBeGreaterThanOrEqual(6)
+    })
+
+    it('hero uses the brand gradient band', () => {
+      renderLearn({})
+      expect(screen.getByRole('region', { name: 'Your level' })).toHaveClass('bg-gradient-to-br', 'from-brand-50')
+    })
   })
 
   describe('anchors', () => {

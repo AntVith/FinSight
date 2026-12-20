@@ -106,7 +106,7 @@ describe('DashboardLearnLesson', () => {
     rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: 20, levelProgress: levelForXp(20) })))
     const banner = screen.getByText('You reached Seedling.')
     expect(banner).toBeInTheDocument()
-    expect(banner.parentElement?.querySelector('svg')?.parentElement).toHaveClass('motion-safe:transition-transform')
+    expect(banner.parentElement?.querySelector('svg')?.parentElement).toHaveClass('motion-safe:animate-level-pop')
   })
 
   it('does not celebrate when progress finishes loading on a deep link', () => {

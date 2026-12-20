@@ -7,10 +7,12 @@ interface Props {
   onPassed: () => void
   /** Retaking a finished lesson (read once, when the quiz opens): answers are checked but nothing is saved and no XP is added. */
   practice?: boolean
+  /** XP the lesson awards on a first pass; shown with the pass status. */
+  xp?: number
 }
 
 /** LessonQuiz checks all answers at once and calls onPassed when every answer is right. */
-export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = false }: Props) => {
+export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = false, xp }: Props) => {
   // Snapshot at mount so passing a graded quiz does not flip it into practice mode mid-read.
   const [practice] = useState(practiceOnOpen)
   const [selections, setSelections] = useState<Array<number | null>>(() => questions.map(() => null))
@@ -44,13 +46,16 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
         <fieldset key={question.prompt} className="space-y-2">
           <legend className="mb-2 font-medium text-slate-900 dark:text-white">{question.prompt}</legend>
           {question.options.map((option, optionIndex) => {
-            const selected = selections[questionIndex] === optionIndex
+            const selection = selections[questionIndex]
+            const selected = selection === optionIndex
             return (
               <label
                 key={option}
                 className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-slate-800 focus-within:ring-[3px] focus-within:ring-brand-600 dark:text-gray-200 dark:focus-within:ring-brand-400 ${
                   selected
-                    ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-950'
+                    ? checked && selection !== question.correctIndex
+                      ? 'border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-400/15'
+                      : 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-950'
                     : 'border-slate-300 hover:bg-slate-50 dark:border-gray-700 dark:hover:bg-gray-800'
                 }`}
               >
@@ -94,7 +99,13 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
       >
         Check answers
       </button>
-      {checked && allCorrect && <p role="status" className="text-brand-800 dark:text-brand-300">{practice ? 'All correct. Nice review.' : 'All correct. Nice work.'}</p>}
+      {checked && allCorrect && (
+        <p role="status" className="text-brand-800 dark:text-brand-300">
+          {practice
+            ? 'All correct. Nice review. No extra XP.'
+            : `All correct. Nice work.${xp === undefined ? '' : ` You earned ${xp} XP.`}`}
+        </p>
+      )}
     </section>
   )
 }

@@ -17,7 +17,7 @@ const ResumePanel = () => {
   const next = nextIncompleteLesson(completedLessonIds)
   if (!next) {
     return (
-      <div className="rounded-md border border-slate-200 p-4 dark:border-white/10">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
         <h3 className="font-semibold text-slate-900 dark:text-white">You finished every lesson</h3>
         <p className="text-sm text-slate-600 dark:text-gray-400">
           Every lesson stays open whenever you want to revisit one.
@@ -27,7 +27,7 @@ const ResumePanel = () => {
   }
   const buttonLabel = completedLessonIds.length === 0 ? 'Start first lesson' : 'Continue'
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-brand-200 bg-brand-50 p-4 dark:border-brand-400/30 dark:bg-brand-400/10">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-brand-200 bg-white p-4 dark:border-brand-400/30 dark:bg-gray-900">
       <div className="min-w-0 flex-1">
         <h3 className="text-sm text-slate-600 dark:text-gray-400">Pick up where you left off</h3>
         <p className="font-medium text-slate-900 [overflow-wrap:anywhere] dark:text-white">{next.title}</p>
@@ -48,7 +48,7 @@ const BadgesSection = () => {
     { id: 'track_finished', name: 'Track finished' },
   ] as const
   return (
-    <section aria-label="Badges" className="space-y-2 border-t border-slate-200 pt-4 dark:border-white/10">
+    <section aria-label="Badges" className="space-y-2">
       <h3 className="text-sm font-semibold text-slate-600 dark:text-gray-400">Badges</h3>
       <ul className="flex flex-wrap gap-2">
         {all.map((badge) => (
@@ -69,26 +69,38 @@ const BadgesSection = () => {
   )
 }
 
+const HERO =
+  'grid gap-x-7 gap-y-5 rounded-xl border border-slate-200 bg-gradient-to-br from-brand-50 to-white/70 p-[18px] shadow-sm min-[40.01rem]:p-6 dark:border-white/10 dark:from-brand-950 dark:to-gray-900 grid-cols-[auto_minmax(0,1fr)] min-[64rem]:grid-cols-[auto_minmax(0,1fr)_minmax(0,19rem)] min-[64rem]:items-center'
+const DISC =
+  'flex size-[88px] items-center justify-center rounded-full border border-brand-200 bg-white min-[40.01rem]:size-32 dark:border-brand-400/30 dark:bg-gray-900'
+
+// Level hero: disc, level text and resume panel on one row (wide), journey bar on its own full-width row.
 const LevelCard = () => {
   const { levelProgress } = useLearn()
   const { level, next, xp } = levelProgress
   return (
-    <section aria-label="Your level" className={`${CARD} space-y-4`}>
-      <div className="flex items-center gap-4">
-        <LevelIcon levelId={level.id} size={96} />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">{level.name}</h2>
-          <p className="text-slate-700 [overflow-wrap:anywhere] dark:text-gray-300">
-            {xp.toLocaleString()} XP{next ? `. ${(next.minXp - xp).toLocaleString()} XP to ${next.name}.` : '. Top level reached.'}
-          </p>
-        </div>
+    <section aria-label="Your level" className={HERO}>
+      <div className={DISC}>
+        <LevelIcon levelId={level.id} size={128} className="size-[64px] min-[40.01rem]:size-[96px]" />
       </div>
-      <LevelJourneyBar xp={xp} />
-      <p className="text-sm text-slate-600 dark:text-gray-400">
-        XP comes only from finishing lessons and quizzes, never from spending or linking accounts.
-      </p>
-      <BadgesSection />
-      <ResumePanel />
+      <div className="min-w-0 space-y-3 self-center">
+        <h2 className="text-[26px] font-bold text-slate-900 [overflow-wrap:anywhere] min-[40.01rem]:text-[32px] dark:text-white">
+          {level.name}
+        </h2>
+        <p className="text-slate-700 [overflow-wrap:anywhere] dark:text-gray-300">
+          {xp.toLocaleString()} XP{next ? `. ${(next.minXp - xp).toLocaleString()} XP to ${next.name}.` : '. Top level reached.'}
+        </p>
+        <BadgesSection />
+      </div>
+      <div className="col-span-full min-w-0 space-y-3 min-[64rem]:row-start-2">
+        <LevelJourneyBar xp={xp} />
+        <p className="text-sm text-slate-600 dark:text-gray-400">
+          XP comes only from finishing lessons and quizzes, never from spending or linking accounts.
+        </p>
+      </div>
+      <div className="col-span-full min-w-0 min-[64rem]:col-span-1 min-[64rem]:col-start-3 min-[64rem]:row-start-1">
+        <ResumePanel />
+      </div>
     </section>
   )
 }
@@ -123,17 +135,28 @@ const WARNING_ICON = (
 
 const ALERT = 'flex gap-2 rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200'
 
+const PULSE = 'bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800'
+
+// Mirrors the hero structure (disc, title, badges, bar row, resume panel) so loading causes little layout shift.
 const LoadingSkeleton = () => (
   <div role="status" className="space-y-5">
-    <div className={`${CARD} space-y-4`}>
-      <div className="flex items-center gap-4">
-        <div className="h-24 w-24 rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
-        <div className="flex-1 space-y-2">
-          <div className="h-7 w-32 rounded bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
-          <div className="h-5 w-48 max-w-full rounded bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+    <div aria-hidden="true" className={HERO}>
+      <div className={`${DISC} border-transparent ${PULSE}`} />
+      <div className="min-w-0 space-y-3 self-center">
+        <div className={`h-[34px] w-40 max-w-full rounded min-[40.01rem]:h-[42px] ${PULSE}`} />
+        <div className={`h-6 w-48 max-w-full rounded ${PULSE}`} />
+        <div className="flex gap-2">
+          <div className={`h-8 w-24 rounded-full ${PULSE}`} />
+          <div className={`h-8 w-28 rounded-full ${PULSE}`} />
         </div>
       </div>
-      <div className="h-[30px] rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+      <div className="col-span-full min-w-0 space-y-3 min-[64rem]:row-start-2">
+        <div className={`mx-4 h-[30px] rounded-full ${PULSE}`} />
+        <div className={`h-5 w-3/4 rounded ${PULSE}`} />
+      </div>
+      <div className="col-span-full min-w-0 min-[64rem]:col-span-1 min-[64rem]:col-start-3 min-[64rem]:row-start-1">
+        <div className={`h-[104px] rounded-xl ${PULSE}`} />
+      </div>
     </div>
     <p className="text-sm text-slate-600 dark:text-gray-400">Loading your progress…</p>
   </div>

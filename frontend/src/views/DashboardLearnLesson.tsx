@@ -116,7 +116,7 @@ export const DashboardLearnLesson = () => {
           className="flex items-center gap-4 rounded-xl border-2 border-brand-600 bg-white p-4 dark:border-brand-400 dark:bg-white/5"
         >
           {reachedLevelId && (
-            <span className="flex-none motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-50">
+            <span className="flex-none motion-safe:animate-level-pop">
               <LevelIcon levelId={reachedLevelId} size={56} />
             </span>
           )}
@@ -130,6 +130,7 @@ export const DashboardLearnLesson = () => {
           key={lesson.id}
           questions={lesson.quiz}
           practice={completed}
+          xp={lesson.xp}
           onPassed={() => void completeLesson(lesson.id)}
         />
       )}
