@@ -273,7 +273,6 @@ const baseScenarios = [
     data: { delayMs: { '/api/budgets': 60000, '/api/insights/trends': 60000 } },
   },
   { name: 'dashboard-transactions', path: '/dashboard/transactions' },
-  { name: 'dashboard-accounts', path: '/dashboard/accounts' },
   { name: 'dashboard-budgets', path: '/dashboard/budgets' },
   {
     name: 'dashboard-budgets-over',
@@ -431,7 +430,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }

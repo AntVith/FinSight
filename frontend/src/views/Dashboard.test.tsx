@@ -27,6 +27,7 @@ const renderDashboard = (path = '/dashboard') =>
         <Route path="/dashboard" element={<Dashboard />}>
           <Route index element={<DashboardOverview />} />
           <Route path="transactions" element={<DashboardTransactions />} />
+          <Route path="budgets" element={<h2>Budgets content</h2>} />
           <Route path="learn" element={<h2>Learn content</h2>} />
           <Route path="learn/:lessonId" element={<h2>Lesson content</h2>} />
         </Route>
@@ -354,7 +355,7 @@ describe('Dashboard', () => {
   it.each([
     ['/dashboard', 'Overview'],
     ['/dashboard/transactions', 'Transactions'],
-    ['/dashboard/accounts', 'Accounts'],
+    ['/dashboard/budgets', 'Budgets'],
     ['/dashboard/learn', 'Learn'],
   ])('gives %s one screen-reader-only h1 named %s and no Dashboard eyebrow', async (path, title) => {
     useLedger()
@@ -378,9 +379,9 @@ describe('Dashboard', () => {
     installViewport(390)
     useLedger()
     useInsight(null)
-    renderDashboard('/dashboard/accounts')
+    renderDashboard('/dashboard/budgets')
     expect(await screen.findByRole('button', { name: 'Update data' })).toBeInTheDocument()
-    expect(screen.getByTestId('current-tab-label')).toHaveTextContent('Accounts')
+    expect(screen.getByTestId('current-tab-label')).toHaveTextContent('Budgets')
   })
 
   it('moves focus to the tab h1 after a mobile menu navigation', async () => {
@@ -389,13 +390,13 @@ describe('Dashboard', () => {
     useInsight(null)
     render(
       <MemoryRouter initialEntries={['/dashboard']}>
-        <Link to="/dashboard/accounts" state={{ focusHeading: true }}>
+        <Link to="/dashboard/transactions" state={{ focusHeading: true }}>
           Menu row
         </Link>
         <Routes>
           <Route path="/dashboard" element={<Dashboard />}>
             <Route index element={<DashboardOverview />} />
-            <Route path="accounts" element={<DashboardAccounts />} />
+            <Route path="transactions" element={<DashboardTransactions />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -404,6 +405,6 @@ describe('Dashboard', () => {
     await screen.findByRole('heading', { level: 1, name: 'Overview' })
     await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).not.toBeInTheDocument())
     await user.click(screen.getByRole('link', { name: 'Menu row' }))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Accounts' })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Transactions' })).toHaveFocus())
   })
 })
