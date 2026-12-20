@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { LEARN_DISCLAIMER, lessons } from '../content'
+import { LEARN_DISCLAIMER, lessons, tracks } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
@@ -72,12 +72,32 @@ describe('DashboardLearnLesson', () => {
     expect(value.completeLesson).not.toHaveBeenCalled()
   })
 
-  it('links back to the track tab of the lesson', () => {
-    renderLesson(lessons.find((candidate) => candidate.track === 'taxes_and_programs')?.id ?? '')
-    expect(screen.getByRole('link', { name: 'Taxes and programs' })).toHaveAttribute(
-      'href',
-      '/dashboard/learn?tab=taxes-and-programs',
-    )
+  it('links back to the track tab named by the track title only', () => {
+    const taxLesson = lessons.find((candidate) => candidate.track === 'taxes_and_programs')
+    renderLesson(taxLesson?.id ?? '')
+    const trackTitle = tracks.find((track) => track.id === 'taxes_and_programs')?.title ?? ''
+    const crumb = screen.getByRole('link', { name: trackTitle })
+    expect(crumb).toHaveAttribute('href', '/dashboard/learn?tab=taxes-and-programs')
+    expect(crumb).toHaveClass('min-h-11')
+    expect(screen.queryByText(/Lesson \d+ of \d+/)).not.toBeInTheDocument()
+  })
+
+  it('has one top heading, meta chips without reading time, and the disclaimer once after the body', () => {
+    renderLesson(lesson.id)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText(`${lesson.xp} XP`)).toBeInTheDocument()
+    expect(screen.getByText(`${lesson.quiz.length} quiz questions`)).toBeInTheDocument()
+    expect(screen.queryByText(/min read|reading time/i)).not.toBeInTheDocument()
+    const disclaimers = screen.getAllByText(LEARN_DISCLAIMER)
+    expect(disclaimers).toHaveLength(1)
+    const body = screen.getByTestId('lesson-body')
+    expect(body.compareDocumentPosition(disclaimers[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('sets the reading column to 720px at 17px with 1.75 line height', () => {
+    renderLesson(lesson.id)
+    expect(screen.getByTestId('lesson-body')).toHaveClass('text-[17px]', 'leading-[1.75]')
+    expect(screen.getByRole('article')).toHaveClass('max-w-[720px]')
   })
 
   it('has one h1 with the lesson title and a Go to the quiz link to the quiz wrapper', () => {
@@ -118,7 +138,9 @@ describe('DashboardLearnLesson', () => {
     expect(screen.queryByText(/You reached/)).not.toBeInTheDocument()
     await answer(user)
     rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: 20, levelProgress: levelForXp(20) })))
+    const banner = screen.getByText('You reached Seedling.')
     expect(screen.getAllByText('You reached Seedling.')).toHaveLength(1)
+    expect(banner.closest('[role="status"]')?.querySelector('.motion-safe\\:animate-level-pop')).not.toBeNull()
   })
 
   it('does not celebrate when progress finishes loading on a deep link', () => {
@@ -145,6 +167,7 @@ describe('DashboardLearnLesson', () => {
     renderLesson('nope')
     expect(screen.getByRole('heading', { level: 1, name: 'We could not find that lesson' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute('href', '/dashboard/learn')
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   })
 
   it('keeps lesson text readable when saving fails', () => {

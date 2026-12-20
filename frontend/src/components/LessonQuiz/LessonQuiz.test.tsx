@@ -187,9 +187,10 @@ describe('LessonQuiz', () => {
     const card = screen.getByText('You reached Seedling.').closest('[role="status"]')
     expect(card).not.toBeNull()
     const classes = (card as HTMLElement).className.split(/\s+/)
-    const motion = classes.filter((name) => /transition|duration|animate/.test(name))
-    expect(motion.length).toBeGreaterThan(0)
-    motion.forEach((name) => expect(name.startsWith('motion-safe:') || name.startsWith('starting:motion-safe:')).toBe(true))
+    classes
+      .filter((name) => /transition|duration|animate/.test(name))
+      .forEach((name) => expect(name.startsWith('motion-safe:')).toBe(true))
+    expect(card?.querySelector('.motion-safe\\:animate-level-pop')).not.toBeNull()
     const bar = screen.getByRole('img', { name: /Level progress/ })
     bar.querySelectorAll('i').forEach((segment) => {
       segment.className.split(/\s+/).filter((name) => /transition|duration|animate/.test(name)).forEach((name) => {
@@ -244,5 +245,76 @@ describe('LessonQuiz', () => {
   it('anchors the Done step on the heading before any check', () => {
     renderQuiz({ practice: true })
     expect(screen.getByRole('heading', { name: 'Practice quiz' })).toHaveAttribute('id', 'done')
+  })
+
+  it('shows an answered counter and a hint based on the question count', async () => {
+    const user = userEvent.setup()
+    renderQuiz()
+    expect(screen.getByText('0 of 2 answered')).toBeInTheDocument()
+    expect(screen.getByText('Answer all two to check.')).toBeInTheDocument()
+    await user.click(screen.getByLabelText('A'))
+    expect(screen.getByText('1 of 2 answered')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText('D'))
+    expect(screen.getByText('2 of 2 answered')).toBeInTheDocument()
+    expect(screen.queryByText('Answer all two to check.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Check answers' })).toBeEnabled()
+  })
+
+  it('falls back to digits for ten or more questions', () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({ ...questions[0], prompt: `Q${index}` }))
+    renderQuiz({ questions: many })
+    expect(screen.getByText('Answer all 10 to check.')).toBeInTheDocument()
+  })
+
+  it('marks feedback icons decorative', async () => {
+    const user = userEvent.setup()
+    renderQuiz()
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('C'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    const icons = document.querySelectorAll('svg')
+    expect(icons.length).toBeGreaterThan(0)
+    icons.forEach((icon) => expect(icon).toHaveAttribute('aria-hidden', 'true'))
+  })
+
+  it('highlights the selected option row', async () => {
+    const user = userEvent.setup()
+    renderQuiz()
+    await user.click(screen.getByLabelText('A'))
+    expect(screen.getByLabelText('A').closest('label')).toHaveClass('border-brand-600')
+    expect(screen.getByLabelText('B').closest('label')).not.toHaveClass('border-brand-600')
+  })
+
+  it('shows the XP earned with the first-pass status', async () => {
+    const user = userEvent.setup()
+    renderQuiz({ lessonXp: 25 })
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByRole('status')).toHaveTextContent('2 of 2 correct. Lesson complete.')
+    expect(screen.getByRole('status')).toHaveTextContent('+25 XP')
+  })
+
+  it('shows no extra XP with the practice pass status', async () => {
+    const user = userEvent.setup()
+    renderQuiz({ lessonXp: 25, practice: true })
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByRole('status')).toHaveTextContent('2 of 2 correct. Nice review.')
+    expect(screen.getByRole('status')).toHaveTextContent('Practice run, no XP added.')
+  })
+
+  it('tints a wrong answer row amber after checking', async () => {
+    const user = userEvent.setup()
+    renderQuiz()
+    await user.click(screen.getByLabelText('B'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.getByLabelText('B').closest('label')).toHaveClass('border-amber-500')
+    expect(screen.queryByLabelText('D')).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText('A'))
+    expect(screen.getByLabelText('A').closest('label')).not.toHaveClass('border-amber-500')
   })
 })

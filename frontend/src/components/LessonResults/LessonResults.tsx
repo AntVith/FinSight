@@ -180,9 +180,11 @@ export const LessonResults = ({
       {showLevelBar && reachedLevelName && (
         <div
           role="status"
-          className="flex items-center gap-4 rounded-2xl border-2 border-brand-600 bg-brand-50 p-4 dark:border-brand-400 motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-95 dark:bg-brand-400/10"
+          className="flex items-center gap-4 rounded-2xl border-2 border-brand-600 bg-brand-50 p-4 dark:border-brand-400 dark:bg-brand-400/10"
         >
-          <LevelIcon levelId={level.id} size={72} />
+          <span className="flex-none motion-safe:animate-level-pop">
+            <LevelIcon levelId={level.id} size={72} />
+          </span>
           <div>
             <p className="text-xl font-semibold text-brand-900 dark:text-brand-200">You reached {reachedLevelName}.</p>
             <p className="text-[13px] text-slate-700 dark:text-gray-300">Levels mark what you have learned. Nothing is lost if you pause.</p>
