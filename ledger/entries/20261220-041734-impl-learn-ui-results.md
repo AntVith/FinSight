@@ -3,7 +3,7 @@
 - Role: impl
 - Task: Step D of learn-ui-polish: quiz results block (LessonResults), nextLessonAfter, view wiring
 - Branch: agent/learn-ui-polish
-- Commit SHA(s): b26dd36, a5921c5
+- Commit SHA(s): b26dd36, a5921c5, 10fccf4
 - Status: done
 
 ## Files changed
@@ -37,6 +37,15 @@ cd frontend && npm run build -> pass (chunk size warning only)
 - 390px: "Next lesson" shows short, full title kept in the accessible name via max-sm:sr-only suffix.
 - Copy test: named exception for "Practice only, no XP added" (spec criteria 13 vs 18 conflict; product to fix wording).
 - Checks re-run: lint, tsc -b, build pass; npm test pass (663 tests).
+
+## Feedback round 1 (review), fixed in 10fccf4
+1. End card hidden while results show (LessonQuiz onResultsVisibleChange, resets on retake/unmount); view tests: single Next lesson and Back to track, chip kept, end card returns when not showing.
+2. "Practice run, no XP added."; named exception removed from the copy test.
+3. Quiz section now max-w-prose so results align with body and end card; 390 unchanged.
+4. Level card: 72px icon, xl heading, 2px accent border; motion-safe only.
+5. Left as is: Retake again, nextLessonAfter.
+Checks: lint, tsc -b, build pass; npm test pass (673 tests); npm run shots -- --only lesson pass, PNGs copied to scratchpad e2e-shots.
+Eyeballed pass, level-up at 1280 and practice at 390: one set of actions under the results, no end card above the quiz, level card and results share the prose column, practice shows "Practice run, no XP added." with an unhatched bar, actions stack full width at 390.
 
 ## Research used
 - none
