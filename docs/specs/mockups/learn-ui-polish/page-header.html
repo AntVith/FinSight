@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard page header without the eyebrow</title>
+<style>
+.t{--ink:#1d1d1f;--mute:#555b66;--line:#d1d5db;--soft:#eef0f3;--bg:#fff;--acc:#0b7285;--page:#f5f5f7;--nav:#fff}
+.t.d{--ink:#f3f4f6;--mute:#b6bcc8;--line:#4b5563;--soft:#1f2937;--bg:#111827;--acc:#7fdcee;--page:#0b0f19;--nav:#111827}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8e8ec;color:#1d1d1f;line-height:1.45}
+.wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}h1.p{font-size:28px;margin:0 0 4px}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#555b66;margin:32px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:20px}.t{background:var(--page);color:var(--ink);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.sub{display:flex;gap:6px;padding:10px 20px;background:var(--nav);border-bottom:1px solid var(--line);font-size:14px;overflow:hidden}
+.sub span{padding:6px 12px;border-radius:99px;color:var(--mute);white-space:nowrap}.sub span.on{background:var(--soft);color:var(--ink);font-weight:600}
+.body{padding:24px 20px 20px}.body.after{padding-top:20px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.35em;color:#9ca3af;margin:0 0 10px}.t.d .eyebrow{color:#6b7280}
+.h{font-size:40px;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1}
+.ph{margin-top:20px;height:70px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-size:13px;display:grid;place-items:center}
+.m390{width:390px;max-width:100%}.m390 .h{font-size:30px}.m390 .sub{padding:8px 12px}.m390 .body{padding:20px 16px}
+.ann{font-size:13px;color:#555b66;margin:8px 0 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:900px){.g,.pair{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1 class="p">Page header without the "Dashboard" eyebrow</h1>
+<p style="color:#555b66;margin:0">Spec: <code>docs/specs/learn-ui-polish.md</code>, item 4. The small uppercase "Dashboard" line above every page title is removed. Nothing replaces it: the sub-nav already shows where the user is, and the H1 states the page.</p>
+
+<h2>Before and after (Overview, light and dark)</h2>
+<div class="pair">
+<div><div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body"><p class="eyebrow">Dashboard</p><p class="h">Overview</p><div class="ph">content</div></div></div><p class="ann">Before: two labels say where you are before the page starts (the active sub-nav pill and "Dashboard"). Top padding 40px, eyebrow 10px gap.</p></div>
+<div><div class="t d"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Overview</p><div class="ph">content</div></div></div><p class="ann">After (dark): H1 only. Top padding drops from 40px to 32px at sm and above (24px at 390), and the gap under the H1 keeps the existing 24 to 32px section rhythm, so the title does not float.</p></div>
+</div>
+
+<h2>After: all five pages, desktop</h2>
+<div class="g">
+<div><div class="t"><div class="sub"><span class="on">Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Overview</p><div class="ph">Check-in line, KPI tiles</div></div></div></div>
+<div><div class="t d"><div class="sub"><span>Overview</span><span class="on">Transactions</span><span>Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Transactions</p><div class="ph">Search, filters, ledger</div></div></div></div>
+<div><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span class="on">Accounts</span><span>Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Accounts</p><div class="ph">Linked accounts</div></div></div></div>
+<div><div class="t d"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span class="on">Budgets</span><span>Learn</span></div><div class="body after"><p class="h">Budgets</p><div class="ph">Month switcher, budget lines</div></div></div></div>
+<div><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body after"><p class="h">Learn</p><div class="ph">Learn tabs: You, Money foundations, Taxes and programs</div></div></div></div>
+</div>
+<p class="ann">No per-page subtitle is added. Budgets already shows its month in the switcher; Learn already shows the level on the You tab; a subtitle would repeat them. If a page later needs one, it must carry information the page does not already show.</p>
+
+<h2>After: mobile 390 (Learn, light and dark)</h2>
+<div class="pair">
+<div class="m390"><div class="t"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body after"><p class="h">Learn</p><div class="ph">tabs</div></div></div></div>
+<div class="m390"><div class="t d"><div class="sub"><span class="on">Learn</span><span>Menu</span></div><div class="body after"><p class="h">Learn</p><div class="ph">tabs</div></div></div></div>
+</div>
+
+<h2>Lesson routes</h2>
+<div class="pair"><div class="t"><div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="on">Learn</span></div><div class="body after"><p class="ann" style="margin:0 0 8px">The shared header renders no title here.</p><p class="h" style="font-size:32px">Debit cards vs credit cards</p><div class="ph">lesson header, see lesson-header.html</div></div></div>
+<p class="ann">On <code>/dashboard/learn/:lessonId</code> the shared header does not render "Learn" as an H1. The lesson title is the page's only H1 (see <code>lesson-header.html</code>). Every other dashboard route keeps one H1 from the shared header.</p></div>
+</div></body></html>

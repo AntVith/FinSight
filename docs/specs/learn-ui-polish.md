@@ -1,0 +1,132 @@
+# Spec: Learn and Budgets UI polish
+
+- Slug: learn-ui-polish
+- Status: draft
+- Mockups: `docs/specs/mockups/learn-ui-polish/` (`budgets-month-switcher.html`, `lesson-complete.html`, `lesson-header.html`, `page-header.html`)
+- Builds on: `docs/specs/financial-literacy-tab.md` (layout, banned patterns, ARIA, motion rules all still apply)
+
+## Problem
+The human reviewed the shipped Learn tab on screen and found it not good enough: "this should not have gone out like this." Four concrete problems, all layout and copy:
+1. Budgets month switcher: the Previous and Next buttons are near invisible in dark mode (dark text on a dark surface), carry no icon, and Next is dimmed on the latest month with no reason (`frontend/src/views/DashboardBudgets.tsx:78-100`).
+2. After a passed quiz, the lesson page shows "Lesson completed. You earned 10 XP." far above the quiz, then a plain "All correct. Nice work." line, with no next step (`DashboardLearnLesson.tsx`, `LessonQuiz.tsx`).
+3. The lesson page has a duplicated heading (shared H1 "Learn" plus the lesson title as a small H2), an underlined "Back to Learn" text link, and loose grey metadata lines.
+4. Every dashboard page shows a small uppercase "Dashboard" label above its H1 (`Dashboard.tsx:321-323`). It says nothing the sub-nav does not.
+
+## Why this slipped
+The Learn spec was reviewed against its own acceptance criteria and those criteria were too weak in four ways. Owning it:
+- No screen was specified for the lesson page. `mockups/learn-tabs/` covers You, track tabs, mobile tabs, and tab states, but never the lesson page, the quiz, or the post-quiz state, so there was nothing to compare the build against. Criterion 4 tested the API call and XP number, not what the user sees.
+- No dark-mode or contrast criterion on interactive controls. Criteria 24 and 26 cover motion and tab height only. The Budgets switcher was a pre-existing control nobody screenshotted in dark mode.
+- No post-action or state matrix. Nothing required partial score, retake, already-completed, save-failed, or last-lesson states, or a next step after completion.
+- No evidence step. The spec asked for tests but no screenshots in light, dark, and 390 for every changed screen, and the review looked at code and passing tests, not rendered pixels.
+
+Stronger rules, applied to every UI spec from now on and written as criteria below (C1 to C6 and the "How to verify visually" section): every screen has a mockup; every interactive control has a contrast, focus, and 44px criterion in light and dark; every user action lists its after-state and each variant; the PR attaches screenshots for light, dark, and 390.
+
+## User value
+- Anyone using dark mode can see and understand the month controls.
+- Finishing a lesson feels like an achievement and points to the obvious next step, without pressure.
+- The lesson page reads like a polished article: one clear title, a way back to the right tab, and a comfortable line length.
+- Dashboard pages lose a redundant label and gain a little vertical space.
+
+## Scope
+Frontend only: layout, copy, and tests. Files expected to change: `DashboardBudgets.tsx`, `DashboardLearnLesson.tsx`, `Dashboard.tsx` (header), `components/LessonQuiz/`, `components/LearnContinueButton/` (or its use), and new small components under `src/components/` (for example `LessonHeader`, `LessonResults`) plus their tests. No change to content, routes, API, or progress rules.
+
+### 1. Budgets month switcher (`budgets-month-switcher.html`)
+- Previous and Next become real buttons: chevron icon plus visible text label at sm and above; icon only at 390 with `aria-label="Previous month"` and `"Next month"` kept.
+- 44px minimum height and width, 1px border at 3:1 or better against the surface, readable text color set for both themes (explicit `dark:` classes), hover state, 3px focus-visible ring with offset.
+- Latest month: Next uses `aria-disabled="true"` (not `disabled`) so it stays focusable and describable, with a dashed border and muted fill, `aria-describedby` pointing to helper text "Latest month: nothing newer to show." Activation does nothing.
+- Month label is the largest text in the group and announces changes (`aria-live="polite"`).
+- Other views: a search of `frontend/src` found no other previous or next month control, so `DashboardBudgets.tsx` is the only place. Recommendation: fix in place; extract a shared `MonthSwitcher` only if a second use appears.
+
+### 2. Quiz completion state (`lesson-complete.html`)
+After "Check answers", the quiz area is replaced by a results block directly under the quiz heading (not above the lesson body):
+- Summary card: score ("3 of 3 correct"), a score ring, then for a pass "Lesson complete" and an XP chip "+10 XP", plus level progress (level name, "x of y XP", "n XP to <next level>") with the newly added XP shown as a hatched segment plus text.
+- Per question: the prompt, the user's answer, a text tag ("Correct" with a check, or "Not quite"), and the explanation for correct answers. Never color alone.
+- Partial score (some wrong): "2 of 3 correct", wrong questions tagged "Not quite" in amber (not red) with the hint "Re-read the lesson text, then pick again" and the options inline; the correct answer is not revealed until the user gets it right (unchanged product rule: pass requires all correct). The button becomes "Check answers again", disabled until the changed question is answered. No XP until all correct.
+- Next actions on pass: primary "Next lesson: <title>" (next incomplete lesson in the same track, else the first incomplete lesson in content order, else none), outlined "Back to <track name>" to `/dashboard/learn?tab=<track>`, and a text button "Retake for practice (no XP)".
+- Last lesson (all 10 done): level card "You reached Money tree." and primary action "Back to You" instead of "Next lesson"; "Review a lesson" secondary. No pressure copy.
+- Level up: when the pass changes the level, a level card with the sprout icon and "You reached <level>." scales in once (0.5s, from 94%), only after a pass on this page, never on reload or re-render. Under `prefers-reduced-motion` it appears with no scale or fade. Copy: "Levels mark what you have learned. Nothing is lost if you pause."
+- Retake and already-completed lesson: opening a finished lesson shows a header chip "Completed, 10 XP earned" and the quiz in practice mode ("Retake this for practice. No extra XP."). A practice pass shows the same summary with "Practice only, no XP added", level bar unchanged, and the same next actions.
+- Save failed: the existing amber alert with "Try again" stays; the XP chip, level bar, and "Next lesson" are hidden until the save succeeds (rollback behavior unchanged); "Back to <track>" stays.
+- Focus: on check, focus moves to the results summary (`tabindex=-1`, `role="status"`) and the page scrolls it into view.
+- The old standalone "Lesson completed" and "All correct" lines are removed.
+
+### 3. Lesson header and navigation (`lesson-header.html`)
+- Breadcrumb at sm and above: "Learn / <Track name> / <Lesson title>" where "Learn" links to `/dashboard/learn`, the track links to `/dashboard/learn?tab=<track slug>`, and the lesson is `aria-current="page"` text. At 390 it collapses to one 44px back control "‹ <Track name>" to the same tab URL. Not an underlined plain link.
+- The lesson title is the page's only H1 (see item 4). It receives focus on route change (existing behavior moves to this H1).
+- Chips under the title: track name, "10 XP" (or "Completed, 10 XP earned"), "3 quiz questions". No reading-time chip (not in the content model).
+- One compact meta line: "Tax year 2026 · Last reviewed Dec 12, 2026 · Sources (2)" where Sources anchors to the Sources list at the end (kept). The disclaimer "General education, not tax or legal advice." becomes a small bordered note with an info icon, always visible, same words as today.
+- Progress through the lesson: a three-step indicator "1 Read, 2 Quiz, 3 Done", steps are anchor links; Read is current until the quiz is reached by the end-of-lesson action; Done fills after completion; all filled when already completed. No scroll-percentage and no timer.
+- Body: `max-w-prose` (about 65ch), 16px at 390 and 17px above, line height about 1.7. Calculators keep their width.
+- Next action: no sticky bar (dashboard mobile rule: no bottom bar). An end-of-body card "Ready to check what you learned?" with "Go to the quiz". After completion the same card shows "Next lesson".
+
+### 4. Remove the "Dashboard" eyebrow (`page-header.html`)
+- Delete the small uppercase "Dashboard" paragraph in `Dashboard.tsx` (about line 321). Nothing replaces it: the sub-nav already shows the current page; a per-page subtitle would repeat information (Budgets shows its month in the switcher, Learn its level on the You tab). A subtitle may be added later only if it carries information the page does not already show.
+- Header spacing: with the eyebrow gone, reduce top padding from `py-6 sm:py-10` to `pt-5 sm:pt-8` and keep the existing section gap, so the H1 does not float. Applies to Overview, Transactions, Accounts, Budgets, Learn. The Overview loading skeleton already has no eyebrow; keep it consistent.
+- Lesson routes (`/dashboard/learn/:lessonId`): the shared header does not render "Learn" as an H1. The lesson page's title is the single H1.
+- Existing tests: `Dashboard.test.tsx` was searched for an assertion on the label text; none found by the quick pattern used. The `Navbar.test.tsx` "Dashboard" link is a different element and stays. Engineering must run `npm test` and list any Dashboard test touched.
+
+## Non-goals
+- No backend, API, migration, dependency, auth, Plaid, env, or deploy change.
+- No new content, XP values, level thresholds, or quiz rules (pass still needs all answers right; quiz scores are still not stored).
+- No streaks, timers, loss framing, urgency, leaderboards, sounds, or confetti.
+- No sticky bottom bar. No reading-time estimate. No refactor of other dashboard views beyond the header label.
+
+## Acceptance criteria
+Each is testable by Vitest and Testing Library (V), Playwright or manual screenshots (P), or a concrete manual check (M). PRs attach P and M evidence for light, dark, and 390.
+
+Budgets switcher
+1. (V) Given Budgets renders, "Previous month" and "Next month" are buttons with chevron `svg` marked `aria-hidden`, and at least 44px height via `min-h-11` and `min-w-11` classes.
+2. (V) Given the selected month is the current month, "Next month" has `aria-disabled="true"`, is not `disabled`, `aria-describedby` points to an element with the text "Latest month: nothing newer to show.", and clicking it does not change the month label.
+3. (V) Given an earlier month, Next is enabled, clicking it advances the month, and the helper text is not shown.
+4. (M, P) In dark and light mode, button text and icon contrast against their background is at least 4.5:1, the border at least 3:1, and the focus ring at least 3:1 against the adjacent surface; values recorded in the PR from devtools. The Previous button is clearly visible in dark mode at 1280 and 390.
+5. (P) At 390 the switcher fits one row without horizontal scroll; visible labels may collapse to icons while accessible names remain.
+6. (V) Tab order is Previous, Next; Space and Enter activate; a `focus-visible` ring class is present on both.
+
+Quiz results
+7. (V) Given all answers correct on an uncompleted lesson, after "Check answers" a status region shows "3 of 3 correct", "+10 XP" (lesson XP), the level name and "n XP to <next level>", each question shows a "Correct" text tag and its explanation, and `completeLesson` is called exactly once.
+8. (V) Given 2 of 3 correct, the summary reads "2 of 3 correct", the wrong question shows "Not quite" and the re-read hint but not the correct answer or its explanation, no XP chip shows, `completeLesson` is not called, and the button reads "Check answers again" and is disabled until a changed question is answered.
+9. (V) Given a pass, the results block offers "Next lesson: <title>" linking to the next incomplete lesson in the same track, falling back to the first incomplete lesson in content order; "Back to <track name>" linking to `/dashboard/learn?tab=<track slug>`; and a "Retake for practice (no XP)" button that resets the quiz without calling `completeLesson`.
+10. (V) Given the last incomplete lesson, no "Next lesson" renders; "Back to You" is the primary action and "You reached Money tree." shows once.
+11. (V) Given a pass that changes the level, the level card "You reached <level>." renders once, and does not render when the page is opened on an already-reached level or after the progress reloads.
+12. (V) Given `prefers-reduced-motion: reduce`, the level card and XP bar carry only `motion-safe:` animation classes (no unconditional transition or animation class) and appear immediately.
+13. (V) Given an already completed lesson, the header shows "Completed, 10 XP earned" and the quiz opens as "Practice quiz" with "Retake this for practice. No extra XP."; a practice pass shows "Practice only, no XP added" and no XP chip, and the level bar value is unchanged.
+14. (V) Given `completeLesson` fails, the amber alert with "Try again" shows, and the XP chip, level bar, and "Next lesson" do not render, while "Back to <track name>" does.
+15. (V) After "Check answers" focus is on the results summary element; it has `role="status"` and `tabindex="-1"`.
+16. (V) The old standalone lines "Lesson completed. You earned" and "All correct. Nice work." no longer appear anywhere.
+17. (M, P) Results blocks in the mockup states (pass, level up, partial, practice, save failed, last lesson) are screenshotted in light, dark, and 390; no horizontal scroll at 390; each action at least 44px tall; correct and not-quite states are distinguishable without color (text tag).
+18. (V) Copy check: no "streak", "lose", "miss", "hurry", "only", countdown or timer text, no em-dashes, sentence case.
+
+Lesson header
+19. (V) Given `/dashboard/learn/<id>`, the page has exactly one `h1`, its text is the lesson title, and no element in the page header reads "Learn" as a heading.
+20. (V) The breadcrumb is a `nav` labelled "Breadcrumb"; "Learn" links to `/dashboard/learn`; the track link points to `/dashboard/learn?tab=<track slug>` for a lesson in each of the two tracks; the lesson name has `aria-current="page"`.
+21. (P) At 390 the breadcrumb collapses to a single back control "<Track name>" at least 44px tall with the same `href`.
+22. (V) The header shows chips for track, XP, and "3 quiz questions"; a meta line with "Tax year 2026", "Last reviewed <date>" and "Sources (n)"; the disclaimer text "General education, not tax or legal advice." (existing freshness and disclaimer tests still pass). The Sources link targets the Sources list by id.
+23. (V) A step indicator named "Lesson progress" shows Read current for a new lesson, Done filled after completion, and all filled for an already completed lesson.
+24. (V) The body wrapper has a `max-w-prose` class; (P) at 1280 the measured line length is no more than 75 characters.
+25. (V) At the end of the body, "Go to the quiz" links to the quiz section id; after completion the same card shows "Next lesson".
+26. (M, P) Light, dark, and 390 screenshots of the header; text contrast at least 4.5:1, chip and note borders at least 3:1; focus ring visible on breadcrumb, steps, and end action.
+
+"Dashboard" eyebrow
+27. (V) For each of `/dashboard`, `/dashboard/transactions`, `/dashboard/accounts`, `/dashboard/budgets`, `/dashboard/learn`: the page has exactly one `h1` with the page title, and no element in the page header has the text "Dashboard". The nav link "Dashboard" in `Navbar` is unaffected.
+28. (V) `Dashboard.test.tsx` and the full suite pass; any test updated for the removed label is listed in the PR description.
+29. (P) Header spacing at 1280 and 390 matches `page-header.html`; no page shows an empty gap where the eyebrow was.
+30. (V) Heading focus still works: after a mobile menu navigation the single `h1` receives focus, including the lesson title on lesson routes.
+
+General
+31. Repo checks pass (`npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched files does not drop; no `fetch`, `axios.create`, `localStorage`, `console.log`, `any`, or new dependency; Tailwind only (inline `style` only for dynamic geometry such as bar width).
+
+## How to verify visually
+Run the app with mocked `/api`, screenshot at 1280 and 390 in light and dark: Budgets (earlier month and latest month, Previous focused), each lesson-results state in `lesson-complete.html`, a lesson header for each track, and the five dashboard page headers. Attach to the PR. A change with no dark and no 390 screenshots is not ready for review.
+
+## Risks
+- Human gates: none expected. No migration, dependency, auth, env, deploy, or financial data change. The Budgets change touches only layout of a control; it does not change what budget data is read.
+- Heading ownership: the page H1 and focus target currently live in the shared `Dashboard.tsx` header. Making the lesson title the H1 on lesson routes needs a small, careful change to that focus logic. Risk of losing focus management; covered by criterion 30.
+- `aria-disabled` on Next needs its click handler to ignore activation, or the month will move past the latest.
+- Revealing wrong-answer detail: showing explanations only for correct answers keeps the quiz honest but may frustrate; see open questions.
+
+## Open questions
+- Should a wrong answer ever reveal the correct answer (for example after a second miss)? Proposed: no, keep today's rule (explanation only once correct).
+- Heading ownership approach: render the lesson title H1 inside `DashboardLearnLesson` and have `Dashboard.tsx` skip its header on lesson routes, or pass the title up through the outlet. Needs a `researcher` look at `Dashboard.tsx` (about lines 88-132, 319-332) and how `pageHeadingRef` is used before engineering plans it.
+- Is there any `Dashboard.test.tsx` assertion on the "Dashboard" label? My quick pattern found none; confirm with `researcher`.
+- Should "Next lesson" prefer the same track first (proposed) or strict content order across tracks?
+- Mockup nit for the CEO: in `lesson-complete.html`, the first pass state shows "10 of 20 XP" correctly in dark and mobile but the light desktop summary line may read "20 of 20 XP to Seedling" (typo, should be "10 of 20 XP"). Fix in the same commit if confirmed.
