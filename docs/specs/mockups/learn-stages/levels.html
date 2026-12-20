@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn stages: new level thresholds</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;border-bottom:1px solid var(--line)}.logo{font-weight:700;font-size:18px}.logo b{color:var(--acc-ink)}.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:44px;font:inherit}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:32px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}.mute{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.n,th.n{text-align:right}
+.ph{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute)}.ph.b{background:var(--warn-bg);color:var(--warn)}
+.track{position:relative;height:56px;margin:24px 8px 8px}.line{position:absolute;left:0;right:0;top:26px;height:6px;background:var(--line);border-radius:99px}.fillA{position:absolute;left:0;top:26px;height:6px;background:var(--acc);border-radius:99px;width:100%}
+.stage{position:absolute;top:0;font-size:11px;color:var(--mute);transform:translateX(-50%);text-align:center;white-space:nowrap}.stage i{display:block;width:2px;height:14px;background:var(--mute);margin:0 auto}
+.dot{position:absolute;top:19px;width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--acc);transform:translateX(-50%)}.dot.b{border-style:dashed;border-color:var(--mute)}
+.lab{position:absolute;top:44px;font-size:11px;transform:translateX(-50%);white-space:nowrap}
+.note{border-left:4px solid var(--acc);background:var(--soft);padding:12px 16px;font-size:14px;margin-top:16px}
+@media (max-width:600px){.wrap{padding:16px}.top{padding:12px 16px}.lab{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><span class="logo">Fin<b>Sight</b></span><span class="sp"></span><button class="btn" id="dk" aria-pressed="false">Dark</button></div>
+<main class="wrap">
+<h1>Level thresholds</h1>
+<p class="mute" style="margin:0">Derived on the client from XP; nothing stored. First five levels unchanged, so nobody loses a level.</p>
+<h2>XP line, 0 to 580 (stage ends marked above, levels below)</h2>
+<div class="track" id="track" aria-hidden="true"><div class="line"></div><div class="fillA" id="fa" style="width:69%"></div></div>
+<p class="mute">Solid dots: Phase A (to 400 XP). Dashed dots: Phase B (to 580 XP).</p>
+<h2>Table</h2>
+<table><caption class="vh" style="position:absolute;left:-9999px">Levels, thresholds, and gaps</caption>
+<thead><tr><th>Level</th><th>Name</th><th class="n">Starts at XP</th><th class="n">Gap from previous</th><th>Reached during</th><th>Ships</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="note"><b>Checks the content test makes:</b> the first five thresholds equal 0, 20, 60, 105, 135; thresholds strictly increase; top threshold at most total XP (Phase A 400, Phase B 580); largest gap at most 100 XP. A user with exactly 150 XP today stays at Money tree.</div>
+<div class="note"><b>Stage XP:</b> 80, 70, 80, 70, 100 in Phase A (cumulative 80, 150, 230, 300, 400); 60 and 120 in Phase B (cumulative 460, 580). Money tree is no longer the top level; that is the cost of never demoting anyone.</div>
+</main>
+<script>
+var L=[["Sprout",0,"shipped"],["Seedling",20,"shipped"],["Sapling",60,"shipped"],["Young tree",105,"shipped"],["Money tree",135,"shipped"],["Grove",215,"A"],["Orchard",300,"A"],["Forest",380,"A"],["Evergreen",480,"B"]];
+var ends=[[80,"S1"],[150,"S2"],[230,"S3"],[300,"S4"],[400,"S5"],[460,"S6"],[580,"S7"]];
+function stageOf(x){for(var i=0;i<ends.length;i++)if(x<ends[i][0])return "Stage "+(i+1);return "Stage 7"}
+var tb='',t='',T=580;
+L.forEach(function(l,i){tb+='<tr><td class="n" style="text-align:left">'+(i+1)+'</td><td><b>'+l[0]+'</b></td><td class="n">'+l[1]+'</td><td class="n">'+(i?l[1]-L[i-1][1]:'-')+'</td><td>'+(i?stageOf(l[1]):'Start')+'</td><td><span class="ph '+(l[2]==='B'?'b':'')+'">'+(l[2]==='shipped'?'Already shipped':'Phase '+l[2])+'</span></td></tr>';
+ t+='<div class="dot '+(l[2]==='B'?'b':'')+'" style="left:'+(l[1]/T*100)+'%"></div><div class="lab" style="left:'+(l[1]/T*100)+'%">'+l[0]+' '+l[1]+'</div>'});
+ends.forEach(function(e){t+='<div class="stage" style="left:'+(e[0]/T*100)+'%">'+e[1]+'<i></i></div>'});
+document.getElementById('tb').innerHTML=tb;document.getElementById('track').insertAdjacentHTML('beforeend',t);
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>
