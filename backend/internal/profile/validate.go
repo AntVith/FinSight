@@ -3,7 +3,20 @@ package profile
 import (
 	"errors"
 	"fmt"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/AntVith/FinSight/backend/internal/phone"
 )
+
+// MaxNameLength is the longest first or last name, counted in characters.
+const MaxNameLength = 100
+
+// ErrInvalidName means a first or last name is blank or too long.
+var ErrInvalidName = errors.New("profile: invalid name")
+
+// ErrInvalidPhone means the phone is not a US or Canadian number.
+var ErrInvalidPhone = errors.New("profile: invalid phone number")
 
 // ErrConsentRequired means profile answers were sent without personalization consent.
 var ErrConsentRequired = errors.New("profile: personalization consent is required to save profile answers")
@@ -95,4 +108,65 @@ func Validate(update Update, storedConsent bool, stored Answers) (Result, error)
 		merged = Answers{}
 	}
 	return Result{Consent: consent, Answers: merged}, nil
+}
+
+// Identity is the account detail state edited from the account page.
+type Identity struct {
+	FirstName        string
+	LastName         string
+	PhoneE164        string
+	MarketingConsent bool
+}
+
+// IdentityUpdate is a partial change to Identity. A nil field is left unchanged. An
+// empty Phone clears the stored number.
+type IdentityUpdate struct {
+	FirstName        *string
+	LastName         *string
+	Phone            *string
+	MarketingConsent *bool
+}
+
+func validName(raw string) (string, error) {
+	name := strings.TrimSpace(raw)
+	if name == "" || utf8.RuneCountInString(name) > MaxNameLength {
+		return "", ErrInvalidName
+	}
+	return name, nil
+}
+
+// ValidateIdentity merges update onto the stored identity. Names are trimmed and must
+// not be blank when sent; a phone is normalized to E.164, and an empty phone clears it.
+// It returns an error without a partial result.
+func ValidateIdentity(update IdentityUpdate, stored Identity) (Identity, error) {
+	merged := stored
+	if update.FirstName != nil {
+		name, err := validName(*update.FirstName)
+		if err != nil {
+			return Identity{}, fmt.Errorf("%w: first_name", err)
+		}
+		merged.FirstName = name
+	}
+	if update.LastName != nil {
+		name, err := validName(*update.LastName)
+		if err != nil {
+			return Identity{}, fmt.Errorf("%w: last_name", err)
+		}
+		merged.LastName = name
+	}
+	if update.Phone != nil {
+		if strings.TrimSpace(*update.Phone) == "" {
+			merged.PhoneE164 = ""
+		} else {
+			normalized, err := phone.Normalize(*update.Phone)
+			if err != nil {
+				return Identity{}, fmt.Errorf("%w: %v", ErrInvalidPhone, err)
+			}
+			merged.PhoneE164 = normalized
+		}
+	}
+	if update.MarketingConsent != nil {
+		merged.MarketingConsent = *update.MarketingConsent
+	}
+	return merged, nil
 }

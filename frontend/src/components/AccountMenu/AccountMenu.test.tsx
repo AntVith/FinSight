@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import { LearnContext } from '../../context/LearnContext'
@@ -12,10 +13,10 @@ const EMAIL = 'a-rather-long-address.for.testing@example.test'
 const renderMenu = () => {
   const onLogout = vi.fn()
   render(
-    <>
+    <MemoryRouter>
       <button type="button">elsewhere</button>
       <AccountMenu email={EMAIL} onLogout={onLogout} />
-    </>
+    </MemoryRouter>
   )
   return { onLogout, trigger: screen.getByRole('button', { name: 'Account menu' }) }
 }
@@ -28,15 +29,15 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
-  it('opens on click with the email label and focuses Log out', async () => {
+  it('opens on click with the email label and focuses Account', async () => {
     const user = userEvent.setup()
     const { trigger } = renderMenu()
     await user.click(trigger)
     const menu = screen.getByRole('menu')
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(trigger).toHaveAttribute('aria-controls', menu.id)
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1)
-    expect(screen.getByRole('menuitem', { name: 'Log out' })).toHaveFocus()
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2)
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toHaveFocus()
     expect(screen.getByText(EMAIL)).toHaveAttribute('title', EMAIL)
     expect(screen.getByText(EMAIL)).toHaveClass('truncate')
   })
@@ -46,7 +47,7 @@ describe('AccountMenu', () => {
     const { trigger } = renderMenu()
     trigger.focus()
     await user.keyboard(key)
-    expect(screen.getByRole('menuitem', { name: 'Log out' })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toHaveFocus()
   })
 
   it('closes on Escape and returns focus to the button', async () => {
@@ -75,16 +76,33 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
-  it('keeps focus on the only item for arrow, Home and End keys', async () => {
+  it('moves focus between the two items with arrow, Home and End keys', async () => {
     const user = userEvent.setup()
     const { trigger } = renderMenu()
     await user.click(trigger)
-    const item = screen.getByRole('menuitem', { name: 'Log out' })
-    for (const key of ['{ArrowDown}', '{ArrowUp}', '{Home}', '{End}']) {
-      await user.keyboard(key)
-      expect(item).toHaveFocus()
-    }
+    const accountItem = screen.getByRole('menuitem', { name: 'Account' })
+    const logoutItem = screen.getByRole('menuitem', { name: 'Log out' })
+    await user.keyboard('{ArrowDown}')
+    expect(logoutItem).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(accountItem).toHaveFocus()
+    await user.keyboard('{ArrowUp}')
+    expect(logoutItem).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(accountItem).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(logoutItem).toHaveFocus()
     expect(screen.getByRole('menu')).toBeInTheDocument()
+  })
+
+  it('links the Account item to /account and closes on choose', async () => {
+    const user = userEvent.setup()
+    const { trigger } = renderMenu()
+    await user.click(trigger)
+    const accountItem = screen.getByRole('menuitem', { name: 'Account' })
+    expect(accountItem).toHaveAttribute('href', '/account')
+    await user.click(accountItem)
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
   it('opens with ArrowDown on the button', async () => {
@@ -107,7 +125,11 @@ describe('AccountMenu', () => {
   it('reports open changes when controlled', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
-    render(<AccountMenu email={EMAIL} onLogout={vi.fn()} open={false} onOpenChange={onOpenChange} />)
+    render(
+      <MemoryRouter>
+        <AccountMenu email={EMAIL} onLogout={vi.fn()} open={false} onOpenChange={onOpenChange} />
+      </MemoryRouter>
+    )
     await user.click(screen.getByRole('button', { name: 'Account menu' }))
     expect(onOpenChange).toHaveBeenCalledWith(true)
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
@@ -129,9 +151,11 @@ describe('AccountMenu', () => {
         reload: vi.fn(),
       }
       render(
-        <LearnContext.Provider value={value}>
-          <AccountMenu email={EMAIL} onLogout={vi.fn()} />
-        </LearnContext.Provider>
+        <MemoryRouter>
+          <LearnContext.Provider value={value}>
+            <AccountMenu email={EMAIL} onLogout={vi.fn()} />
+          </LearnContext.Provider>
+        </MemoryRouter>
       )
     }
 

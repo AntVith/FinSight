@@ -19,7 +19,6 @@ describe('DashboardSubNav', () => {
     installViewport(1280)
     renderSubNav()
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/dashboard')
-    expect(screen.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/dashboard/accounts')
     expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
   })

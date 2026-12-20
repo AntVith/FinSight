@@ -58,13 +58,13 @@ describe('Connect', () => {
     session.signOutAndClearStoredSession.mockResolvedValue(undefined)
   })
 
-  it('syncs after linking and lands on the dashboard', async () => {
+  it('syncs after linking and lands on the linked banks tab', async () => {
     const user = userEvent.setup()
     server.use(http.post('http://api.test/api/transactions/sync', () => HttpResponse.json({ status: 'accepted' }, { status: 202 })))
     renderConnect()
     expect(screen.getByRole('link', { name: 'Return to dashboard' })).toHaveAttribute('href', '/dashboard')
     await user.click(screen.getByRole('button', { name: 'Fake link' }))
-    expect(await screen.findByText('arrived at /dashboard')).toBeInTheDocument()
+    expect(await screen.findByText('arrived at /account/banks')).toBeInTheDocument()
   })
 
   it('reports a failed post-link sync', async () => {
@@ -90,7 +90,7 @@ describe('Connect', () => {
     await user.click(screen.getByRole('button', { name: 'Fake link' }))
     expect(await screen.findByText(/Syncing your transactions/)).toBeInTheDocument()
     release()
-    expect(await screen.findByText('arrived at /dashboard')).toBeInTheDocument()
+    expect(await screen.findByText('arrived at /account/banks')).toBeInTheDocument()
   })
 
   it('disables linking for the demo session and offers sign up and sign in', async () => {

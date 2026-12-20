@@ -8,7 +8,6 @@ import { makeAccount, makeInsight, makeTransaction } from '../test/fixtures'
 import { server } from '../test/server'
 import { installViewport, resetViewport } from '../test/viewport'
 import { Dashboard } from './Dashboard'
-import { DashboardAccounts } from './DashboardAccounts'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardTransactions } from './DashboardTransactions'
 
@@ -28,7 +27,6 @@ const renderDashboard = (path = '/dashboard') =>
         <Route path="/dashboard" element={<Dashboard />}>
           <Route index element={<DashboardOverview />} />
           <Route path="transactions" element={<DashboardTransactions />} />
-          <Route path="accounts" element={<DashboardAccounts />} />
           <Route path="learn" element={<h2>Learn content</h2>} />
           <Route path="learn/:lessonId" element={<h2>Lesson content</h2>} />
         </Route>
@@ -147,7 +145,7 @@ describe('Dashboard', () => {
 
   it.each([
     ['/dashboard/transactions', 'Transactions'],
-    ['/dashboard/accounts', 'Accounts'],
+    ['/dashboard', 'Overview'],
   ])('titles %s as %s', async (path, title) => {
     useLedger()
     useInsight(null)
@@ -313,7 +311,7 @@ describe('Dashboard', () => {
     })
   })
 
-  it('renders the transactions and accounts tabs from the shared ledger', async () => {
+  it('renders the transactions tab from the shared ledger', async () => {
     useLedger([makeTransaction({ Name: 'Corner Shop' })], [makeAccount({ name: 'Everyday' })])
     useInsight(null)
     renderDashboard('/dashboard/transactions')
