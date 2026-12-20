@@ -3,17 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { LEARN_DISCLAIMER, lessonStamp, lessons } from '../content'
+import { LEARN_DISCLAIMER, lessons } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
 import { levelForXp } from '../utils/learnLevels'
 import { DashboardLearnLesson } from './DashboardLearnLesson'
 
-const renderLesson = (lessonId: string, overrides: Partial<LearnContextValue> = {}) => {
+const renderLesson = (lessonId: string, overrides: Partial<LearnContextValue> = {}, state?: unknown) => {
   const value = makeLearnValue(overrides)
   render(
-    <MemoryRouter initialEntries={[`/dashboard/learn/${lessonId}`]}>
+    <MemoryRouter initialEntries={[{ pathname: `/dashboard/learn/${lessonId}`, state }]}>
       <LearnContext.Provider value={value}>
         <Routes>
           <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
@@ -29,7 +29,8 @@ const lesson = lessons[0]
 describe('DashboardLearnLesson', () => {
   it('shows the stamp, disclaimer and source link', () => {
     renderLesson(lesson.id)
-    expect(screen.getByText(lessonStamp(lesson))).toBeInTheDocument()
+    expect(screen.getByText(`Tax year ${lesson.taxYear}`, { exact: false })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: `Sources (${lesson.sources.length})` })).toHaveAttribute('href', '#sources')
     expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: lesson.sources[0].label })).toHaveAttribute('href', lesson.sources[0].url)
   })
@@ -64,10 +65,33 @@ describe('DashboardLearnLesson', () => {
 
   it('links back to the track tab of the lesson', () => {
     renderLesson(lessons.find((candidate) => candidate.track === 'taxes_and_programs')?.id ?? '')
-    expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Taxes and programs' })).toHaveAttribute(
       'href',
       '/dashboard/learn?tab=taxes-and-programs',
     )
+  })
+
+  it('has one h1 with the lesson title and a Go to the quiz link to the quiz wrapper', () => {
+    renderLesson(lesson.id)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(lesson.title)
+    expect(screen.getByRole('link', { name: 'Go to the quiz' })).toHaveAttribute('href', '#quiz')
+    expect(document.getElementById('quiz')).toContainElement(screen.getByRole('region', { name: 'Quiz' }))
+  })
+
+  it('focuses the title only when navigation state asks for it', () => {
+    renderLesson(lesson.id, {}, { focusHeading: true })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it('does not move focus without the focusHeading state', () => {
+    renderLesson(lesson.id)
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus()
+  })
+
+  it('shows the completed chip for a finished lesson', () => {
+    renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
+    expect(screen.getByText(`Completed, ${lesson.xp} XP earned`)).toBeInTheDocument()
   })
 
   it('celebrates a level change once after the lesson page sees it', () => {
@@ -109,7 +133,7 @@ describe('DashboardLearnLesson', () => {
 
   it('shows a friendly not-found for an unknown lesson', () => {
     renderLesson('nope')
-    expect(screen.getByText('We could not find that lesson')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'We could not find that lesson' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute('href', '/dashboard/learn')
   })
 
