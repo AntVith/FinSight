@@ -36,6 +36,13 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: /mode/ })).not.toBeInTheDocument()
   })
 
+  it('keeps the signed-in state visible on the marketing variant', () => {
+    renderNavbar({ authenticatedUserMailbox: 'jo.smith@example.test' })
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
+    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument()
+  })
+
   it('shows app navigation and an account menu with log out in application mode', async () => {
     const user = userEvent.setup()
     const onTerminateSessionClicked = vi.fn()

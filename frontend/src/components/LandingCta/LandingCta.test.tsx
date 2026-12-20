@@ -36,6 +36,7 @@ const renderCta = () =>
 describe('LandingCta', () => {
   beforeEach(() => {
     session.demoCredentialsConfiguredOnBuild = true
+    session.authenticatedUser = null
     session.enterDemoSandboxSession.mockReset()
   })
 
@@ -43,6 +44,13 @@ describe('LandingCta', () => {
     renderCta()
     expect(screen.getByRole('button', { name: 'Try the demo' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Create an account/ })).toHaveAttribute('href', '/register')
+  })
+
+  it('shows a dashboard link instead of the demo for a signed-in user', () => {
+    session.authenticatedUser = { id: 1, email: 'jo.smith@example.test' }
+    renderCta()
+    expect(screen.getByRole('link', { name: 'Go to dashboard' })).toHaveAttribute('href', '/dashboard')
+    expect(screen.queryByRole('button', { name: 'Try the demo' })).not.toBeInTheDocument()
   })
 
   it('opens the dashboard after the demo session starts', async () => {

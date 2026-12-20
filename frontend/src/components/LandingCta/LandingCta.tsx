@@ -25,7 +25,7 @@ const LINK_DARK =
  */
 export const LandingCta = ({ tone = 'light' }: Props) => {
   const navigate = useNavigate()
-  const { enterDemoSandboxSession, demoCredentialsConfiguredOnBuild } = useAuthenticatedSession()
+  const { authenticatedUser, enterDemoSandboxSession, demoCredentialsConfiguredOnBuild } = useAuthenticatedSession()
   const [demoBusy, setDemoBusy] = useState(false)
   const [demoFailed, setDemoFailed] = useState(false)
   const dark = tone === 'dark'
@@ -42,6 +42,17 @@ export const LandingCta = ({ tone = 'light' }: Props) => {
     } finally {
       setDemoBusy(false)
     }
+  }
+
+  // A signed-in visitor keeps their session; the demo button would replace it.
+  if (authenticatedUser) {
+    return (
+      <div className="flex items-center justify-center">
+        <Link to="/dashboard" className={primaryClass}>
+          Go to dashboard
+        </Link>
+      </div>
+    )
   }
 
   return (
