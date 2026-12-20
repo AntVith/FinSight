@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { lessons, tracks } from '../content'
-import { nextIncompleteLesson, nextLessonAfter, pickedForYou, relatedLessonIds, resolveTab, tabSlugs, trackSlug } from './learnTabs'
+import { nextIncompleteLesson, nextLessonAfter, pickedForYou, relatedLessonIds, resolveTab, stageProgress, tabSlugs, trackSlug } from './learnTabs'
 
 const profile = (children: boolean | null, loans: boolean | null) => ({
   monthly_income_band: null,
@@ -77,5 +77,32 @@ describe('learnTabs', () => {
   it('returns null when nothing is left', () => {
     expect(nextLessonAfter(lessons[3], lessons.map((lesson) => lesson.id))).toBeNull()
     expect(nextLessonAfter(lessons[3], lessons.filter((lesson) => lesson.id !== lessons[3].id).map((lesson) => lesson.id))).toBeNull()
+  })
+
+  describe('stageProgress', () => {
+    const stage = tracks[2]
+    const stageLessons = lessons.filter((lesson) => lesson.track === stage.id)
+
+    it('is not started with no completions', () => {
+      const progress = stageProgress(stage.id, [])
+      expect(progress).toEqual({
+        done: 0,
+        total: stageLessons.length,
+        xp: stageLessons.reduce((sum, lesson) => sum + lesson.xp, 0),
+        state: 'not-started',
+      })
+    })
+
+    it('is in progress with some completions, ignoring lessons from other stages', () => {
+      const progress = stageProgress(stage.id, [stageLessons[0].id, lessons[0].id])
+      expect(progress.done).toBe(1)
+      expect(progress.state).toBe('in-progress')
+    })
+
+    it('is completed once every lesson in the stage is done', () => {
+      const progress = stageProgress(stage.id, stageLessons.map((lesson) => lesson.id))
+      expect(progress.done).toBe(progress.total)
+      expect(progress.state).toBe('completed')
+    })
   })
 })

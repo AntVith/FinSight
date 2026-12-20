@@ -4,7 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as client from '../api/client'
-import { LEARN_DISCLAIMER, lessons, tracks } from '../content'
+import { disclaimerFor, lessons, tracks } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
@@ -270,9 +270,19 @@ describe('DashboardLearn', () => {
       renderLearn({ completedLessonIds: all, xp: 150, levelProgress: levelForXp(150) })
       const hero = within(screen.getByRole('region', { name: 'Your level' }))
       expect(hero.queryByRole('link', { name: /Continue|Start first lesson/ })).not.toBeInTheDocument()
-      expect(hero.getByText('You finished every lesson')).toBeInTheDocument()
+      expect(hero.getByText('You have finished every lesson for now')).toBeInTheDocument()
       expect(hero.getByRole('heading', { name: 'Money tree' })).toBeInTheDocument()
       expect(hero.getByText(/65 XP to Grove/)).toBeInTheDocument()
+    })
+
+    it('shows the journey with every stage on the You tab and lets a row open its stage tab', async () => {
+      const user = userEvent.setup()
+      const router = renderLearn()
+      const journey = within(screen.getByRole('region', { name: 'Your journey' }))
+      expect(journey.getAllByRole('listitem')).toHaveLength(tracks.length)
+      await user.click(journey.getByRole('link', { name: new RegExp(`^Stage 3: ${tracks[2].title}`) }))
+      expect(router.state.location.search).toBe('?tab=paychecks-and-credit')
+      expect(tab(/^Paychecks and credit/)).toHaveAttribute('aria-selected', 'true')
     })
 
     it('shows a retryable error without blocking the tabs and keeps lessons reachable', async () => {
@@ -348,7 +358,7 @@ describe('DashboardLearn', () => {
     it('shows a calm finished note when the track is done', () => {
       renderLearn({ completedLessonIds: moneyLessons.map((lesson) => lesson.id) }, '/dashboard/learn?tab=money-foundations')
       expect(within(screen.getByRole('tabpanel')).getByText(/Stage finished/)).toBeInTheDocument()
-      expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
+      expect(screen.getByText(disclaimerFor(moneyLessons[0]))).toBeInTheDocument()
     })
   })
 })

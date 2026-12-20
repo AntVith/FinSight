@@ -2,6 +2,7 @@ import { LEARN_DISCLAIMER } from '../../content'
 import { useLearn } from '../../context/LearnContext'
 import { deriveBadges } from '../../utils/learnLevels'
 import { nextIncompleteLesson, pickedForYou } from '../../utils/learnTabs'
+import { LearnJourney } from '../LearnJourney/LearnJourney'
 import { AboutYouCtas } from '../AboutYouCtas/AboutYouCtas'
 import { LearnContinueButton } from '../LearnContinueButton/LearnContinueButton'
 import { LearnLessonCard } from '../LearnLessonCard/LearnLessonCard'
@@ -18,7 +19,7 @@ const ResumePanel = () => {
   if (!next) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-        <h3 className="font-semibold text-slate-900 dark:text-white">You finished every lesson</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-white">You have finished every lesson for now</h3>
         <p className="text-sm text-slate-600 dark:text-gray-400">
           Every lesson stays open whenever you want to revisit one.
         </p>
@@ -173,7 +174,7 @@ const LoadingSkeleton = () => (
 
 /** LearnYouTab holds the personal side of Learn: one level hero, then answers, picks and numbers. */
 export const LearnYouTab = () => {
-  const { status, reload, saveError } = useLearn()
+  const { status, reload, saveError, completedLessonIds } = useLearn()
 
   if (status === 'loading') {
     return <LoadingSkeleton />
@@ -199,6 +200,7 @@ export const LearnYouTab = () => {
         </div>
       )}
       <LevelCard />
+      <LearnJourney completedLessonIds={completedLessonIds} />
       {/* DOM order is the phone order; two columns from 50rem. */}
       <div className="grid items-start gap-5 min-[50rem]:grid-cols-2">
         <div className="min-w-0 space-y-5 [overflow-wrap:anywhere]">
