@@ -59,3 +59,8 @@ Eyeballed pass, level-up at 1280 and practice at 390: one set of actions under t
 
 ## Suggested next step
 - Step E / visual check of results states in light, dark and 390.
+
+## QA feedback (round 2), fixed in 0a4cc4b
+- Added a view test for onRetrySave: Try again calls completeLesson with the lesson id and the alert clears once saved.
+- Coverage DashboardLearnLesson.tsx: statements 100, functions 100, lines 100 (branches 92.68).
+- Checks: lint, tsc -b, build pass; npm test pass (757 tests); test:coverage pass (757). One earlier full run showed 5 failures in AccountMenu and DashboardTransactions tests (unrelated files, tree otherwise clean); two reruns were green, so likely a flake under load.
