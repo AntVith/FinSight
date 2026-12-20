@@ -10,9 +10,10 @@ import { useLearn } from '../context/LearnContext'
 import { FOCUS_RING } from '../utils/focusRing'
 import { YOU_TAB, learnTabPath, nextLessonAfter, trackSlug } from '../utils/learnTabs'
 
-const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth'> = {
+const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth' | 'payoff'> = {
   'budget-50-30-20': 'budget',
   'compound-interest': 'growth',
+  'debt-payoff-order': 'payoff',
 }
 
 const chipAccent = 'rounded-full bg-brand-50 px-3 py-0.5 font-semibold text-brand-900 dark:bg-brand-400/10 dark:text-brand-200'

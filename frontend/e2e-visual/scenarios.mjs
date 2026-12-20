@@ -363,6 +363,15 @@ const baseScenarios = [
     path: '/dashboard/learn?tab=goals-and-investing',
     data: { learn: buildLearnProgress(['sinking-funds']) },
   },
+  { name: 'learn-lesson-payoff', path: '/dashboard/learn/debt-payoff-order' },
+  {
+    name: 'learn-lesson-payoff-error',
+    path: '/dashboard/learn/debt-payoff-order',
+    after: async (page) => {
+      await page.getByLabel(/Monthly amount for all three debts/).fill('0')
+      await page.waitForTimeout(200)
+    },
+  },
   {
     name: 'learn-tab-switch',
     path: '/dashboard/learn',
@@ -447,7 +456,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-journey-progress', 'learn-stage-paychecks', 'learn-stage-goals-last-tab', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-journey-progress', 'learn-stage-paychecks', 'learn-stage-goals-last-tab', 'learn-lesson-payoff', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }
