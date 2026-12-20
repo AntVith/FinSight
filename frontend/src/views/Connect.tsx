@@ -21,7 +21,7 @@ export const Connect = () => {
     setPostLinkPipelineErrorMessage(null)
     try {
       await syncTransactions()
-      navigate('/dashboard', { replace: true })
+      navigate('/account/banks', { replace: true })
     } catch {
       setPostLinkPipelineErrorMessage(
         'Link succeeded but transaction refresh failed. retry from the dashboard.'
