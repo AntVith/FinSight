@@ -3,7 +3,7 @@
 - Role: product
 - Task: Spec and mockups for a visual overhaul of the Learn page (You tab, track tabs, lesson and quiz, states).
 - Branch: agent/learn-ui-overhaul
-- Commit SHA(s): 21dc03d (initial); revision: pending: committed by CEO
+- Commit SHA(s): 21dc03d (initial); revision: 556ac79
 - Status: done
 
 ## Files changed
