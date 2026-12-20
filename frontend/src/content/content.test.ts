@@ -324,10 +324,19 @@ describe('copy rules', () => {
     expect(text.toLowerCase()).not.toMatch(ABSOLUTE_PROMISE)
   })
 
-  it('does not tell learners what they should or must do in the goals and investing stage', () => {
+  it('does not tell learners what they should or must do in any stage', () => {
+    // trump-account-children states an IRS filing requirement ("You must elect ... by submitting the form"), not advice.
     lessons
-      .filter((lesson) => lesson.track === 'goals_and_investing')
+      .filter((lesson) => lesson.id !== 'trump-account-children')
       .forEach((lesson) => expect(lessonText(lesson).toLowerCase()).not.toMatch(/you should|you must/))
+  })
+
+  it('uses the lesson tax year for every fact an irs-confirmed lesson cites', () => {
+    lessons
+      .filter((lesson) => lesson.claims === 'irs-confirmed')
+      .forEach((lesson) =>
+        lesson.factIds.forEach((factId) => expect(facts[factId].taxYear, `${lesson.id} cites ${factId}`).toBe(lesson.taxYear)),
+      )
   })
 
   it('detects the deny list on fixtures', () => {
