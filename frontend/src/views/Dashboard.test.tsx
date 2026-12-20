@@ -247,14 +247,19 @@ describe('Dashboard', () => {
     await clickUpdateData()
     await screen.findByRole('button', { name: /Updating/ })
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(125_000)
-    })
-    expect(
-      await screen.findByText('Your insight could not be generated. Try updating again later.', {}, { timeout: 5000 })
-    ).toBeInTheDocument()
+    // Every poll round trip does real I/O between fake timer ticks, so a single
+    // 125 s jump can finish before the loop reaches its deadline. Step one poll
+    // interval at a time until the loop gives up.
+    const failureNotice = 'Your insight could not be generated. Try updating again later.'
+    for (let step = 0; step < 100 && !screen.queryByText(failureNotice); step += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_500)
+        await new Promise((resolve) => window.setTimeout(resolve, 5))
+      })
+    }
+    expect(screen.getByText(failureNotice)).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('button', { name: /Updating/ })).not.toBeInTheDocument())
-  })
+  }, 30_000)
 
   it('explains the sync cooldown on 429', async () => {
     useLedger()
