@@ -5,7 +5,7 @@ import { CalculatorPanel } from '../components/CalculatorPanel/CalculatorPanel'
 import { LearnContinueButton } from '../components/LearnContinueButton/LearnContinueButton'
 import { LessonProgressSteps } from '../components/LessonProgressSteps/LessonProgressSteps'
 import { LessonQuiz } from '../components/LessonQuiz/LessonQuiz'
-import { LEARN_DISCLAIMER, lessonStamp, lessons, renderLessonBody, tracks } from '../content'
+import { disclaimerFor, lessonStamp, lessons, professionalNoteFor, renderLessonBody, tracks } from '../content'
 import { useLearn } from '../context/LearnContext'
 import { FOCUS_RING } from '../utils/focusRing'
 import { YOU_TAB, learnTabPath, nextLessonAfter, trackSlug } from '../utils/learnTabs'
@@ -62,6 +62,7 @@ export const DashboardLearnLesson = () => {
 
   const completed = completedLessonIds.includes(lesson.id)
   const calculator = CALCULATOR_BY_LESSON[lesson.id]
+  const professionalNote = professionalNoteFor(lesson)
   const trackName = tracks.find((track) => track.id === lesson.track)?.title ?? 'Back to Learn'
   const questionCount = lesson.quiz.length
   const reachedLevelName = reachedLevel?.lessonId === lesson.id ? reachedLevel.name : null
@@ -129,7 +130,15 @@ export const DashboardLearnLesson = () => {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
-      <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
+      <p className="text-sm text-slate-600 dark:text-gray-400">{disclaimerFor(lesson)}</p>
+      {professionalNote && (
+        <p
+          data-testid="professional-note"
+          className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-300"
+        >
+          {professionalNote}
+        </p>
+      )}
 
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
