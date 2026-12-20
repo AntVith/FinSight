@@ -3,19 +3,20 @@
 - Role: product
 - Task: Spec and mockups for a visual overhaul of the Learn page (You tab, track tabs, lesson and quiz, states).
 - Branch: agent/learn-ui-overhaul
-- Commit SHA(s): pending: committed by CEO
+- Commit SHA(s): 21dc03d
 - Status: done
 
 ## Files changed
 ```
-docs/specs/learn-ui-overhaul.md (new)
-docs/specs/mockups/learn-ui-overhaul/directions.html (new)
-docs/specs/mockups/learn-ui-overhaul/lesson.html (new)
-docs/specs/mockups/learn-ui-overhaul/mobile.html (new)
-docs/specs/mockups/learn-ui-overhaul/states.html (new)
-ledger/entries/20261220-003000-product-learn-ui-overhaul.md (new)
+ docs/specs/learn-ui-overhaul.md                    |  97 ++++++++++++++
+ docs/specs/mockups/README.md                       |   6 +
+ .../mockups/learn-ui-overhaul/directions.html      | 149 +++++++++++++++++++++
+ docs/specs/mockups/learn-ui-overhaul/lesson.html   | 115 ++++++++++++++++
+ docs/specs/mockups/learn-ui-overhaul/mobile.html   | 110 +++++++++++++++
+ docs/specs/mockups/learn-ui-overhaul/states.html   |  61 +++++++++
+ .../20261220-003000-product-learn-ui-overhaul.md   |  39 ++++++
+ 7 files changed, 577 insertions(+)
 ```
-Written without Bash, so no `git diff --stat`; the CEO should replace this with real output after committing. Base SHA given: cb9895cd222d571237a6713ab7694b71ee74d1f4.
 
 ## Commands run
 ```
