@@ -25,13 +25,15 @@ export const LearnTrackTab = ({ track }: Props) => {
 
   return (
     <div className="space-y-5">
+      {/* While loading, the whole header frame is the status region so its height equals the loaded header. */}
+      <div role={loading ? 'status' : undefined}>
       <header className="space-y-3 rounded-xl border border-slate-200 bg-gradient-to-br from-brand-50 to-white p-4 dark:border-white/10 dark:from-brand-950 dark:to-gray-900">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{track.title}</h2>
           <p className="text-sm text-slate-600 dark:text-gray-400">{track.summary}</p>
         </div>
         {loading ? (
-          <div role="status" className="space-y-3">
+          <div className="space-y-3">
             <p className="text-sm text-slate-600 dark:text-gray-400">Loading your progress…</p>
             <div aria-hidden="true" className="h-2 w-full rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
             <div aria-hidden="true" className="h-11 w-32 rounded-md bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
@@ -70,6 +72,7 @@ export const LearnTrackTab = ({ track }: Props) => {
           </>
         )}
       </header>
+      </div>
 
       <ol aria-label="Lessons">
         {trackLessons.map((lesson, index) => {

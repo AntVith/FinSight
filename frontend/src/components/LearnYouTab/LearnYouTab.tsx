@@ -137,28 +137,37 @@ const ALERT = 'flex gap-2 rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-ambe
 
 const PULSE = 'bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800'
 
-// Mirrors the hero structure (disc, title, badges, bar row, resume panel) so loading causes little layout shift.
+// Mirrors the hero structure (disc, title, badges, journey bar, caption, resume panel) with the same
+// wrappers and heights so loading causes no layout shift. The hero itself is the status region.
 const LoadingSkeleton = () => (
-  <div role="status" className="space-y-5">
-    <div aria-hidden="true" className={HERO}>
-      <div className={`${DISC} border-transparent ${PULSE}`} />
-      <div className="min-w-0 space-y-3 self-center">
-        <div className={`h-[34px] w-40 max-w-full rounded min-[40.01rem]:h-[42px] ${PULSE}`} />
+  <div className="space-y-5">
+    <div role="status" className={HERO}>
+      <div aria-hidden="true" className={`${DISC} border-transparent ${PULSE}`} />
+      <div aria-hidden="true" className="min-w-0 space-y-3 self-center">
+        <div className={`h-[39px] w-40 max-w-full rounded min-[40.01rem]:h-12 ${PULSE}`} />
         <div className={`h-6 w-48 max-w-full rounded ${PULSE}`} />
-        <div className="flex gap-2">
-          <div className={`h-8 w-24 rounded-full ${PULSE}`} />
-          <div className={`h-8 w-28 rounded-full ${PULSE}`} />
+        <div className="space-y-2">
+          <div className={`h-5 w-16 rounded ${PULSE}`} />
+          <div className="flex flex-wrap gap-2">
+            <div className={`h-[30px] w-[102px] rounded-full ${PULSE}`} />
+            <div className={`h-[30px] w-[120px] rounded-full ${PULSE}`} />
+          </div>
         </div>
       </div>
       <div className="col-span-full min-w-0 space-y-3 min-[64rem]:row-start-2">
-        <div className={`mx-4 h-[30px] rounded-full ${PULSE}`} />
-        <div className={`h-5 w-3/4 rounded ${PULSE}`} />
+        <div aria-hidden="true" className={`h-[77px] rounded-xl ${PULSE}`} />
+        <p className="text-sm text-slate-600 dark:text-gray-400">
+          XP comes only from finishing lessons and quizzes, never from spending or linking accounts.
+        </p>
       </div>
       <div className="col-span-full min-w-0 min-[64rem]:col-span-1 min-[64rem]:col-start-3 min-[64rem]:row-start-1">
-        <div className={`h-[104px] rounded-xl ${PULSE}`} />
+        <div
+          className={`flex h-[142px] items-end rounded-xl p-4 min-[40.01rem]:h-[98px] min-[64rem]:h-[164px] ${PULSE}`}
+        >
+          <p className="text-sm text-slate-700 dark:text-gray-300">Loading your progress…</p>
+        </div>
       </div>
     </div>
-    <p className="text-sm text-slate-600 dark:text-gray-400">Loading your progress…</p>
   </div>
 )
 
@@ -192,11 +201,13 @@ export const LearnYouTab = () => {
       <LevelCard />
       {/* DOM order is the phone order; two columns from 50rem. */}
       <div className="grid items-start gap-5 min-[50rem]:grid-cols-2">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5 [overflow-wrap:anywhere]">
           <AboutYouCtas />
           <PickedForYou />
         </div>
-        <YourNumbersPanel />
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <YourNumbersPanel />
+        </div>
       </div>
       <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
     </div>

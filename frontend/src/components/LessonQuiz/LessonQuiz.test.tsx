@@ -62,14 +62,20 @@ describe('LessonQuiz', () => {
     const user = userEvent.setup()
     render(<LessonQuiz questions={questions} onPassed={vi.fn()} />)
     expect(screen.getByText('0 of 2 answered')).toBeInTheDocument()
-    expect(screen.getByText('Answer all 2 to check.')).toBeInTheDocument()
+    expect(screen.getByText('Answer all two to check.')).toBeInTheDocument()
     await user.click(screen.getByLabelText('A'))
     expect(screen.getByText('1 of 2 answered')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     await user.click(screen.getByLabelText('D'))
     expect(screen.getByText('2 of 2 answered')).toBeInTheDocument()
-    expect(screen.queryByText('Answer all 2 to check.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Answer all two to check.')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Check answers' })).toBeEnabled()
+  })
+
+  it('falls back to digits for ten or more questions', () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({ ...questions[0], prompt: `Q${index}` }))
+    render(<LessonQuiz questions={many} onPassed={vi.fn()} />)
+    expect(screen.getByText('Answer all 10 to check.')).toBeInTheDocument()
   })
 
   it('marks feedback icons decorative', async () => {

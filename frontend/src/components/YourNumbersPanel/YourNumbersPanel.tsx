@@ -115,7 +115,7 @@ export const YourNumbersPanel = () => {
             under {formatCategoryName('FOOD_AND_DRINK')}. Everything else counts as wants. Runway uses checking and savings balances.
           </p>
           {!split && (
-            <Link to="/dashboard/learn?tab=you#about-you" className="text-sm text-brand-700 dark:text-brand-300 underline">
+            <Link to="/dashboard/learn?tab=you#about-you" className="inline-flex min-h-11 items-center text-sm text-brand-700 dark:text-brand-300 underline">
               Add your income range to see your own targets
             </Link>
           )}

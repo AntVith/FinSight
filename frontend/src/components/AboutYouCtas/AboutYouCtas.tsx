@@ -107,7 +107,7 @@ export const AboutYouCtas = () => {
       prompt: 'Pick the range your monthly income falls in. It tailors examples and nothing else.',
       answer: profile.monthly_income_band ? BAND_LABELS[profile.monthly_income_band] : null,
       body: (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="learn-income-band">
             Monthly income range
           </label>
@@ -115,7 +115,7 @@ export const AboutYouCtas = () => {
             id="learn-income-band"
             value={pendingBand}
             onChange={(event) => setPendingBand(event.target.value as IncomeBand | '')}
-            className="rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-2 py-1"
+            className="max-w-full min-w-0 rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-2 py-1"
           >
             <option value="">Choose a range</option>
             {BAND_OPTIONS.map((band) => (

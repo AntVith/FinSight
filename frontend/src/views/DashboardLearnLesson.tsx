@@ -140,7 +140,7 @@ export const DashboardLearnLesson = () => {
         <ul>
           {lesson.sources.map((source) => (
             <li key={source.url}>
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 dark:text-brand-300 underline">
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-brand-700 dark:text-brand-300 underline">
                 {source.label}
               </a>
             </li>

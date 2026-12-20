@@ -129,7 +129,7 @@ describe('DashboardLearn', () => {
     it('loading skeleton mirrors the hero with gradient frame and pulsing placeholders', () => {
       renderLearn({ status: 'loading' })
       const skeleton = screen.getByRole('status')
-      expect(skeleton.querySelector('.bg-gradient-to-br')).not.toBeNull()
+      expect(skeleton).toHaveClass('bg-gradient-to-br')
       expect(skeleton.querySelectorAll('.motion-safe\\:animate-pulse').length).toBeGreaterThanOrEqual(6)
     })
 

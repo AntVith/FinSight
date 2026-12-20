@@ -2,6 +2,11 @@ import { useState } from 'react'
 
 import type { QuizQuestion } from '../../types'
 
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+
+// Small counts read as words; larger ones fall back to digits.
+const countWord = (count: number) => COUNT_WORDS[count] ?? String(count)
+
 interface Props {
   questions: QuizQuestion[]
   onPassed: () => void
@@ -89,7 +94,7 @@ export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = fal
         </fieldset>
       ))}
       {!allAnswered && (
-        <p className="text-sm text-slate-600 dark:text-gray-400">Answer all {questions.length} to check.</p>
+        <p className="text-sm text-slate-600 dark:text-gray-400">Answer all {countWord(questions.length)} to check.</p>
       )}
       <button
         type="button"
