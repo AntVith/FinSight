@@ -11,7 +11,7 @@ const profile = (children: boolean | null, loans: boolean | null) => ({
 
 describe('learnTabs', () => {
   it('derives slugs from track ids', () => {
-    expect(tabSlugs()).toEqual(['you', 'money-foundations', 'taxes-and-programs'])
+    expect(tabSlugs()).toEqual(['you', 'money-foundations', 'taxes-and-programs', 'paychecks-and-credit'])
     expect(trackSlug(tracks[1].id)).toBe('taxes-and-programs')
   })
 

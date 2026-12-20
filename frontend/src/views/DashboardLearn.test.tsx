@@ -44,10 +44,10 @@ describe('DashboardLearn', () => {
   })
 
   describe('tab strip', () => {
-    it('opens on You with exactly three tabs and the level name badge', () => {
+    it('opens on You with exactly four tabs and the level name badge', () => {
       renderLearn()
       const tabs = screen.getAllByRole('tab')
-      expect(tabs).toHaveLength(3)
+      expect(tabs).toHaveLength(4)
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
       expect(tab(/^You/)).toHaveTextContent('Sprout')
       expect(tab(/^Money foundations/)).toBeInTheDocument()
@@ -90,11 +90,11 @@ describe('DashboardLearn', () => {
       expect(tab(/^Money foundations/)).toHaveFocus()
       expect(tab(/^Money foundations/)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{End}')
-      expect(tab(/^Taxes and programs/)).toHaveAttribute('aria-selected', 'true')
+      expect(tab(/^Paychecks and credit/)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{ArrowRight}')
       expect(tab(/^You/)).toHaveFocus()
       await user.keyboard('{ArrowLeft}')
-      expect(tab(/^Taxes and programs/)).toHaveFocus()
+      expect(tab(/^Paychecks and credit/)).toHaveFocus()
       await user.keyboard('{Home}')
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
     })
@@ -286,7 +286,7 @@ describe('DashboardLearn', () => {
       )
       expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(screen.getByRole('alert')).toHaveTextContent('You can still read every lesson')
-      expect(screen.getAllByRole('tab')).toHaveLength(3)
+      expect(screen.getAllByRole('tab')).toHaveLength(4)
       await user.click(screen.getByRole('button', { name: 'Try again' }))
       expect(value.reload).toHaveBeenCalled()
       await user.click(tab(/^Money foundations/))

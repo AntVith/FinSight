@@ -65,8 +65,8 @@ const EXPECTED_TITLES = [
 ]
 
 describe('lesson catalog', () => {
-  it('has exactly the 10 spec titles in order', () => {
-    expect(lessons.map((lesson) => lesson.title)).toEqual(EXPECTED_TITLES)
+  it('keeps the 10 original spec titles first and in order', () => {
+    expect(lessons.slice(0, 10).map((lesson) => lesson.title)).toEqual(EXPECTED_TITLES)
   })
 
   it('keeps the original ten lessons first with their XP unchanged', () => {
@@ -82,6 +82,19 @@ describe('lesson catalog', () => {
       expect(lessons.some((lesson) => lesson.track === track.id)).toBe(true)
     })
     lessons.forEach((lesson) => expect(tracks.map((track) => track.id)).toContain(lesson.track))
+  })
+
+  it('ships the paychecks and credit stage with five lessons worth 80 XP', () => {
+    const stageLessons = lessons.filter((lesson) => lesson.track === 'paychecks_and_credit')
+    expect(stageLessons.map((lesson) => lesson.xp)).toEqual([15, 20, 15, 15, 15])
+    expect(stageLessons.reduce((total, lesson) => total + lesson.xp, 0)).toBe(80)
+    expect(stageLessons.map((lesson) => lesson.claims)).toEqual([
+      'irs-confirmed',
+      'irs-confirmed',
+      'evergreen',
+      'evergreen',
+      'evergreen',
+    ])
   })
 
   it('uses unique ids and positive fixed XP', () => {
