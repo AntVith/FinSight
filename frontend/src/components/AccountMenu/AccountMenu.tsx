@@ -141,7 +141,7 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
         className="group grid place-items-center w-11 h-11 md:w-9 md:h-9 rounded-full focus:outline-none"
       >
         <span className="grid place-items-center w-9 h-9 rounded-full bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/10 group-hover:bg-gray-50 dark:group-hover:bg-gray-800 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
-          <LevelIcon levelId={level.id} size={28} />
+          <LevelIcon levelId={level.id} size={32} />
         </span>
         <span id={levelNameId} className="sr-only">
           {`Learn level: ${level.name}`}
