@@ -4,8 +4,9 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { CalculatorPanel } from '../components/CalculatorPanel/CalculatorPanel'
 import { LessonHeader } from '../components/LessonHeader/LessonHeader'
 import { LessonQuiz } from '../components/LessonQuiz/LessonQuiz'
-import { lessons, renderLessonBody } from '../content'
+import { lessons, renderLessonBody, tracks } from '../content'
 import { useLearn } from '../context/LearnContext'
+import { YOU_TAB, learnTabPath, nextLessonAfter, trackSlug } from '../utils/learnTabs'
 
 const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth'> = {
   'budget-50-30-20': 'budget',
@@ -19,7 +20,9 @@ export const DashboardLearnLesson = () => {
   const location = useLocation()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const levelAtOpen = useRef<string | null>(null)
-  const [reachedLevelName, setReachedLevelName] = useState<string | null>(null)
+  // Tied to a lesson id so a celebration from one lesson never shows on the next one.
+  const [reachedLevel, setReachedLevel] = useState<{ lessonId: string | undefined; name: string } | null>(null)
+  const [passedLessonId, setPassedLessonId] = useState<string | null>(null)
 
   // Celebrate a level change once, only after a pass on this page; later reloads of progress stay quiet.
   useEffect(() => {
@@ -30,9 +33,9 @@ export const DashboardLearnLesson = () => {
       return
     }
     if (levelProgress.level.id === levelAtOpen.current) return
-    setReachedLevelName(levelProgress.level.name)
+    setReachedLevel({ lessonId, name: levelProgress.level.name })
     levelAtOpen.current = levelProgress.level.id
-  }, [status, levelProgress.level.id, levelProgress.level.name])
+  }, [status, lessonId, levelProgress.level.id, levelProgress.level.name])
 
   // Move focus to the title only when the caller asked for it (in-app navigation), not on deep links or reloads.
   const focusHeading = (location.state as { focusHeading?: boolean } | null)?.focusHeading === true
@@ -53,6 +56,10 @@ export const DashboardLearnLesson = () => {
 
   const completed = completedLessonIds.includes(lesson.id)
   const calculator = CALCULATOR_BY_LESSON[lesson.id]
+  const trackName = tracks.find((track) => track.id === lesson.track)?.title ?? ''
+  const reachedLevelName = reachedLevel?.lessonId === lesson.id ? reachedLevel.name : null
+  // The quiz shows the save failure next to the score once a pass was attempted here.
+  const quizShowsSaveError = passedLessonId === lesson.id
 
   return (
     <article className="space-y-6">
@@ -67,7 +74,7 @@ export const DashboardLearnLesson = () => {
           </button>
         </p>
       )}
-      {saveError && (
+      {saveError && !quizShowsSaveError && (
         <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
           {saveError}
         </p>
@@ -81,19 +88,6 @@ export const DashboardLearnLesson = () => {
 
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
-      {completed && (
-        <p role="status" className="text-brand-800 dark:text-brand-300">
-          Lesson completed. You earned {lesson.xp} XP.
-        </p>
-      )}
-      {reachedLevelName && (
-        <p
-          role="status"
-          className="rounded-md bg-brand-50 p-3 font-medium text-brand-900 motion-safe:transition-transform motion-safe:duration-500 starting:motion-safe:scale-95 dark:bg-brand-400/10 dark:text-brand-200"
-        >
-          You reached {reachedLevelName}.
-        </p>
-      )}
       <div className="flex max-w-prose flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white p-4 dark:border-gray-600 dark:bg-gray-900">
         <div>
           <p className="font-semibold text-slate-900 dark:text-white">Ready to check what you learned?</p>
@@ -115,7 +109,19 @@ export const DashboardLearnLesson = () => {
             key={lesson.id}
             questions={lesson.quiz}
             practice={completed}
-            onPassed={() => void completeLesson(lesson.id)}
+            onPassed={() => {
+              setPassedLessonId(lesson.id)
+              void completeLesson(lesson.id)
+            }}
+            lessonXp={lesson.xp}
+            levelProgress={levelProgress}
+            reachedLevelName={reachedLevelName}
+            saveError={saveError}
+            onRetrySave={() => void completeLesson(lesson.id)}
+            nextLesson={nextLessonAfter(lesson, completedLessonIds)}
+            trackName={trackName}
+            trackPath={learnTabPath(trackSlug(lesson.track))}
+            youPath={learnTabPath(YOU_TAB)}
           />
         )}
       </div>

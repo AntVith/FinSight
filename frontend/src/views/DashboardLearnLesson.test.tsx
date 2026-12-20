@@ -26,6 +26,15 @@ const renderLesson = (lessonId: string, overrides: Partial<LearnContextValue> = 
 
 const lesson = lessons[0]
 
+const answer = async (user: ReturnType<typeof userEvent.setup>, wrongIndexes: number[] = []) => {
+  for (const [index, question] of lesson.quiz.entries()) {
+    const radios = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === `quiz-${index}`)
+    const target = wrongIndexes.includes(index) ? (question.correctIndex + 1) % radios.length : question.correctIndex
+    await user.click(radios[target])
+  }
+  await user.click(screen.getByRole('button', { name: /^Check answers/ }))
+}
+
 describe('DashboardLearnLesson', () => {
   it('shows the stamp, disclaimer and source link', () => {
     renderLesson(lesson.id)
@@ -52,14 +61,14 @@ describe('DashboardLearnLesson', () => {
   it('keeps a completed lesson readable and offers a practice quiz that never calls the API', async () => {
     const user = userEvent.setup()
     const value = renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
-    expect(screen.getByText(/Lesson completed/)).toBeInTheDocument()
+    expect(screen.queryByText(/Lesson completed\. You earned/)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Practice quiz' })).toBeInTheDocument()
     for (const [index, question] of lesson.quiz.entries()) {
       const radios = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === `quiz-${index}`)
       await user.click(radios[question.correctIndex])
     }
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
-    expect(screen.getByText(/All correct/)).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Practice only, no XP added.')
     expect(value.completeLesson).not.toHaveBeenCalled()
   })
 
@@ -94,8 +103,8 @@ describe('DashboardLearnLesson', () => {
     expect(screen.getByText(`Completed, ${lesson.xp} XP earned`)).toBeInTheDocument()
   })
 
-  it('celebrates a level change once after the lesson page sees it', () => {
-    const quiet = makeLearnValue()
+  it('celebrates a level change once, after a pass on this page', async () => {
+    const user = userEvent.setup()
     const view = (value: LearnContextValue) => (
       <MemoryRouter initialEntries={[`/dashboard/learn/${lesson.id}`]}>
         <LearnContext.Provider value={value}>
@@ -105,10 +114,11 @@ describe('DashboardLearnLesson', () => {
         </LearnContext.Provider>
       </MemoryRouter>
     )
-    const { rerender } = render(view(quiet))
+    const { rerender } = render(view(makeLearnValue()))
     expect(screen.queryByText(/You reached/)).not.toBeInTheDocument()
+    await answer(user)
     rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: 20, levelProgress: levelForXp(20) })))
-    expect(screen.getByText('You reached Seedling.')).toBeInTheDocument()
+    expect(screen.getAllByText('You reached Seedling.')).toHaveLength(1)
   })
 
   it('does not celebrate when progress finishes loading on a deep link', () => {
@@ -147,5 +157,83 @@ describe('DashboardLearnLesson', () => {
     renderLesson(lesson.id, { status: 'error' })
     expect(screen.getByRole('alert')).toHaveTextContent('could not load your saved progress')
     expect(screen.getByRole('heading', { name: lesson.title })).toBeInTheDocument()
+  })
+
+  it('shows results under the quiz heading on a pass and no old completion lines', async () => {
+    const user = userEvent.setup()
+    const value = renderLesson(lesson.id, { xp: lesson.xp, levelProgress: levelForXp(lesson.xp) })
+    await answer(user)
+    expect(value.completeLesson).toHaveBeenCalledTimes(1)
+    const summary = screen.getByRole('status')
+    expect(summary).toHaveTextContent(`${lesson.quiz.length} of ${lesson.quiz.length} correct`)
+    expect(summary).toHaveTextContent(`+${lesson.xp} XP`)
+    expect(screen.queryByText(/Lesson completed\. You earned/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/All correct\. Nice work/)).not.toBeInTheDocument()
+    expect(summary).toHaveFocus()
+    expect(screen.getByRole('link', { name: `Next lesson: ${lessons[1].title}` })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Money foundations' })).toHaveAttribute(
+      'href',
+      '/dashboard/learn?tab=money-foundations',
+    )
+  })
+
+  it('does not complete on a partial score and hides the correct answer', async () => {
+    const user = userEvent.setup()
+    const value = renderLesson(lesson.id)
+    await answer(user, [0])
+    expect(value.completeLesson).not.toHaveBeenCalled()
+    expect(screen.getByText(`${lesson.quiz.length - 1} of ${lesson.quiz.length} correct`)).toBeInTheDocument()
+    expect(screen.getByText('Not quite')).toBeInTheDocument()
+    expect(screen.queryByText(lesson.quiz[0].explanation)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\+\d+ XP/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Check answers again' })).toBeDisabled()
+  })
+
+  it('links the next lesson with the focusHeading state and moves to its title', async () => {
+    const user = userEvent.setup()
+    renderLesson(lesson.id)
+    await answer(user)
+    await user.click(screen.getByRole('link', { name: `Next lesson: ${lessons[1].title}` }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(lessons[1].title)
+  })
+
+  it('shows the save failure with the score and no XP or next lesson', async () => {
+    const user = userEvent.setup()
+    renderLesson(lesson.id, { saveError: 'Could not save your progress. You can keep reading and try again.' })
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    await answer(user)
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.queryByText(/\+\d+ XP/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Next lesson/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Money foundations' })).toBeInTheDocument()
+  })
+
+  it('celebrates the level on the pass page once and offers Back to You on the last lesson', async () => {
+    const user = userEvent.setup()
+    const lastLesson = lessons[lessons.length - 1]
+    const others = lessons.filter((candidate) => candidate.id !== lastLesson.id).map((candidate) => candidate.id)
+    const first = makeLearnValue({ completedLessonIds: others, xp: 150 - lastLesson.xp, levelProgress: levelForXp(120) })
+    const view = (value: LearnContextValue) => (
+      <MemoryRouter initialEntries={[`/dashboard/learn/${lastLesson.id}`]}>
+        <LearnContext.Provider value={value}>
+          <Routes>
+            <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
+          </Routes>
+        </LearnContext.Provider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(view(first))
+    for (const [index, question] of lastLesson.quiz.entries()) {
+      const radios = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === `quiz-${index}`)
+      await user.click(radios[question.correctIndex])
+    }
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(screen.queryByText('You reached Money tree.')).not.toBeInTheDocument()
+    rerender(
+      view(makeLearnValue({ completedLessonIds: [...others, lastLesson.id], xp: 150, levelProgress: levelForXp(150) })),
+    )
+    expect(screen.getAllByText('You reached Money tree.')).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: /Next lesson/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to You' })).toBeInTheDocument()
   })
 })

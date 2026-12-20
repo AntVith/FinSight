@@ -1,70 +1,135 @@
 import { useState } from 'react'
 
-import type { QuizQuestion } from '../../types'
+import type { Lesson, QuizQuestion } from '../../types'
+import type { LevelProgress } from '../../utils/learnLevels'
+import { LessonResults } from '../LessonResults/LessonResults'
 
 interface Props {
   questions: QuizQuestion[]
   onPassed: () => void
   /** Retaking a finished lesson (read once, when the quiz opens): answers are checked but nothing is saved and no XP is added. */
   practice?: boolean
+  lessonXp: number
+  levelProgress: LevelProgress
+  reachedLevelName: string | null
+  saveError: string | null
+  onRetrySave: () => void
+  nextLesson: Lesson | null
+  trackName: string
+  trackPath: string
+  youPath: string
 }
 
-/** LessonQuiz checks all answers at once and calls onPassed when every answer is right. */
-export const LessonQuiz = ({ questions, onPassed, practice: practiceOnOpen = false }: Props) => {
-  // Snapshot at mount so passing a graded quiz does not flip it into practice mode mid-read.
-  const [practice] = useState(practiceOnOpen)
+/** LessonQuiz checks all answers at once, calls onPassed when every answer is right, and shows the results. */
+export const LessonQuiz = ({
+  questions,
+  onPassed,
+  practice: practiceOnOpen = false,
+  lessonXp,
+  levelProgress,
+  reachedLevelName,
+  saveError,
+  onRetrySave,
+  nextLesson,
+  trackName,
+  trackPath,
+  youPath,
+}: Props) => {
+  // Snapshot at mount so passing a graded quiz does not flip it into practice mode mid-read; a retake switches it on.
+  const [practice, setPractice] = useState(practiceOnOpen)
   const [selections, setSelections] = useState<Array<number | null>>(() => questions.map(() => null))
-  const [checked, setChecked] = useState(false)
+  const [checkedSelections, setCheckedSelections] = useState<Array<number | null> | null>(null)
+  const [changedSinceCheck, setChangedSinceCheck] = useState(false)
+  const [checkCount, setCheckCount] = useState(0)
 
   const allAnswered = selections.every((selection) => selection !== null)
   const allCorrect = questions.every((question, index) => selections[index] === question.correctIndex)
+  const passedAlready = checkedSelections !== null && questions.every((question, index) => checkedSelections[index] === question.correctIndex)
 
   const select = (questionIndex: number, optionIndex: number) => {
-    setChecked(false)
+    setChangedSinceCheck(true)
     setSelections((previous) => previous.map((value, index) => (index === questionIndex ? optionIndex : value)))
   }
 
   const check = () => {
-    setChecked(true)
+    setCheckedSelections(selections)
+    setChangedSinceCheck(false)
+    setCheckCount((count) => count + 1)
     if (allCorrect && !practice) onPassed()
+  }
+
+  const retake = () => {
+    setPractice(true)
+    setSelections(questions.map(() => null))
+    setCheckedSelections(null)
+    setChangedSinceCheck(false)
+  }
+
+  const choices = (questionIndex: number) => {
+    const question = questions[questionIndex]
+    return (
+      <fieldset className="space-y-2">
+        <legend className="sr-only">{question.prompt}</legend>
+        {question.options.map((option, optionIndex) => (
+          <label key={option} className="flex min-h-11 items-center gap-2 text-slate-800 dark:text-gray-200">
+            <input
+              type="radio"
+              className="accent-brand-600 dark:accent-brand-500 dark:[color-scheme:dark]"
+              name={`quiz-${questionIndex}`}
+              checked={selections[questionIndex] === optionIndex}
+              onChange={() => select(questionIndex, optionIndex)}
+            />
+            {option}
+          </label>
+        ))}
+      </fieldset>
+    )
   }
 
   return (
     <section aria-label="Quiz" className="space-y-5">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{practice ? 'Practice quiz' : 'Quick quiz'}</h2>
-      {practice && <p className="text-sm text-slate-600 dark:text-gray-400">Retake this for practice. No extra XP.</p>}
-      {questions.map((question, questionIndex) => (
-        <fieldset key={question.prompt} className="space-y-2">
-          <legend className="font-medium text-slate-900 dark:text-white">{question.prompt}</legend>
-          {question.options.map((option, optionIndex) => (
-            <label key={option} className="flex items-center gap-2 text-slate-800 dark:text-gray-200">
-              <input
-                type="radio"
-                className="accent-brand-600 dark:accent-brand-500 dark:[color-scheme:dark]"
-                name={`quiz-${questionIndex}`}
-                checked={selections[questionIndex] === optionIndex}
-                onChange={() => select(questionIndex, optionIndex)}
-              />
-              {option}
-            </label>
-          ))}
-          {checked && selections[questionIndex] !== question.correctIndex && (
-            <p className="text-sm text-amber-800 dark:text-amber-200">Not quite. Try another answer.</p>
-          )}
-          {checked && selections[questionIndex] === question.correctIndex && (
-            <p className="text-sm text-brand-800 dark:text-brand-300">{question.explanation}</p>
-          )}
-        </fieldset>
-      ))}
-      <button
-        type="button"
-        disabled={!allAnswered}
-        onClick={check}
-        className="rounded-md bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
-      >
-        Check answers
-      </button>
-      {checked && allCorrect && <p role="status" className="text-brand-800 dark:text-brand-300">{practice ? 'All correct. Nice review.' : 'All correct. Nice work.'}</p>}
+      <h2 id={checkedSelections === null ? 'done' : undefined} className="text-lg font-semibold text-slate-900 dark:text-white">
+        {practice ? 'Practice quiz' : 'Quick quiz'}
+      </h2>
+      {practice && checkedSelections === null && (
+        <p className="text-sm text-slate-600 dark:text-gray-400">Retake this for practice. No extra XP.</p>
+      )}
+      {checkedSelections === null ? (
+        questions.map((question, questionIndex) => (
+          <div key={question.prompt} className="space-y-2">
+            <p className="font-medium text-slate-900 dark:text-white">{question.prompt}</p>
+            {choices(questionIndex)}
+          </div>
+        ))
+      ) : (
+        <LessonResults
+          questions={questions}
+          checkedSelections={checkedSelections}
+          practice={practice}
+          lessonXp={lessonXp}
+          levelProgress={levelProgress}
+          reachedLevelName={reachedLevelName}
+          saveError={saveError}
+          onRetrySave={onRetrySave}
+          nextLesson={nextLesson}
+          trackName={trackName}
+          trackPath={trackPath}
+          youPath={youPath}
+          onRetake={retake}
+          focusToken={checkCount}
+          renderChoices={choices}
+        />
+      )}
+      {!passedAlready && (
+        <button
+          type="button"
+          disabled={!allAnswered || (checkedSelections !== null && !changedSinceCheck)}
+          onClick={check}
+          className="min-h-11 rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        >
+          {checkedSelections === null ? 'Check answers' : 'Check answers again'}
+        </button>
+      )}
     </section>
   )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { lessons, tracks } from '../content'
-import { nextIncompleteLesson, pickedForYou, relatedLessonIds, resolveTab, tabSlugs, trackSlug } from './learnTabs'
+import { nextIncompleteLesson, nextLessonAfter, pickedForYou, relatedLessonIds, resolveTab, tabSlugs, trackSlug } from './learnTabs'
 
 const profile = (children: boolean | null, loans: boolean | null) => ({
   monthly_income_band: null,
@@ -52,5 +52,28 @@ describe('learnTabs', () => {
     expect(pickedForYou(profile(true, null), ['trump-account-basics']).map((lesson) => lesson.id)).toEqual([
       'trump-account-children',
     ])
+  })
+
+  it('suggests the next incomplete lesson in the same track first', () => {
+    const current = lessons[0]
+    expect(nextLessonAfter(current, [current.id])?.id).toBe(lessons[1].id)
+    expect(nextLessonAfter(current, [current.id, lessons[1].id])?.id).toBe(lessons[2].id)
+  })
+
+  it('does not return the current lesson even if it is not marked complete', () => {
+    expect(nextLessonAfter(lessons[0], [])?.id).toBe(lessons[1].id)
+  })
+
+  it('falls back to the other track when the track is finished', () => {
+    const track = lessons[0].track
+    const finished = lessons.filter((lesson) => lesson.track === track).map((lesson) => lesson.id)
+    const result = nextLessonAfter(lessons[0], finished)
+    expect(result?.track).not.toBe(track)
+    expect(result?.id).toBe(lessons.find((lesson) => lesson.track !== track)?.id)
+  })
+
+  it('returns null when nothing is left', () => {
+    expect(nextLessonAfter(lessons[3], lessons.map((lesson) => lesson.id))).toBeNull()
+    expect(nextLessonAfter(lessons[3], lessons.filter((lesson) => lesson.id !== lessons[3].id).map((lesson) => lesson.id))).toBeNull()
   })
 })

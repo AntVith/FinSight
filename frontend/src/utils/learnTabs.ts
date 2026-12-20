@@ -21,6 +21,19 @@ export const nextIncompleteLesson = (
   pool: readonly Lesson[] = lessons,
 ): Lesson | null => pool.find((lesson) => !completedLessonIds.includes(lesson.id)) ?? null
 
+/**
+ * The lesson to suggest after finishing `current`: the next incomplete lesson in the same track in
+ * content order, else the first incomplete lesson of the other track, else null. `current` is never returned.
+ */
+export const nextLessonAfter = (
+  current: Lesson,
+  completedLessonIds: readonly string[],
+  pool: readonly Lesson[] = lessons,
+): Lesson | null => {
+  const open = pool.filter((lesson) => lesson.id !== current.id && !completedLessonIds.includes(lesson.id))
+  return open.find((lesson) => lesson.track === current.track) ?? open[0] ?? null
+}
+
 const CHILDREN_LESSON_IDS = ['trump-account-basics', 'trump-account-children']
 const STUDENT_LOAN_LESSON_IDS = ['deductions-vs-credits']
 
