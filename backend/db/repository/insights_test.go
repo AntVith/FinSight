@@ -65,7 +65,7 @@ func TestInsertInsightAppendsAndTrimsToTwelve(t *testing.T) {
 	}
 }
 
-func TestListInsightHistoryNewestFirstLatestPerMonthIsolatedAndLimited(t *testing.T) {
+func TestListInsightHistoryNewestFirstEveryRunIsolatedAndLimited(t *testing.T) {
 	testdb.Open(t)
 	ctx := context.Background()
 	userID, _ := createFakeUserWithItem(t, "history-a")
@@ -88,8 +88,8 @@ func TestListInsightHistoryNewestFirstLatestPerMonthIsolatedAndLimited(t *testin
 	for _, entry := range history {
 		got = append(got, entry.Summary)
 	}
-	want := []string{"december", "november late", "october"}
-	if len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+	want := []string{"december", "november late", "november early", "october"}
+	if len(got) != 4 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] || got[3] != want[3] {
 		t.Fatalf("history = %v, want %v", got, want)
 	}
 

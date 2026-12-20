@@ -83,6 +83,7 @@ func GenerateInsight(ctx context.Context, userID int, transactions []repository.
 
 func generate(ctx context.Context, deps runDeps, userID int, transactions []repository.Transaction) error {
 	if len(transactions) == 0 {
+		log.Printf("insight run: user=%d outcome=skipped reason=no transactions", userID)
 		return nil
 	}
 

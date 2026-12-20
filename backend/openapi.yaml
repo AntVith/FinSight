@@ -553,8 +553,8 @@ paths:
       tags: [insights]
       summary: List past insights
       description: |
-        Returns the caller's past insights, newest month first, keeping only
-        the latest insight per calendar month. The server retains the 12 most
+        Returns the caller's past insights, newest run first. Every stored run
+        is listed, including several in the same month. The server retains the 12 most
         recent insight runs per user. Out-of-range `limit` is rejected, not clamped.
       parameters:
         - name: limit
