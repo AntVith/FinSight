@@ -1,7 +1,7 @@
 # Spec: Learn and Budgets UI polish
 
 - Slug: learn-ui-polish
-- Status: draft
+- Status: draft (wording revised after product review, see "Review edits")
 - Mockups: `docs/specs/mockups/learn-ui-polish/` (`budgets-month-switcher.html`, `lesson-complete.html`, `lesson-header.html`, `page-header.html`)
 - Builds on: `docs/specs/financial-literacy-tab.md` (layout, banned patterns, ARIA, motion rules all still apply)
 
@@ -43,9 +43,10 @@ After "Check answers", the quiz area is replaced by a results block directly und
 - Per question: the prompt, the user's answer, a text tag ("Correct" with a check, or "Not quite"), and the explanation for correct answers. Never color alone.
 - Partial score (some wrong): "2 of 3 correct", wrong questions tagged "Not quite" in amber (not red) with the hint "Re-read the lesson text, then pick again" and the options inline; the correct answer is not revealed until the user gets it right (unchanged product rule: pass requires all correct). The button becomes "Check answers again", disabled until the changed question is answered. No XP until all correct.
 - Next actions on pass: primary "Next lesson: <title>" (next incomplete lesson in the same track, else the first incomplete lesson in content order, else none), outlined "Back to <track name>" to `/dashboard/learn?tab=<track>`, and a text button "Retake for practice (no XP)".
+- One next step at a time: while a results block is showing (any check on this page), the results actions are the only next-step actions. The end-of-body card ("Ready to check what you learned?" or "You finished this lesson") is hidden then, so "Next lesson" and "Back to <track>" never appear twice on screen. The header chip "Completed, N XP earned" and the filled "Done" step stay, because they describe status, not actions.
 - Last lesson (all 10 done): level card "You reached Money tree." and primary action "Back to You" instead of "Next lesson"; "Review a lesson" secondary. No pressure copy.
 - Level up: when the pass changes the level, a level card with the sprout icon and "You reached <level>." scales in once (0.5s, from 94%), only after a pass on this page, never on reload or re-render. Under `prefers-reduced-motion` it appears with no scale or fade. Copy: "Levels mark what you have learned. Nothing is lost if you pause."
-- Retake and already-completed lesson: opening a finished lesson shows a header chip "Completed, 10 XP earned" and the quiz in practice mode ("Retake this for practice. No extra XP."). A practice pass shows the same summary with "Practice only, no XP added", level bar unchanged, and the same next actions.
+- Retake and already-completed lesson: opening a finished lesson shows a header chip "Completed, 10 XP earned" and the quiz in practice mode ("Retake this for practice. No extra XP."). A practice pass shows the same summary with "Practice run, no XP added", level bar unchanged, and the same next actions.
 - Save failed: the existing amber alert with "Try again" stays; the XP chip, level bar, and "Next lesson" are hidden until the save succeeds (rollback behavior unchanged); "Back to <track>" stays.
 - Focus: on check, focus moves to the results summary (`tabindex=-1`, `role="status"`) and the page scrolls it into view.
 - The old standalone "Lesson completed" and "All correct" lines are removed.
@@ -57,7 +58,7 @@ After "Check answers", the quiz area is replaced by a results block directly und
 - One compact meta line: "Tax year 2026 · Last reviewed Dec 12, 2026 · Sources (2)" where Sources anchors to the Sources list at the end (kept). The disclaimer "General education, not tax or legal advice." becomes a small bordered note with an info icon, always visible, same words as today.
 - Progress through the lesson: a three-step indicator "1 Read, 2 Quiz, 3 Done", steps are anchor links; Read is current until the quiz is reached by the end-of-lesson action; Done fills after completion; all filled when already completed. No scroll-percentage and no timer.
 - Body: `max-w-prose` (about 65ch), 16px at 390 and 17px above, line height about 1.7. Calculators keep their width.
-- Next action: no sticky bar (dashboard mobile rule: no bottom bar). An end-of-body card "Ready to check what you learned?" with "Go to the quiz". After completion the same card shows "Next lesson".
+- Next action: no sticky bar (dashboard mobile rule: no bottom bar). An end-of-body card "Ready to check what you learned?" with "Go to the quiz". After completion, and before any results block shows, the same card shows "You finished this lesson" with "Next lesson" (or "Back to <track>" when none is left).
 
 ### 4. Remove the "Dashboard" label and the visible page title (`page-header.html`)
 - Delete the "Dashboard" paragraph (`Dashboard.tsx` about line 321) and make the page title visually hidden on every tab page: keep the single `h1` (with `pageHeadingRef` and `tabIndex={-1}`) but give it the Tailwind `sr-only` class. Its text stays the tab name (Overview, Transactions, Accounts, Budgets, Learn), so screen readers still get a page heading and the focus-on-navigation behavior still lands on a real heading. The Overview loading skeleton `h1` (about line 280) gets the same treatment.
@@ -90,12 +91,13 @@ Quiz results
 10. (V) Given the last incomplete lesson, no "Next lesson" renders; "Back to You" is the primary action and "You reached Money tree." shows once.
 11. (V) Given a pass that changes the level, the level card "You reached <level>." renders once, and does not render when the page is opened on an already-reached level or after the progress reloads.
 12. (V) Given `prefers-reduced-motion: reduce`, the level card and XP bar carry only `motion-safe:` animation classes (no unconditional transition or animation class) and appear immediately.
-13. (V) Given an already completed lesson, the header shows "Completed, 10 XP earned" and the quiz opens as "Practice quiz" with "Retake this for practice. No extra XP."; a practice pass shows "Practice only, no XP added" and no XP chip, and the level bar value is unchanged.
+13. (V) Given an already completed lesson, the header shows "Completed, 10 XP earned" and the quiz opens as "Practice quiz" with "Retake this for practice. No extra XP."; a practice pass shows "Practice run, no XP added" and no XP chip, and the level bar value is unchanged.
 14. (V) Given `completeLesson` fails, the amber alert with "Try again" shows, and the XP chip, level bar, and "Next lesson" do not render, while "Back to <track name>" does.
 15. (V) After "Check answers" focus is on the results summary element; it has `role="status"` and `tabindex="-1"`.
 16. (V) The old standalone lines "Lesson completed. You earned" and "All correct. Nice work." no longer appear anywhere.
 17. (M, P) Results blocks in the mockup states (pass, level up, partial, practice, save failed, last lesson) are screenshotted in light, dark, and 390; no horizontal scroll at 390; each action at least 44px tall; correct and not-quite states are distinguishable without color (text tag).
-18. (V) Copy check: no "streak", "lose", "miss", "hurry", "only", countdown or timer text, no em-dashes, sentence case.
+18. (V) Copy check: no "streak", "lose", "miss", "hurry", "only", countdown or timer text, no em-dashes, sentence case. The copy test has no named exceptions; the practice line is "Practice run, no XP added".
+18a. (V) While a results block is showing, there is exactly one "Next lesson" link and one "Back to <track name>" link on the page (the end-of-body card is hidden), and the header chip still reads "Completed, N XP earned" after a first pass.
 
 Lesson header
 19. (V) Given `/dashboard/learn/<id>`, the page has exactly one `h1`, its text is the lesson title, and it is visible (no `sr-only` class).
@@ -104,7 +106,7 @@ Lesson header
 22. (V) The header shows chips for track, XP, and "3 quiz questions"; a meta line with "Tax year 2026", "Last reviewed <date>" and "Sources (n)"; the disclaimer text "General education, not tax or legal advice." (existing freshness and disclaimer tests still pass). The Sources link targets the Sources list by id.
 23. (V) A step indicator named "Lesson progress" shows Read current for a new lesson, Done filled after completion, and all filled for an already completed lesson.
 24. (V) The body wrapper has a `max-w-prose` class; (P) at 1280 the measured line length is no more than 75 characters.
-25. (V) At the end of the body, "Go to the quiz" links to the quiz section id; after completion the same card shows "Next lesson".
+25. (V) At the end of the body, "Go to the quiz" links to the quiz section id; after completion, and while no results block shows, the same card shows "Next lesson".
 26. (M, P) Light, dark, and 390 screenshots of the header; text contrast at least 4.5:1, chip and note borders at least 3:1; focus ring visible on breadcrumb, steps, and end action.
 
 Page title and "Dashboard" label
@@ -117,6 +119,10 @@ Page title and "Dashboard" label
 General
 32. Repo checks pass (`npm run lint`, `npx tsc -b`, `npm test`, `npm run build`); coverage in touched files does not drop; no `fetch`, `axios.create`, `localStorage`, `console.log`, `any`, or new dependency; Tailwind only (inline `style` only for dynamic geometry such as bar width).
 
+## Review edits
+- Criterion 13 and item 2: "Practice only, no XP added" became "Practice run, no XP added", so it no longer contains the word banned by criterion 18. Criterion 18 now says the copy test has no named exceptions.
+- Item 2, item 3, criterion 25: the end-of-body card is hidden while a results block shows, so next actions are never duplicated. New criterion 18a tests it.
+
 ## How to verify visually
 Run the app with mocked `/api`, screenshot at 1280 and 390 in light and dark: Budgets (earlier month and latest month, Previous focused), each lesson-results state in `lesson-complete.html`, a lesson header for each track, and the five dashboard tabs. Attach to the PR. A change with no dark and no 390 screenshots is not ready for review.
 
@@ -126,10 +132,9 @@ Run the app with mocked `/api`, screenshot at 1280 and 390 in light and dark: Bu
 - A visually hidden h1 takes focus with no visible ring. This is the existing behavior (`outline-none`, programmatic focus only) and is acceptable because focus is set by navigation, not by tabbing; flagged so QA does not report it as missing focus styling.
 - `aria-disabled` on Next needs its click handler to ignore activation, or the month will move past the latest.
 - Revealing wrong-answer detail: showing explanations only for correct answers keeps the quiz honest but may frustrate; see open questions.
-- Removing the visible title makes the sub-nav the only visible location cue. On mobile the sub-nav is the Menu control; confirm the current page name is visible there (see open questions).
+- Removing the visible title makes the sub-nav the only visible location cue. On mobile the sub-nav is the Menu control; confirm the current page name is visible there (see open questions). Screenshots show the current tab name beside "Update data" at 390, so this is resolved in practice.
 
 ## Open questions
 - Should a wrong answer ever reveal the correct answer (for example after a second miss)? Proposed: no, keep today's rule (explanation only once correct).
 - Should "Next lesson" prefer the same track first (proposed) or strict content order across tracks?
-- On mobile, is the current tab name visible in the Menu control or header? If not, removing the title leaves no visible cue at 390. Needs a `researcher` look at `DashboardSubNav` and `MobileNavSheet` (the 390 mockup assumes it shows the current tab).
-- Engineering detail for `researcher`: how `pageHeadingRef` and the `focusHeading` location state in `Dashboard.tsx` (about lines 88 to 132) should work when the lesson view owns the h1.
+- Engineering detail for `researcher`: how `pageHeadingRef` and the `focusHeading` location state in `Dashboard.tsx` (about lines 88 to 132) should work when the lesson view owns the h1. Built; QA to confirm criterion 30.
