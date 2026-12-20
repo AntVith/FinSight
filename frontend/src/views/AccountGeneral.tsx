@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 
 import { useProfile } from '../hooks/useProfile'
 import {
@@ -85,6 +85,15 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
   }
 
   const disabled = isReadOnly || isSaving
+  // Compare as the payload does (trimmed names, bare phone digits) so whitespace-only edits are not "changes".
+  const isDirty =
+    firstName.trim() !== profile.first_name ||
+    lastName.trim() !== profile.last_name ||
+    phoneInput.replace(/\D/g, '') !== phoneDigitsOf(profile.phone)
+  const editField = (setter: (value: string) => void) => (event: ChangeEvent<HTMLInputElement>) => {
+    setter(event.target.value)
+    setSaveMessage(null)
+  }
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="mt-4 max-w-md space-y-4">
@@ -104,7 +113,7 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
           autoComplete="given-name"
           value={firstName}
           disabled={disabled}
-          onChange={(event) => setFirstName(event.target.value)}
+          onChange={editField(setFirstName)}
           className={INPUT_CLASS}
         />
         {fieldErrors.first_name && <span role="alert" className={ERROR_CLASS}>{fieldErrors.first_name}</span>}
@@ -119,7 +128,7 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
           autoComplete="family-name"
           value={lastName}
           disabled={disabled}
-          onChange={(event) => setLastName(event.target.value)}
+          onChange={editField(setLastName)}
           className={INPUT_CLASS}
         />
         {fieldErrors.last_name && <span role="alert" className={ERROR_CLASS}>{fieldErrors.last_name}</span>}
@@ -134,7 +143,7 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
           autoComplete="tel-national"
           value={phoneInput}
           disabled={disabled}
-          onChange={(event) => setPhoneInput(event.target.value)}
+          onChange={editField(setPhoneInput)}
           className={INPUT_CLASS}
         />
         <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
@@ -146,7 +155,7 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
         <span className={LABEL_CLASS}>Age bracket</span>
         <p className="text-sm text-gray-700 dark:text-gray-300">{profile.age_bracket ?? 'Not set'}</p>
       </div>
-      {isReadOnly && <p className="text-sm text-gray-600 dark:text-gray-400">The demo account is read-only.</p>}
+      {isReadOnly && <p className="text-sm text-gray-600 dark:text-gray-400">The demo account is read-only, so these details cannot be changed.</p>}
       {saveMessage && (
         <p
           role={saveMessage.kind === 'error' ? 'alert' : 'status'}
@@ -155,13 +164,15 @@ const GeneralForm = ({ profile, isReadOnly, onSave }: FormProps) => {
           {saveMessage.text}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={disabled}
-        className="min-h-11 md:min-h-9 px-5 rounded-xl bg-brand-600 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 dark:focus-visible:ring-brand-300"
-      >
-        {isSaving ? 'Saving…' : 'Save changes'}
-      </button>
+      {!isReadOnly && (
+        <button
+          type="submit"
+          disabled={isSaving || !isDirty}
+          className="min-h-11 md:min-h-9 px-5 rounded-xl bg-brand-600 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50 disabled:hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 dark:focus-visible:ring-brand-300"
+        >
+          {isSaving ? 'Saving…' : 'Save changes'}
+        </button>
+      )}
     </form>
   )
 }
