@@ -45,7 +45,7 @@ const BadgesSection = () => {
   const earned = new Set(deriveBadges(completedLessonIds).map((badge) => badge.id))
   const all = [
     { id: 'first_lesson', name: 'First lesson' },
-    { id: 'track_finished', name: 'Track finished' },
+    { id: 'track_finished', name: 'Stage finished' },
   ] as const
   return (
     <section aria-label="Badges" className="space-y-2">

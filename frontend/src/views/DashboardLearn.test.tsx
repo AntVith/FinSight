@@ -192,7 +192,7 @@ describe('DashboardLearn', () => {
       expect(screen.getByText(/10 XP to Seedling/)).toBeInTheDocument()
       const bar = screen.getByRole('progressbar', { name: 'Level progress' })
       expect(bar).toHaveAttribute('aria-valuenow', '10')
-      expect(bar).toHaveAttribute('aria-valuemax', '135')
+      expect(bar).toHaveAttribute('aria-valuemax', '380')
       expect(bar).toHaveAttribute('aria-valuetext', '10 XP, 10 XP to Seedling')
     })
 
@@ -214,7 +214,7 @@ describe('DashboardLearn', () => {
       const badges = within(screen.getByRole('region', { name: 'Badges' }))
       expect(badges.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
         'First lesson, earned',
-        'Track finished, not yet earned',
+        'Stage finished, not yet earned',
       ])
       expect(screen.queryByText(/first try/i)).not.toBeInTheDocument()
     })
@@ -270,7 +270,7 @@ describe('DashboardLearn', () => {
       expect(hero.queryByRole('link', { name: /Continue|Start first lesson/ })).not.toBeInTheDocument()
       expect(hero.getByText('You finished every lesson')).toBeInTheDocument()
       expect(hero.getByRole('heading', { name: 'Money tree' })).toBeInTheDocument()
-      expect(hero.getByText(/Top level reached/)).toBeInTheDocument()
+      expect(hero.getByText(/65 XP to Grove/)).toBeInTheDocument()
     })
 
     it('shows a retryable error without blocking the tabs and keeps lessons reachable', async () => {
@@ -345,7 +345,7 @@ describe('DashboardLearn', () => {
 
     it('shows a calm finished note when the track is done', () => {
       renderLearn({ completedLessonIds: moneyLessons.map((lesson) => lesson.id) }, '/dashboard/learn?tab=money-foundations')
-      expect(within(screen.getByRole('tabpanel')).getByText(/Track finished/)).toBeInTheDocument()
+      expect(within(screen.getByRole('tabpanel')).getByText(/Stage finished/)).toBeInTheDocument()
       expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
     })
   })

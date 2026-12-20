@@ -1,14 +1,14 @@
 import { lessons } from '../content'
 
 export interface LearnLevel {
-  id: 'sprout' | 'seedling' | 'sapling' | 'young_tree' | 'money_tree'
+  id: 'sprout' | 'seedling' | 'sapling' | 'young_tree' | 'money_tree' | 'grove' | 'orchard' | 'forest'
   name: string
   minXp: number
 }
 
 /**
- * Thresholds sit against a 150 XP catalog: Money tree needs 135, so a learner
- * must finish most of the 10 lessons (all but one of the smaller ones).
+ * The first five thresholds are unchanged so nobody is demoted when stages are added (Money tree
+ * stays at 135). Grove, Orchard and Forest extend the ladder against the larger catalog.
  */
 export const LEVELS: readonly LearnLevel[] = [
   { id: 'sprout', name: 'Sprout', minXp: 0 },
@@ -16,6 +16,9 @@ export const LEVELS: readonly LearnLevel[] = [
   { id: 'sapling', name: 'Sapling', minXp: 60 },
   { id: 'young_tree', name: 'Young tree', minXp: 105 },
   { id: 'money_tree', name: 'Money tree', minXp: 135 },
+  { id: 'grove', name: 'Grove', minXp: 215 },
+  { id: 'orchard', name: 'Orchard', minXp: 300 },
+  { id: 'forest', name: 'Forest', minXp: 380 },
 ]
 
 /** Sums XP of completed lessons found in the catalog; unknown or repeated ids add nothing. */
@@ -61,6 +64,6 @@ export const deriveBadges = (completedLessonIds: readonly string[]): LearnBadge[
   const finishedTrack = [...trackIds].some((trackId) =>
     lessons.filter((lesson) => lesson.track === trackId).every((lesson) => completed.has(lesson.id)),
   )
-  if (finishedTrack) badges.push({ id: 'track_finished', name: 'Track finished' })
+  if (finishedTrack) badges.push({ id: 'track_finished', name: 'Stage finished' })
   return badges
 }

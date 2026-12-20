@@ -67,7 +67,7 @@ describe('LearnTrackTab', () => {
 
   it('shows the finished note and no Continue when every lesson is done', () => {
     renderTab({ completedLessonIds: trackLessons.map((lesson) => lesson.id) })
-    expect(screen.getByText(/Track finished/)).toBeInTheDocument()
+    expect(screen.getByText(/Stage finished/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Continue' })).not.toBeInTheDocument()
     expect(screen.queryByText('Up next')).not.toBeInTheDocument()
   })

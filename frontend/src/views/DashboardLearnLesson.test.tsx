@@ -38,7 +38,7 @@ const answer = async (user: ReturnType<typeof userEvent.setup>, wrongIndexes: nu
 describe('DashboardLearnLesson', () => {
   it('shows the stamp, disclaimer and source link', () => {
     renderLesson(lesson.id)
-    expect(screen.getByText(`Tax year ${lesson.taxYear}`, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(`Last reviewed ${lesson.lastReviewed}`, { exact: false })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: `Sources (${lesson.sources.length})` })).toHaveAttribute('href', '#sources')
     expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: lesson.sources[0].label })).toHaveAttribute('href', lesson.sources[0].url)

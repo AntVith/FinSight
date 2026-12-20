@@ -25,15 +25,25 @@ describe('levelForXp', () => {
     [105, 'Young tree'],
     [134, 'Young tree'],
     [135, 'Money tree'],
+    [150, 'Money tree'],
+    [214, 'Money tree'],
+    [215, 'Grove'],
+    [299, 'Grove'],
+    [300, 'Orchard'],
+    [379, 'Orchard'],
+    [380, 'Forest'],
+    [1000, 'Forest'],
   ])('maps %i XP to %s', (xp, name) => {
     expect(levelForXp(xp).level.name).toBe(name)
   })
 
-  it('reaches Money tree only with most of the catalog', () => {
-    const total = deriveXp(lessons.map((lesson) => lesson.id))
-    expect(levelForXp(total).level.id).toBe('money_tree')
-    expect(LEVELS[4].minXp).toBeGreaterThan(total / 2)
-    expect(LEVELS[4].minXp).toBeLessThanOrEqual(total)
+  it('keeps the first five thresholds and strictly increases them', () => {
+    expect(LEVELS.map((level) => level.minXp)).toEqual([0, 20, 60, 105, 135, 215, 300, 380])
+    LEVELS.slice(1).forEach((level, index) => expect(level.minXp).toBeGreaterThan(LEVELS[index].minXp))
+  })
+
+  it('never demotes a learner at the full pre-stage catalog total of 150 XP', () => {
+    expect(levelForXp(150).level.id).toBe('money_tree')
   })
 
   it('reports progress toward the next level', () => {
@@ -55,7 +65,7 @@ describe('deriveBadges', () => {
     expect(deriveBadges([lessons[0].id]).map((badge) => badge.id)).toEqual(['first_lesson'])
   })
 
-  it('awards track finished when every lesson in a track is complete', () => {
+  it('awards stage finished when every lesson in a stage is complete', () => {
     const trackLessons = lessons.filter((lesson) => lesson.track === tracks[0].id).map((l) => l.id)
     expect(deriveBadges(trackLessons).map((badge) => badge.id)).toContain('track_finished')
   })

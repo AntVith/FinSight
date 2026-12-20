@@ -66,7 +66,7 @@ export const LearnTrackTab = ({ track }: Props) => {
               </div>
             ) : (
               <p className="text-sm text-brand-800 dark:text-brand-300">
-                Track finished. Every lesson stays open if you want to revisit it.
+                Stage finished. Every lesson stays open if you want to revisit it.
               </p>
             )}
           </>
