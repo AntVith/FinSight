@@ -120,8 +120,21 @@ func TestProfileFlowAgainstTheDatabase(t *testing.T) {
 	if skips := storedUser(t, secondID).ProfilePromptSkipCount; skips != 2 {
 		t.Fatalf("skip count must cap at 2, got %d", skips)
 	}
+	details := call(first, http.MethodPut, `{"first_name":" Grace ","last_name":"Hopper","phone":"212-555-0188","marketing_consent":true}`)
+	if user := storedUser(t, firstID); details["first_name"] != "Grace" || user.FirstName != "Grace" || user.LastName != "Hopper" ||
+		user.PhoneE164 != "+12125550188" || !user.MarketingConsent || user.EmploymentStatus != "retired" {
+		t.Fatalf("account details round trip: %v %+v", details, user)
+	}
+	call(first, http.MethodPut, `{"phone":""}`)
+	if storedUser(t, firstID).PhoneE164 != "" {
+		t.Fatal("an empty phone must clear the stored number")
+	}
+	withdrawn := call(first, http.MethodPut, `{"age_consent_personalization":false}`)
+	if user := storedUser(t, firstID); withdrawn["employment_status"] != nil || user.EmploymentStatus != "" || len(user.FinancialGoals) != 0 {
+		t.Fatalf("withdrawing consent must clear answers: %v %+v", withdrawn, user)
+	}
 	// The second user's data and the first user's answers stay separate.
-	if user := storedUser(t, firstID); user.EmploymentStatus != "retired" || user.ProfilePromptSkipCount != 0 {
+	if user := storedUser(t, firstID); user.EmploymentStatus != "" || user.FirstName != "Grace" || user.ProfilePromptSkipCount != 0 {
 		t.Fatalf("first user changed by the second user's calls: %+v", user)
 	}
 	if body := call(second, http.MethodGet, ""); body["email"] != second.email || body["phone"] != nil {

@@ -225,10 +225,14 @@ type ProfileState struct {
 	IncomeRange               string
 	ReferralSource            string
 	FinancialGoals            []string
+	FirstName                 string
+	LastName                  string
+	PhoneE164                 string
+	MarketingConsent          bool
 }
 
-// SaveProfileState writes consent and all profile answers in one statement. Empty values
-// are stored as NULL, so callers pass the merged final state.
+// SaveProfileState writes consent, account details and all profile answers in one
+// statement. Empty values are stored as NULL, so callers pass the merged final state.
 func SaveProfileState(ctx context.Context, userID int, state ProfileState) error {
 	if _, err := db.DB.ExecContext(ctx, `
 		UPDATE finsight.users
@@ -237,10 +241,15 @@ func SaveProfileState(ctx context.Context, userID int, state ProfileState) error
 		    income_range = NULLIF($4, ''),
 		    referral_source = NULLIF($5, ''),
 		    financial_goals = $6,
+		    first_name = NULLIF(trim($7), ''),
+		    last_name = NULLIF(trim($8), ''),
+		    phone_e164 = NULLIF($9, ''),
+		    marketing_consent = $10,
 		    updated_at = NOW()
 		WHERE id = $1
 	`, userID, state.AgeConsentPersonalization, state.EmploymentStatus, state.IncomeRange,
-		state.ReferralSource, pq.Array(state.FinancialGoals)); err != nil {
+		state.ReferralSource, pq.Array(state.FinancialGoals),
+		state.FirstName, state.LastName, state.PhoneE164, state.MarketingConsent); err != nil {
 		return fmt.Errorf("repository: save profile state: %w", err)
 	}
 	return nil
