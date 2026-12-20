@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { Lesson, QuizQuestion } from '../../types'
 import { FOCUS_RING } from '../../utils/focusRing'
@@ -19,6 +19,8 @@ interface Props {
   trackName: string
   trackPath: string
   youPath: string
+  /** Lets the page hide its own next-step card while the results block shows the same actions. */
+  onResultsVisibleChange: (visible: boolean) => void
 }
 
 /** LessonQuiz checks all answers at once, calls onPassed when every answer is right, and shows the results. */
@@ -35,6 +37,7 @@ export const LessonQuiz = ({
   trackName,
   trackPath,
   youPath,
+  onResultsVisibleChange,
 }: Props) => {
   // Snapshot at mount so passing a graded quiz does not flip it into practice mode mid-read; a retake switches it on.
   const [practice, setPractice] = useState(practiceOnOpen)
@@ -46,6 +49,12 @@ export const LessonQuiz = ({
   const allAnswered = selections.every((selection) => selection !== null)
   const allCorrect = questions.every((question, index) => selections[index] === question.correctIndex)
   const passedAlready = checkedSelections !== null && questions.every((question, index) => checkedSelections[index] === question.correctIndex)
+
+  const resultsVisible = checkedSelections !== null
+  useEffect(() => {
+    onResultsVisibleChange(resultsVisible)
+    return () => onResultsVisibleChange(false)
+  }, [resultsVisible, onResultsVisibleChange])
 
   const select = (questionIndex: number, optionIndex: number) => {
     setChangedSinceCheck(true)
@@ -88,7 +97,7 @@ export const LessonQuiz = ({
   }
 
   return (
-    <section aria-label="Quiz" className="space-y-5">
+    <section aria-label="Quiz" className="max-w-prose space-y-5">
       <h2 id={checkedSelections === null ? 'done' : undefined} className="text-lg font-semibold text-slate-900 dark:text-white">
         {practice ? 'Practice quiz' : 'Quick quiz'}
       </h2>

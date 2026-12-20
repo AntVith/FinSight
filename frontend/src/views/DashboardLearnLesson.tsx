@@ -24,6 +24,7 @@ export const DashboardLearnLesson = () => {
   const levelAtOpen = useRef<string | null>(null)
   // Tied to a lesson id so a celebration from one lesson never shows on the next one.
   const [reachedLevel, setReachedLevel] = useState<{ lessonId: string | undefined; name: string } | null>(null)
+  const [resultsShowing, setResultsShowing] = useState(false)
   const [passedLessonId, setPassedLessonId] = useState<string | null>(null)
 
   // Celebrate a level change once, only after a pass on this page; later reloads of progress stay quiet.
@@ -92,6 +93,7 @@ export const DashboardLearnLesson = () => {
 
       {calculator && <CalculatorPanel kind={calculator} incomeBand={profile.monthly_income_band} />}
 
+      {!resultsShowing && (
       <div className="flex max-w-prose flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white p-4 dark:border-gray-600 dark:bg-gray-900">
         <div>
           <p className="font-semibold text-slate-900 dark:text-white">
@@ -118,6 +120,7 @@ export const DashboardLearnLesson = () => {
           </a>
         )}
       </div>
+      )}
 
       <div id="quiz" className="scroll-mt-4">
         {status !== 'loading' && (
@@ -138,6 +141,7 @@ export const DashboardLearnLesson = () => {
             trackName={trackName}
             trackPath={trackPath}
             youPath={learnTabPath(YOU_TAB)}
+            onResultsVisibleChange={setResultsShowing}
           />
         )}
       </div>

@@ -28,6 +28,7 @@ const renderQuiz = (overrides: Partial<QuizProps> = {}) => {
     trackName: 'Money foundations',
     trackPath: '/dashboard/learn?tab=money-foundations',
     youPath: '/dashboard/learn?tab=you',
+    onResultsVisibleChange: vi.fn(),
     ...overrides,
   }
   render(
@@ -130,7 +131,7 @@ describe('LessonQuiz', () => {
     await user.click(screen.getByLabelText('D'))
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
     expect(props.onPassed).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Practice only, no XP added.')
+    expect(screen.getByRole('status')).toHaveTextContent('Practice run, no XP added.')
     expect(screen.queryByText('+10 XP')).not.toBeInTheDocument()
   })
 
@@ -144,7 +145,7 @@ describe('LessonQuiz', () => {
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
     expect(props.onPassed).not.toHaveBeenCalled()
     expect(screen.getByRole('status')).toHaveTextContent('Nice review')
-    expect(screen.getByRole('status')).toHaveTextContent('Practice only, no XP added.')
+    expect(screen.getByRole('status')).toHaveTextContent('Practice run, no XP added.')
     expect(screen.queryByText(/\+\d+ XP/)).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Level progress: 0 of 40 XP to Sapling' })).toBeInTheDocument()
   })
@@ -210,19 +211,25 @@ describe('LessonQuiz', () => {
     expect(text).not.toMatch(/\bonly\b/i)
   })
 
-  // Spec criterion 13 mandates "Practice only, no XP added" while criterion 18 bans "only".
-  // This is the single named exception; every other use of the word stays banned.
-  it('allows only the mandated practice phrase to contain the word only', async () => {
+  it('says Practice run, no XP added after a practice pass', async () => {
     const user = userEvent.setup()
     renderQuiz({ practice: true })
     await user.click(screen.getByLabelText('A'))
     await user.click(screen.getByLabelText('D'))
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
-    const PRACTICE_PHRASE = 'Practice only, no XP added'
-    const text = (document.body.textContent ?? '').replace(PRACTICE_PHRASE, '')
-    expect(document.body.textContent).toContain(PRACTICE_PHRASE)
-    expect(text).not.toMatch(/\bonly\b/i)
-    expect(text).not.toMatch(/streak|lose|miss|hurry|countdown|timer|—/i)
+    expect(screen.getByRole('status')).toHaveTextContent('Practice run, no XP added.')
+    expect(document.body.textContent).not.toMatch(/\bonly\b/i)
+  })
+
+  it('reports when results are visible and hidden again after a retake', async () => {
+    const user = userEvent.setup()
+    const props = renderQuiz()
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    expect(props.onResultsVisibleChange).toHaveBeenLastCalledWith(true)
+    await user.click(screen.getByRole('button', { name: 'Retake for practice (no XP)' }))
+    expect(props.onResultsVisibleChange).toHaveBeenLastCalledWith(false)
   })
 
   it('removes the old All correct line', async () => {

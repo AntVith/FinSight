@@ -68,7 +68,7 @@ describe('DashboardLearnLesson', () => {
       await user.click(radios[question.correctIndex])
     }
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Practice only, no XP added.')
+    expect(screen.getByRole('status')).toHaveTextContent('Practice run, no XP added.')
     expect(value.completeLesson).not.toHaveBeenCalled()
   })
 
@@ -247,5 +247,31 @@ describe('DashboardLearnLesson', () => {
     renderLesson(lesson.id, { completedLessonIds: lessons.map((candidate) => candidate.id) })
     expect(screen.queryByRole('link', { name: 'Next lesson' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Back to Money foundations' }).length).toBeGreaterThan(0)
+  })
+
+  it('shows each next action exactly once while results show, and keeps the completed chip', async () => {
+    const user = userEvent.setup()
+    const view = (value: LearnContextValue) => (
+      <MemoryRouter initialEntries={[`/dashboard/learn/${lesson.id}`]}>
+        <LearnContext.Provider value={value}>
+          <Routes>
+            <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
+          </Routes>
+        </LearnContext.Provider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(view(makeLearnValue()))
+    await answer(user)
+    rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: lesson.xp, levelProgress: levelForXp(lesson.xp) })))
+    expect(screen.getAllByRole('link', { name: /^Next lesson/ })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: 'Back to Money foundations' })).toHaveLength(1)
+    expect(screen.getByText(`Completed, ${lesson.xp} XP earned`)).toBeInTheDocument()
+    expect(screen.queryByText('You finished this lesson')).not.toBeInTheDocument()
+  })
+
+  it('brings the end card back when results are not showing', () => {
+    renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
+    expect(screen.getByText('You finished this lesson')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Next lesson/ })).toHaveLength(1)
   })
 })
