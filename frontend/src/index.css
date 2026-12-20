@@ -25,6 +25,16 @@
   --color-status-over-ink: #b91c1c;
   --color-status-over-bar: #dc2626;
   --color-status-over-tint: #fff5f5;
+  --animate-level-pop: level-pop 0.5s ease-out;
+
+  @keyframes level-pop {
+    from {
+      transform: scale(0.5);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
 }
 
 @utility surface-card {

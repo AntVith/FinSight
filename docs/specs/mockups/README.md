@@ -24,6 +24,12 @@ Accent color: Lagoon teal, locked by the human. Every mockup uses CSS custom pro
 - `mobile.html`: two 390 phones with working tab strips (You default, and a track tab), 56px tall touch targets.
 - `states.html`: new user, loading, load error and failed save, all complete (Money tree).
 
+## learn-ui-overhaul/ (spec: `docs/specs/learn-ui-overhaul.md`)
+- `directions.html`: desktop 1280, direction B (Path): You tab and track tabs, dark toggle.
+- `lesson.html`: lesson reading and live quiz states (reading, partial, one wrong, passed, new level, practice, save error); dark toggle.
+- `mobile.html`: three 390 frames in direction B (You, track, lesson with quiz).
+- `states.html`: new user, loading, load error, save error, all finished, lesson not found, track finished.
+
 ## How to verify visually
 Open the files above directly in a browser; no server is needed.
 - Landing at 1280: `landing.html`, scroll from the top and check the numbered subhead, the four-group flow visual and its caption, and the product shot. At 390: `landing-mobile.html` (open the Menu sheet, check the 2 by 2 account grid).
