@@ -1,43 +1,42 @@
 import { LEARN_DISCLAIMER } from '../../content'
 import { useLearn } from '../../context/LearnContext'
-import { LEVELS, deriveBadges } from '../../utils/learnLevels'
+import { deriveBadges } from '../../utils/learnLevels'
 import { nextIncompleteLesson, pickedForYou } from '../../utils/learnTabs'
 import { AboutYouCtas } from '../AboutYouCtas/AboutYouCtas'
 import { LearnContinueButton } from '../LearnContinueButton/LearnContinueButton'
 import { LearnLessonCard } from '../LearnLessonCard/LearnLessonCard'
 import { LevelIcon } from '../LevelIcon/LevelIcon'
+import { LevelJourneyBar } from '../LevelJourneyBar/LevelJourneyBar'
 import { YourNumbersPanel } from '../YourNumbersPanel/YourNumbersPanel'
 
-const CARD = 'rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900'
+const CARD = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gray-900'
 
-const ResumeCard = () => {
+// Resume or finished panel; a plain block inside the hero, never its own region.
+const ResumePanel = () => {
   const { completedLessonIds } = useLearn()
   const next = nextIncompleteLesson(completedLessonIds)
   if (!next) {
     return (
-      <section aria-label="Learning complete" className={CARD}>
-        <h2 className="font-semibold text-slate-900 dark:text-white">You finished every lesson</h2>
+      <div className="rounded-md border border-slate-200 p-4 dark:border-white/10">
+        <h3 className="font-semibold text-slate-900 dark:text-white">You finished every lesson</h3>
         <p className="text-sm text-slate-600 dark:text-gray-400">
           Every lesson stays open whenever you want to revisit one.
         </p>
-      </section>
+      </div>
     )
   }
   const buttonLabel = completedLessonIds.length === 0 ? 'Start first lesson' : 'Continue'
   return (
-    <section
-      aria-label="Pick up where you left off"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-brand-200 bg-brand-50 p-4 dark:border-brand-400/30 dark:bg-brand-400/10"
-    >
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-brand-200 bg-brand-50 p-4 dark:border-brand-400/30 dark:bg-brand-400/10">
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm text-slate-600 dark:text-gray-400">Pick up where you left off</h2>
-        <p className="font-medium text-slate-900 dark:text-white">{next.title}</p>
+        <h3 className="text-sm text-slate-600 dark:text-gray-400">Pick up where you left off</h3>
+        <p className="font-medium text-slate-900 [overflow-wrap:anywhere] dark:text-white">{next.title}</p>
         <p className="text-sm text-slate-600 dark:text-gray-400">
           {next.xp} XP, {next.quiz.length} quiz questions
         </p>
       </div>
       <LearnContinueButton to={`/dashboard/learn/${next.id}`} label={buttonLabel} />
-    </section>
+    </div>
   )
 }
 
@@ -72,55 +71,24 @@ const BadgesSection = () => {
 
 const LevelCard = () => {
   const { levelProgress } = useLearn()
-  const { level, next, xp, fractionToNext } = levelProgress
-  const percent = Math.round(fractionToNext * 100)
+  const { level, next, xp } = levelProgress
   return (
     <section aria-label="Your level" className={`${CARD} space-y-4`}>
       <div className="flex items-center gap-4">
         <LevelIcon levelId={level.id} size={96} />
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">{level.name}</h2>
-          <p className="text-slate-700 dark:text-gray-300">
-            {xp} XP{next ? `. ${next.minXp - xp} XP to ${next.name}.` : '. Top level reached.'}
+          <p className="text-slate-700 [overflow-wrap:anywhere] dark:text-gray-300">
+            {xp.toLocaleString()} XP{next ? `. ${(next.minXp - xp).toLocaleString()} XP to ${next.name}.` : '. Top level reached.'}
           </p>
-          <div
-            role="progressbar"
-            aria-label="Progress to next level"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            className="mt-2 h-2.5 w-full rounded-full bg-slate-200 dark:bg-gray-800"
-          >
-            <div
-              className="h-2.5 rounded-full bg-brand-500 motion-safe:transition-[width] motion-safe:duration-500"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
         </div>
       </div>
-      <ol aria-label="Level ladder" className="flex justify-between gap-1">
-        {LEVELS.map((step) => {
-          const reached = xp >= step.minXp
-          const current = step.id === level.id
-          return (
-            <li
-              key={step.id}
-              aria-current={current ? 'step' : undefined}
-              className={`flex-1 text-center text-xs ${current ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-gray-400'}`}
-            >
-              <span aria-hidden="true" className={`mx-auto mb-1 grid h-10 w-10 place-items-center rounded-full ${reached ? 'bg-brand-50 dark:bg-brand-400/10' : 'opacity-50'} ${current ? 'ring-2 ring-brand-500' : ''}`}>
-                <LevelIcon levelId={step.id} size={28} />
-              </span>
-              <span className="block">{step.name}</span>
-              <span className="block">{step.minXp} XP</span>
-            </li>
-          )
-        })}
-      </ol>
+      <LevelJourneyBar xp={xp} />
       <p className="text-sm text-slate-600 dark:text-gray-400">
         XP comes only from finishing lessons and quizzes, never from spending or linking accounts.
       </p>
       <BadgesSection />
+      <ResumePanel />
     </section>
   )
 }
@@ -143,42 +111,69 @@ const PickedForYou = () => {
   )
 }
 
-/** LearnYouTab holds the personal side of Learn: resume, level, badges, answers, picks and numbers. */
+const WARNING_ICON = (
+  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mt-0.5 h-5 w-5 shrink-0">
+    <path
+      fillRule="evenodd"
+      d="M8.5 3.4a1.7 1.7 0 0 1 3 0l6 10.6A1.7 1.7 0 0 1 16 16.5H4A1.7 1.7 0 0 1 2.5 14L8.5 3.4ZM10 7a.8.8 0 0 0-.8.8v3a.8.8 0 0 0 1.6 0v-3A.8.8 0 0 0 10 7Zm0 6.4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"
+      clipRule="evenodd"
+    />
+  </svg>
+)
+
+const ALERT = 'flex gap-2 rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200'
+
+const LoadingSkeleton = () => (
+  <div role="status" className="space-y-5">
+    <div className={`${CARD} space-y-4`}>
+      <div className="flex items-center gap-4">
+        <div className="h-24 w-24 rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+        <div className="flex-1 space-y-2">
+          <div className="h-7 w-32 rounded bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+          <div className="h-5 w-48 max-w-full rounded bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+        </div>
+      </div>
+      <div className="h-[30px] rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+    </div>
+    <p className="text-sm text-slate-600 dark:text-gray-400">Loading your progress…</p>
+  </div>
+)
+
+/** LearnYouTab holds the personal side of Learn: one level hero, then answers, picks and numbers. */
 export const LearnYouTab = () => {
   const { status, reload, saveError } = useLearn()
 
   if (status === 'loading') {
-    return <p role="status">Loading your progress…</p>
+    return <LoadingSkeleton />
   }
 
   return (
     <div className="space-y-5">
       {status === 'error' && (
-        <div role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
-          We could not load your saved progress. You can still read every lesson.{' '}
-          <button type="button" onClick={reload} className="underline">
-            Try again
-          </button>
+        <div role="alert" className={ALERT}>
+          {WARNING_ICON}
+          <p>
+            We could not load your saved progress. You can still read every lesson.{' '}
+            <button type="button" onClick={reload} className="min-h-[44px] underline">
+              Try again
+            </button>
+          </p>
         </div>
       )}
       {saveError && (
-        <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
-          {saveError}
-        </p>
-      )}
-      <ResumeCard />
-      {/* DOM order is the phone order; columns are placed explicitly from lg up. */}
-      <div className="grid items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        <div className="lg:col-start-1 lg:row-start-1">
-          <LevelCard />
+        <div role="alert" className={ALERT}>
+          {WARNING_ICON}
+          <p>{saveError}</p>
         </div>
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 space-y-5">
+      )}
+      <LevelCard />
+      {/* DOM order is the phone order; two columns from 50rem. */}
+      <div className="grid items-start gap-5 min-[50rem]:grid-cols-2">
+        <div className="space-y-5">
           <AboutYouCtas />
           <PickedForYou />
         </div>
-        <div className="lg:col-start-1 lg:row-start-2">
-          <YourNumbersPanel />
-        </div>
+        <YourNumbersPanel />
       </div>
       <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
     </div>

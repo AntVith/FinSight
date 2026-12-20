@@ -123,6 +123,7 @@ describe('DashboardLearn', () => {
       renderLearn({ status: 'loading' })
       expect(tab(/^Money foundations/)).not.toHaveTextContent('completed')
       expect(screen.getByRole('status')).toHaveTextContent('Loading your progress')
+      expect(screen.queryByRole('region', { name: 'Your level' })).not.toBeInTheDocument()
     })
   })
 
@@ -157,29 +158,43 @@ describe('DashboardLearn', () => {
       positions.slice(1).forEach((section, index) => {
         expect(positions[index].compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       })
-      expect(screen.getByRole('img', { name: 'Sprout' })).toBeInTheDocument()
+      expect(screen.getAllByRole('img', { name: 'Sprout' }).length).toBeGreaterThan(0)
     })
 
-    it('nests Badges in the level card and gives About you and Picked for you card borders', () => {
-      renderLearn({ profile: { monthly_income_band: null, has_children: true, has_student_loans: null } })
-      expect(screen.getByRole('region', { name: 'Your level' })).toContainElement(screen.getByRole('region', { name: 'Badges' }))
-      expect(screen.getByRole('region', { name: 'About you' })).toHaveClass('rounded-lg', 'border')
-      expect(screen.getByRole('region', { name: 'Picked for you' })).toHaveClass('rounded-lg', 'border')
+    it('puts badges and the resume panel inside the single level hero', () => {
+      renderLearn({ completedLessonIds: [lessons[0].id], xp: 10, levelProgress: levelForXp(10), profile: { monthly_income_band: null, has_children: true, has_student_loans: null } })
+      const hero = screen.getByRole('region', { name: 'Your level' })
+      expect(hero).toContainElement(screen.getByRole('region', { name: 'Badges' }))
+      expect(within(hero).getByRole('link', { name: 'Continue' })).toBeInTheDocument()
+      expect(within(hero).getByRole('progressbar', { name: 'Level progress' })).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Pick up where you left off' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('list', { name: 'Level ladder' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Learn' })).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'About you' })).toHaveClass('rounded-xl', 'border')
+      expect(screen.getByRole('region', { name: 'Picked for you' })).toHaveClass('rounded-xl', 'border')
       expect(document.getElementById('about-you')).toBe(screen.getByRole('region', { name: 'About you' }))
     })
 
-    it('shows the level ladder and XP to the next level', () => {
+    it('shows the journey bar and XP to the next level', () => {
       renderLearn({ completedLessonIds: ['debit-vs-credit'], xp: 10, levelProgress: levelForXp(10) })
-      const ladder = screen.getByRole('list', { name: 'Level ladder' })
-      expect(within(ladder).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-        'Sprout0 XP',
-        'Seedling20 XP',
-        'Sapling60 XP',
-        'Young tree105 XP',
-        'Money tree135 XP',
-      ])
       expect(screen.getByText(/10 XP to Seedling/)).toBeInTheDocument()
-      expect(screen.getByRole('progressbar', { name: 'Progress to next level' })).toHaveAttribute('aria-valuenow', '50')
+      const bar = screen.getByRole('progressbar', { name: 'Level progress' })
+      expect(bar).toHaveAttribute('aria-valuenow', '10')
+      expect(bar).toHaveAttribute('aria-valuemax', '135')
+      expect(bar).toHaveAttribute('aria-valuetext', '10 XP, 10 XP to Seedling')
+    })
+
+    it('lets a 5-digit XP total wrap instead of overflowing', () => {
+      renderLearn({ xp: 12345, levelProgress: levelForXp(12345) })
+      const xpText = screen.getByText(/12,345 XP/)
+      expect(xpText).toHaveClass('[overflow-wrap:anywhere]')
+      expect(screen.getByRole('region', { name: 'Your level' })).toContainElement(xpText)
+    })
+
+    it('uses a two-column grid from 50rem', () => {
+      renderLearn()
+      const grid = screen.getByRole('region', { name: 'About you' }).parentElement?.parentElement
+      expect(grid).toHaveClass('min-[50rem]:grid-cols-2')
     })
 
     it('shows only the badges that exist, never a first-try badge', () => {
@@ -216,19 +231,22 @@ describe('DashboardLearn', () => {
       expect(within(screen.getByRole('region', { name: 'Picked for you' })).getAllByRole('link')).toHaveLength(2)
     })
 
-    it('shows Start first lesson for a new user with a small, non full-width button', () => {
+    it('shows Start first lesson, Sprout and unearned badges for a new user', () => {
       renderLearn()
-      const resume = within(screen.getByRole('region', { name: 'Pick up where you left off' }))
-      const button = resume.getByRole('link', { name: 'Start first lesson' })
+      const hero = within(screen.getByRole('region', { name: 'Your level' }))
+      expect(hero.getByRole('heading', { name: 'Sprout' })).toBeInTheDocument()
+      expect(hero.getByText(/^0 XP\. /)).toBeInTheDocument()
+      const button = hero.getByRole('link', { name: 'Start first lesson' })
       expect(button).toHaveAttribute('href', `/dashboard/learn/${lessons[0].id}`)
-      expect(button).toHaveClass('px-3', 'py-1.5', 'text-sm', 'w-auto')
+      expect(button).toHaveClass('w-auto')
       expect(button).not.toHaveClass('w-full')
-      expect(button).not.toHaveClass('block')
+      expect(hero.getAllByText(', not yet earned', { selector: 'span' })).toHaveLength(2)
+      expect(hero.queryByText(', earned', { selector: 'span' })).not.toBeInTheDocument()
     })
 
     it('resumes at the first incomplete lesson in content order', () => {
       renderLearn({ completedLessonIds: [lessons[0].id, lessons[2].id] })
-      const resume = within(screen.getByRole('region', { name: 'Pick up where you left off' }))
+      const resume = within(screen.getByRole('region', { name: 'Your level' }))
       expect(resume.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', `/dashboard/learn/${lessons[1].id}`)
       expect(resume.getByText(lessons[1].title)).toBeInTheDocument()
     })
@@ -236,9 +254,11 @@ describe('DashboardLearn', () => {
     it('replaces the resume card with a calm completed state when every lesson is done', () => {
       const all = lessons.map((lesson) => lesson.id)
       renderLearn({ completedLessonIds: all, xp: 150, levelProgress: levelForXp(150) })
-      expect(screen.queryByRole('region', { name: 'Pick up where you left off' })).not.toBeInTheDocument()
-      expect(screen.getByRole('region', { name: 'Learning complete' })).toHaveTextContent('You finished every lesson')
-      expect(screen.getByText(/Top level reached/)).toBeInTheDocument()
+      const hero = within(screen.getByRole('region', { name: 'Your level' }))
+      expect(hero.queryByRole('link', { name: /Continue|Start first lesson/ })).not.toBeInTheDocument()
+      expect(hero.getByText('You finished every lesson')).toBeInTheDocument()
+      expect(hero.getByRole('heading', { name: 'Money tree' })).toBeInTheDocument()
+      expect(hero.getByText(/Top level reached/)).toBeInTheDocument()
     })
 
     it('shows a retryable error without blocking the tabs and keeps lessons reachable', async () => {
@@ -252,6 +272,7 @@ describe('DashboardLearn', () => {
           <RouterProvider router={router} />
         </LearnContext.Provider>,
       )
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(screen.getByRole('alert')).toHaveTextContent('You can still read every lesson')
       expect(screen.getAllByRole('tab')).toHaveLength(3)
       await user.click(screen.getByRole('button', { name: 'Try again' }))
