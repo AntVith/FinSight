@@ -3,7 +3,7 @@
 - Role: impl
 - Task: Step D of learn-ui-polish: quiz results block (LessonResults), nextLessonAfter, view wiring
 - Branch: agent/learn-ui-polish
-- Commit SHA(s): b26dd36
+- Commit SHA(s): b26dd36, a5921c5
 - Status: done
 
 ## Files changed
@@ -29,10 +29,14 @@ cd frontend && npm run build -> pass (chunk size warning only)
 ```
 
 ## Not done / skipped
-- No separate LessonResults test file; it is covered through LessonQuiz and view tests.
-- "Review a lesson" secondary on the last lesson not added; "Back to <track>" is the secondary.
-- End-of-body card does not yet show "Next lesson" after completion (criterion 25, not in step D scope).
-- Next lesson label is not shortened at 390 (wraps instead).
+- No separate LessonResults test file; covered through LessonQuiz and view tests.
+
+## Feedback round 1 (done in a5921c5)
+- Criterion 25: end card shows "Next lesson" after completion, else Back to the track.
+- Last lesson follows the mockup: Back to You, Review a lesson (track tab), Retake; no Back to track there.
+- 390px: "Next lesson" shows short, full title kept in the accessible name via max-sm:sr-only suffix.
+- Copy test: named exception for "Practice only, no XP added" (spec criteria 13 vs 18 conflict; product to fix wording).
+- Checks re-run: lint, tsc -b, build pass; npm test pass (663 tests).
 
 ## Research used
 - none
