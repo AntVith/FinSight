@@ -47,3 +47,8 @@ npm run shots -- --only learn -> ok, viewed 1280 and 390, light and dark
 
 ## Suggested next step
 - Confirm tax years with the reviewer; wire age suggestions in a later step.
+
+## Review round 1
+- Item 1: payoff calculator (kind 'payoff' in CalculatorPanel, wired to debt-payoff-order, Recharts, rejects zero/negative/non-integer/below-minimum input, tests, visual scenarios learn-lesson-payoff and learn-lesson-payoff-error). Commit: see git log (feat(fe): add debt payoff calculator).
+- Item 2: irs-confirmed fact taxYear vs lesson.taxYear test passes (no mismatch). you-should/you-must test widened to all lessons except trump-account-children, which says "You must elect ... by submitting the form" (an IRS filing requirement); reported, copy not changed.
+- Checks: lint, tsc -b, npm test (96 files, 922 tests), build pass. One FinishProfileModal test failed once and passed on rerun (flaky, unrelated).
