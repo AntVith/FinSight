@@ -3,7 +3,7 @@
 - Role: product
 - Task: Spec and mockups for the Linked banks accordion and ranked account profile data
 - Branch: agent/account-fixes
-- Commit SHA(s): to be filled by CEO
+- Commit SHA(s): cc14085
 - Status: done
 
 ## Files changed
