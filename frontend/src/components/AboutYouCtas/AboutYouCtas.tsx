@@ -107,7 +107,7 @@ export const AboutYouCtas = () => {
       prompt: 'Pick the range your monthly income falls in. It tailors examples and nothing else.',
       answer: profile.monthly_income_band ? BAND_LABELS[profile.monthly_income_band] : null,
       body: (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="learn-income-band">
             Monthly income range
           </label>
@@ -115,7 +115,7 @@ export const AboutYouCtas = () => {
             id="learn-income-band"
             value={pendingBand}
             onChange={(event) => setPendingBand(event.target.value as IncomeBand | '')}
-            className="rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-2 py-1"
+            className="max-w-full min-w-0 rounded-md border border-slate-300 bg-white text-slate-900 dark:border-white/15 dark:bg-gray-900 dark:text-gray-100 px-2 py-1"
           >
             <option value="">Choose a range</option>
             {BAND_OPTIONS.map((band) => (
@@ -157,7 +157,7 @@ export const AboutYouCtas = () => {
   if (visibleRows.length === 0) {
     // Keep the anchor alive so links to #about-you still land and skipped questions can be reopened.
     return (
-      <section id="about-you" aria-label="About you" className="rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+      <section id="about-you" aria-label="About you" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gray-900">
         <button type="button" onClick={() => setSkipped([])} className="text-sm text-brand-700 dark:text-brand-300 underline">
           About you: answer optional questions
         </button>
@@ -166,7 +166,7 @@ export const AboutYouCtas = () => {
   }
 
   return (
-    <section id="about-you" aria-label="About you" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+    <section id="about-you" aria-label="About you" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gray-900">
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">About you</h2>
       <p className="text-sm text-slate-600 dark:text-gray-400">All optional. You can change or remove any answer at any time.</p>
       <ul className="divide-y divide-slate-200 dark:divide-white/10">

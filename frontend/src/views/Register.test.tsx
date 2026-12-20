@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -138,6 +138,34 @@ describe('Register', () => {
       expect(session.signUpWithCredentials).not.toHaveBeenCalled()
     })
 
+    it('rejects a blank, impossible, or future date of birth', async () => {
+      const user = userEvent.setup()
+      renderRegister()
+      await reachAboutYou(user)
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+
+      const dateInput = screen.getByLabelText(/^Date of birth/)
+      fireEvent.change(dateInput, { target: { value: '2021-02-31' } })
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+
+      const nextYear = new Date().getFullYear() + 1
+      fireEvent.change(dateInput, { target: { value: `${nextYear}-01-01` } })
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+      expect(session.signUpWithCredentials).not.toHaveBeenCalled()
+    })
+
+    it('lets the user switch the phone country to Canada', async () => {
+      const user = userEvent.setup()
+      renderRegister()
+      await reachAboutYou(user)
+      const country = screen.getByLabelText(/^Country/)
+      await user.selectOptions(country, 'CA')
+      expect(country).toHaveValue('CA')
+    })
+
     it('keeps entered values when going back', async () => {
       const user = userEvent.setup()
       renderRegister()
@@ -147,15 +175,15 @@ describe('Register', () => {
       expect(screen.getByLabelText(/^Email/)).toHaveValue('person@example.test')
     })
 
-    it('renders consents unchecked and sends false when untouched', async () => {
+    it('shows only the terms checkbox and sends default consents', async () => {
       const user = userEvent.setup()
       session.signUpWithCredentials.mockResolvedValue(undefined)
       renderRegister()
       await reachAboutYou(user)
-      expect(
-        screen.getByRole('checkbox', { name: 'Use my age and optional answers to personalize insights' })
-      ).not.toBeChecked()
-      expect(screen.getByRole('checkbox', { name: /product news/ })).not.toBeChecked()
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Back' }))
+      expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
       await fillAboutYou(user)
       await user.click(screen.getByRole('button', { name: 'Create account' }))
       expect(session.signUpWithCredentials).toHaveBeenCalledWith({
@@ -166,9 +194,15 @@ describe('Register', () => {
         phone: '+12125550142',
         date_of_birth: '1990-04-12',
         terms_accepted: true,
-        age_consent_personalization: false,
+        age_consent_personalization: true,
         marketing_consent: false,
       })
+    })
+
+    it('links the terms label to /terms and /privacy', () => {
+      renderRegister()
+      expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms')
+      expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
     })
 
     it('omits the phone when left blank and goes to the dashboard', async () => {
@@ -182,22 +216,6 @@ describe('Register', () => {
       expect(session.signUpWithCredentials).toHaveBeenCalledTimes(1)
       expect(session.signUpWithCredentials.mock.calls[0][0]).not.toHaveProperty('phone')
       expect(await screen.findByText('arrived at /dashboard')).toBeInTheDocument()
-    })
-
-    it('sends true for consents the user ticks', async () => {
-      const user = userEvent.setup()
-      session.signUpWithCredentials.mockResolvedValue(undefined)
-      renderRegister()
-      await reachAboutYou(user)
-      await fillAboutYou(user)
-      await user.click(
-        screen.getByRole('checkbox', { name: 'Use my age and optional answers to personalize insights' })
-      )
-      await user.click(screen.getByRole('checkbox', { name: /product news/ }))
-      await user.click(screen.getByRole('button', { name: 'Create account' }))
-      expect(session.signUpWithCredentials).toHaveBeenCalledWith(
-        expect.objectContaining({ age_consent_personalization: true, marketing_consent: true })
-      )
     })
 
     it.each([

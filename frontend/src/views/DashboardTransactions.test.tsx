@@ -14,7 +14,7 @@ describe('DashboardTransactions', () => {
         accountsLedger: [makeAccount()],
       })
     )
-    expect(screen.getByRole('heading', { name: 'Transactions' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Transactions' })).not.toBeInTheDocument()
     expect(screen.getByText('Corner Shop')).toBeInTheDocument()
     expect(screen.getByText('Test Bank Test Checking')).toBeInTheDocument()
   })

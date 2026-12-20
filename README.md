@@ -90,13 +90,13 @@ go run ./cmd/seeddemo --force-relink
 
 #### Signup and profile
 
-Signup collects first and last name (both required), email, password, date of birth (18+), required terms acceptance, an optional phone, and two unticked optional consents (`age_consent_personalization`, `marketing_consent`). Email stays the unique identifier.
+Signup collects first and last name (both required), email, password, date of birth (18+), required terms acceptance, and an optional phone. The form shows only the Terms checkbox. The client sends `age_consent_personalization: true` and `marketing_consent: false` on its own; users change both later under Account > Privacy. Email stays the unique identifier.
 
 `POST /api/auth/register` creates the account and returns the same token envelope as login (`201`); `POST /api/auth/login` is password only (`200`). Both are public and per-IP limited, and `REGISTRATION_ENABLED=false` closes signup. Wrong email and wrong password return the same `401`. A duplicate email returns `409`.
 
 The phone is optional and unverified: a US or Canadian number (`+1` or 10 digits, area code and exchange starting 2 to 9) is normalized to E.164 and stored, never texted and never marked verified. Several accounts may share one number. The date of birth is stored as a date and checked server-side (`You must be 18 or older to create an account`); age and age bracket are derived at read time. Date of birth, phone and passwords are never logged or put in JWT claims.
 
-`GET` and `PUT /api/profile` (Bearer-protected, owner only) return the profile, including the owner's own `phone`, derived `age` and `age_bracket`, and `show_profile_prompt`, which is true while fewer than 2 prompts were skipped and no answer is stored. Profile answers need `age_consent_personalization`. Migration `006_phone_profile.sql` adds the nullable columns. See `backend/openapi.yaml` for the schemas.
+`GET` and `PUT /api/profile` (Bearer-protected, owner only) return the profile, including the owner's own `phone`, derived `age` and `age_bracket`, and `show_profile_prompt`, which is true while fewer than 2 prompts were skipped and no answer is stored. Profile answers need `age_consent_personalization`. `PUT` is a partial update that also accepts `marketing_consent`, `first_name`, `last_name` (trimmed, not blank, at most 100 characters) and `phone` (normalized to E.164; an empty string clears it). Migration `006_phone_profile.sql` adds the nullable columns. See `backend/openapi.yaml` for the schemas.
 
 #### Budgets
 
@@ -121,6 +121,20 @@ cp .env.example .env
 npm install
 npm run dev           # http://localhost:5173
 ```
+
+#### Account and legal routes
+
+Clicking the profile icon opens the account page at `/account`, with a vertical tab list (all routes require sign in):
+
+| Route | Tab |
+| --- | --- |
+| `/account` | General: email, editable name and phone, and the saved profile answers |
+| `/account/banks` | Linked banks, moved off the main dashboard |
+| `/account/appearance` | Light and dark theme |
+| `/account/privacy` | Personalization and marketing consent toggles, both editable via `PUT /api/profile` |
+| `/account/security` | Security settings |
+
+`/dashboard/accounts` redirects to `/account/banks`. `/terms` and `/privacy` are public pages, linked from the signup Terms checkbox.
 
 ## Testing
 

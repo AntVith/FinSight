@@ -25,15 +25,19 @@ export const LearnTrackTab = ({ track }: Props) => {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+      {/* While loading, the whole header frame is the status region so its height equals the loaded header. */}
+      <div role={loading ? 'status' : undefined}>
+      <header className="space-y-3 rounded-xl border border-slate-200 bg-gradient-to-br from-brand-50 to-white p-4 dark:border-white/10 dark:from-brand-950 dark:to-gray-900">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{track.title}</h2>
           <p className="text-sm text-slate-600 dark:text-gray-400">{track.summary}</p>
         </div>
         {loading ? (
-          <p role="status" className="text-sm text-slate-600 dark:text-gray-400">
-            Loading your progress…
-          </p>
+          <div className="space-y-3">
+            <p className="text-sm text-slate-600 dark:text-gray-400">Loading your progress…</p>
+            <div aria-hidden="true" className="h-2 w-full rounded-full bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+            <div aria-hidden="true" className="h-11 w-32 rounded-md bg-slate-200 motion-safe:animate-pulse dark:bg-gray-800" />
+          </div>
         ) : (
           <>
             <p className="text-sm text-slate-700 dark:text-gray-300">
@@ -68,19 +72,41 @@ export const LearnTrackTab = ({ track }: Props) => {
           </>
         )}
       </header>
+      </div>
 
-      <ul className="space-y-2">
-        {trackLessons.map((lesson) => (
-          <li key={lesson.id}>
-            <LearnLessonCard
-              lesson={lesson}
-              completed={completedLessonIds.includes(lesson.id)}
-              upNext={!loading && next?.id === lesson.id}
-              recommended={related.has(lesson.id)}
-            />
-          </li>
-        ))}
-      </ul>
+      <ol aria-label="Lessons">
+        {trackLessons.map((lesson, index) => {
+          const completed = completedLessonIds.includes(lesson.id)
+          const upNext = !loading && next?.id === lesson.id
+          const nodeStyle = completed
+            ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-400 dark:bg-brand-400 dark:text-brand-950'
+            : upNext
+              ? 'border-brand-500 bg-white text-brand-700 dark:border-brand-400 dark:bg-gray-900 dark:text-brand-300'
+              : 'border-slate-300 bg-white text-slate-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400'
+          return (
+            <li key={lesson.id} className="relative py-1 pl-11">
+              <span
+                aria-hidden="true"
+                className={`absolute left-[13px] w-0.5 bg-slate-200 dark:bg-gray-700 ${index === 0 ? 'top-1/2' : 'top-0'} ${
+                  index === trackLessons.length - 1 ? 'bottom-1/2' : 'bottom-0'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute left-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-semibold ${nodeStyle}`}
+              >
+                {completed ? '\u2713' : index + 1}
+              </span>
+              <LearnLessonCard
+                lesson={lesson}
+                completed={completed}
+                upNext={upNext}
+                recommended={related.has(lesson.id)}
+              />
+            </li>
+          )
+        })}
+      </ol>
       <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
     </div>
   )

@@ -10,7 +10,6 @@ import type { MobileNavItem } from './MobileNavSheet'
 const dashboardItems: MobileNavItem[] = [
   { label: 'Overview', to: '/dashboard', end: true },
   { label: 'Transactions', to: '/dashboard/transactions' },
-  { label: 'Accounts', to: '/dashboard/accounts' },
   { label: 'Budgets', to: '/dashboard/budgets' },
   { label: 'Connect bank', to: '/connect', secondary: true },
 ]
@@ -110,7 +109,7 @@ describe('MobileNavSheet', () => {
     const user = userEvent.setup()
     renderSheet()
     await user.click(menuButton())
-    await user.click(screen.getByRole('link', { name: 'Accounts' }))
+    await user.click(screen.getByRole('link', { name: 'Budgets' }))
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(menuButton())

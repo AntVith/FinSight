@@ -2,6 +2,7 @@ package profile
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -82,5 +83,29 @@ func TestValidateWithdrawingConsentClearsAnswers(t *testing.T) {
 func TestHasAny(t *testing.T) {
 	if (Answers{}).HasAny() || !(Answers{ReferralSource: "search"}).HasAny() || !(Answers{FinancialGoals: []string{"invest"}}).HasAny() {
 		t.Fatal("HasAny mismatch")
+	}
+}
+
+func TestValidateIdentity(t *testing.T) {
+	stored := Identity{FirstName: "Ada", LastName: "Tester", PhoneE164: "+12125550103"}
+	merged, err := ValidateIdentity(IdentityUpdate{FirstName: str("  Grace "), Phone: str("(212) 555-0199"), MarketingConsent: flag(true)}, stored)
+	if err != nil || merged.FirstName != "Grace" || merged.LastName != "Tester" || merged.PhoneE164 != "+12125550199" || !merged.MarketingConsent {
+		t.Fatalf("merge: %+v %v", merged, err)
+	}
+	cleared, err := ValidateIdentity(IdentityUpdate{Phone: str("")}, stored)
+	if err != nil || cleared.PhoneE164 != "" || cleared.FirstName != "Ada" {
+		t.Fatalf("clear phone: %+v %v", cleared, err)
+	}
+	unchanged, err := ValidateIdentity(IdentityUpdate{}, stored)
+	if err != nil || unchanged != stored {
+		t.Fatalf("empty update: %+v %v", unchanged, err)
+	}
+	for _, update := range []IdentityUpdate{{FirstName: str(" ")}, {LastName: str("")}, {FirstName: str(strings.Repeat("a", MaxNameLength+1))}} {
+		if _, err := ValidateIdentity(update, stored); !errors.Is(err, ErrInvalidName) {
+			t.Fatalf("expected ErrInvalidName for %+v: %v", update, err)
+		}
+	}
+	if _, err := ValidateIdentity(IdentityUpdate{Phone: str("12345")}, stored); !errors.Is(err, ErrInvalidPhone) {
+		t.Fatalf("expected ErrInvalidPhone: %v", err)
 	}
 }

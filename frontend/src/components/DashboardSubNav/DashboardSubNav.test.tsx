@@ -19,7 +19,6 @@ describe('DashboardSubNav', () => {
     installViewport(1280)
     renderSubNav()
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/dashboard')
-    expect(screen.getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/dashboard/accounts')
     expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
   })
@@ -64,5 +63,35 @@ describe('DashboardSubNav', () => {
     renderSubNav()
     resizeViewport(768)
     expect(screen.getByRole('link', { name: 'Budgets' })).toBeInTheDocument()
+  })
+
+  it('shows a non-link current-tab label below md only', () => {
+    installViewport(390)
+    renderSubNav()
+    const label = screen.getByTestId('current-tab-label')
+    expect(label).toHaveTextContent('Transactions')
+    expect(label.closest('a')).toBeNull()
+  })
+
+  it('labels lesson routes as Learn on a phone', () => {
+    installViewport(390)
+    render(
+      <MemoryRouter initialEntries={['/dashboard/learn/some-lesson']}>
+        <DashboardSubNav />
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('current-tab-label')).toHaveTextContent('Learn')
+  })
+
+  it('labels the index route as Overview and hides the label at md and up', () => {
+    installViewport(390)
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <DashboardSubNav />
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('current-tab-label')).toHaveTextContent('Overview')
+    resizeViewport(768)
+    expect(screen.queryByTestId('current-tab-label')).not.toBeInTheDocument()
   })
 })

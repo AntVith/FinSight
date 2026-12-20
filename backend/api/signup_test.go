@@ -389,7 +389,7 @@ func TestPutProfileSavesAnswersWithConsentAtomically(t *testing.T) {
 
 	mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8}.rows(t))
 	mock.ExpectExec(saveProfileQuery).
-		WithArgs(8, true, "student", "under_25k", "search", pq.Array([]string{"invest", "build_credit"})).
+		WithArgs(8, true, "student", "under_25k", "search", pq.Array([]string{"invest", "build_credit"}), "Fake", "Person", "", false).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	recorder := send(router, http.MethodPut, "/api/profile",
 		`{"age_consent_personalization":true,"employment_status":"student","income_range":"under_25k","referral_source":"search","financial_goals":["invest","build_credit"]}`,
@@ -402,7 +402,7 @@ func TestPutProfileSavesAnswersWithConsentAtomically(t *testing.T) {
 	// A partial update keeps stored answers; consent already stored satisfies the gate.
 	mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8, consent: true, employment: "student"}.rows(t))
 	mock.ExpectExec(saveProfileQuery).
-		WithArgs(8, true, "student", "150k_plus", "", pq.Array([]string(nil))).
+		WithArgs(8, true, "student", "150k_plus", "", pq.Array([]string(nil)), "Fake", "Person", "", false).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	body = decodeMap(t, send(router, http.MethodPut, "/api/profile", `{"income_range":"150k_plus"}`, uniqueTestIP(), headers))
 	if body["income_range"] != "150k_plus" || body["employment_status"] != "student" {
@@ -412,7 +412,7 @@ func TestPutProfileSavesAnswersWithConsentAtomically(t *testing.T) {
 	// Withdrawing consent clears every stored answer in the same write.
 	mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8, consent: true, employment: "student"}.rows(t))
 	mock.ExpectExec(saveProfileQuery).
-		WithArgs(8, false, "", "", "", pq.Array([]string(nil))).
+		WithArgs(8, false, "", "", "", pq.Array([]string(nil)), "Fake", "Person", "", false).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	body = decodeMap(t, send(router, http.MethodPut, "/api/profile", `{"age_consent_personalization":false}`, uniqueTestIP(), headers))
 	if body["employment_status"] != nil || body["age_consent_personalization"] != false {
@@ -423,6 +423,63 @@ func TestPutProfileSavesAnswersWithConsentAtomically(t *testing.T) {
 	mock.ExpectExec(saveProfileQuery).WillReturnError(errors.New("db down"))
 	if recorder := send(router, http.MethodPut, "/api/profile", `{"age_consent_personalization":true,"income_range":"under_25k"}`, uniqueTestIP(), headers); recorder.Code != http.StatusInternalServerError {
 		t.Fatalf("save db failure: %d", recorder.Code)
+	}
+}
+
+func TestPutProfileUpdatesAccountDetails(t *testing.T) {
+	cases := map[string]struct {
+		body      string
+		wantFirst string
+		wantLast  string
+		wantPhone string
+		wantMkt   bool
+	}{
+		"marketing consent": {`{"marketing_consent":true}`, "Fake", "Person", signupPhone, true},
+		"first name":        {`{"first_name":"  Grace "}`, "Grace", "Person", signupPhone, false},
+		"last name":         {`{"last_name":"Hopper"}`, "Fake", "Hopper", signupPhone, false},
+		"phone normalized":  {`{"phone":"(212) 555-0199"}`, "Fake", "Person", "+12125550199", false},
+		"phone cleared":     {`{"phone":""}`, "Fake", "Person", "", false},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			router := newTestRouter(t)
+			mock := useMockDB(t)
+			headers := signIn(t, router, mock, 8, uniqueTestIP())
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8, phone: signupPhone}.rows(t))
+			mock.ExpectExec(saveProfileQuery).
+				WithArgs(8, false, "", "", "", pq.Array([]string(nil)), testCase.wantFirst, testCase.wantLast, testCase.wantPhone, testCase.wantMkt).
+				WillReturnResult(sqlmock.NewResult(0, 1))
+			recorder := send(router, http.MethodPut, "/api/profile", testCase.body, uniqueTestIP(), headers)
+			body := decodeMap(t, recorder)
+			wantPhone := any(testCase.wantPhone)
+			if testCase.wantPhone == "" {
+				wantPhone = nil
+			}
+			if recorder.Code != http.StatusOK || body["first_name"] != testCase.wantFirst || body["last_name"] != testCase.wantLast ||
+				body["phone"] != wantPhone || body["marketing_consent"] != testCase.wantMkt {
+				t.Fatalf("update: %d %v", recorder.Code, body)
+			}
+		})
+	}
+}
+
+func TestPutProfileRejectsBadPhoneAndBlankNames(t *testing.T) {
+	cases := map[string]struct{ body, want string }{
+		"invalid phone": {`{"phone":"12345"}`, "enter a valid US or Canadian phone number"},
+		"blank first":   {`{"first_name":"   "}`, "cannot be blank"},
+		"empty last":    {`{"last_name":""}`, "cannot be blank"},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			router := newTestRouter(t)
+			mock := useMockDB(t)
+			headers := signIn(t, router, mock, 8, uniqueTestIP())
+			mock.ExpectQuery(userByIDQuery).WillReturnRows(profileFixture{id: 8}.rows(t))
+			recorder := send(router, http.MethodPut, "/api/profile", testCase.body, uniqueTestIP(), headers)
+			if recorder.Code != http.StatusBadRequest || !strings.Contains(errorMessage(t, recorder), testCase.want) {
+				t.Fatalf("expected 400 containing %q, got %d %s", testCase.want, recorder.Code, recorder.Body.String())
+			}
+		})
 	}
 }
 
@@ -474,7 +531,7 @@ func TestProfileOwnerIsolationUsesTheTokenUserOnly(t *testing.T) {
 	// A user_id in the body is ignored: the lookup and the write both target user 8.
 	mock.ExpectQuery(userByIDQuery).WithArgs(8).WillReturnRows(profileFixture{id: 8}.rows(t))
 	mock.ExpectExec(saveProfileQuery).
-		WithArgs(8, true, "student", "", "", pq.Array([]string(nil))).
+		WithArgs(8, true, "student", "", "", pq.Array([]string(nil)), "Fake", "Person", "", false).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	recorder := send(router, http.MethodPut, "/api/profile", `{"user_id":99,"age_consent_personalization":true,"employment_status":"student"}`, uniqueTestIP(), headers)
 	if recorder.Code != http.StatusOK || decodeMap(t, recorder)["email"] != fakeEmail {
