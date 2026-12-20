@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn overhaul: lesson and quiz (desktop 1280)</title>
+<style>
+:root{--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--soft:#f1f5f9;--bg:#f8fafc;--card:#fff;
+--accent:#0b7285;--on-accent:#fff;--accent-strong:#0a5f6f;--accent-soft:#e1f4f8;--accent-tint:#a9dce6;--accent-ink:#0a5f6f;--accent-dark:#5cd0e6;--on-accent-dark:#06222a;
+--warn:#92400e;--warn-bg:#fef3c7;--warn-line:#f59e0b;--leaf:#1fa2b8;--trunk:#92400e}
+.dark{--ink:#f1f5f9;--mute:#9ca3af;--line:rgba(255,255,255,.1);--soft:#1f2937;--bg:#030712;--card:#111827;
+--accent:#5cd0e6;--on-accent:#06222a;--accent-strong:#86d6e6;--accent-soft:rgba(92,208,230,.1);--accent-tint:rgba(92,208,230,.3);--accent-ink:#86d6e6;--warn:#fde68a;--warn-bg:rgba(251,191,36,.15);--warn-line:#fbbf24;--leaf:#5cd0e6;--trunk:#c08a52}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+button{font:inherit;color:inherit}a{color:var(--accent-ink)}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lab{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 32px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.lab b{font-size:13px}.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;font-size:13px}.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.chip{min-height:32px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;cursor:pointer;font-size:13px}.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;background:var(--card);border-bottom:1px solid var(--line)}.logo{font-weight:700;font-size:18px}.logo i{font-style:normal;color:var(--accent-ink)}
+.sub{display:flex;gap:6px;padding:8px 32px;background:var(--card);border-bottom:1px solid var(--line)}.sub span{padding:6px 14px;border-radius:99px;color:var(--mute);font-size:14px}.sub .cur{background:var(--accent);color:var(--on-accent)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 24px 72px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px}.crumb a{display:inline-flex;align-items:center;gap:4px;min-height:44px;text-decoration:none;font-weight:500}.crumb a:hover{text-decoration:underline}.crumb span{color:var(--mute)}
+h1{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.mchip{font-size:13px;border-radius:99px;padding:3px 12px;background:var(--soft);color:var(--mute)}.mchip.acc{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.mini{height:6px;background:var(--soft);border-radius:99px;margin:20px 0 8px;position:relative}.mini i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px;width:0;transition:width .4s}
+.prose{font-size:17px;line-height:1.75;color:var(--ink);margin-top:24px}.prose p+p{margin-top:16px}
+.disc{font-size:13px;color:var(--mute);margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.calc{margin-top:28px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:20px}
+.calc h2{font-size:17px;font-weight:600}.calc .mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.quiz{margin-top:36px}.quiz>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}.quiz h2{font-size:20px;font-weight:700}
+.mute{color:var(--mute);font-size:14px}
+fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}legend{font-weight:600;padding:0;margin-bottom:10px;font-size:16px;display:flex;gap:10px;align-items:baseline}legend .qn{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card);transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent)}.opt input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{border-color:var(--accent);background:var(--accent-soft)}.opt.no{border-color:var(--warn-line);background:var(--warn-bg)}
+.fb{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 0;padding:10px 12px;border-radius:10px}
+.fb.ok{background:var(--accent-soft);color:var(--ink)}.fb.no{background:var(--warn-bg);color:var(--warn)}
+.fb svg{flex:none;margin-top:2px}.fb.ok svg{color:var(--accent-ink)}
+.actions{display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.btn:hover:not(:disabled){background:var(--accent-strong)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.ghost{background:none;color:var(--accent-ink)}
+.result{margin-top:20px;display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-tint)}
+.result[hidden]{display:none}.result h3{font-size:17px}
+.level{margin-top:16px;display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:14px;background:var(--card);border:2px solid var(--accent)}
+.level[hidden]{display:none}.level .t{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.alert{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.alert[hidden]{display:none}.alert button{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;padding:0}
+.src{margin-top:36px;font-size:14px;color:var(--mute)}.src h2{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}.src ul{margin:0;padding-left:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{font-size:13px;color:var(--mute);margin-left:auto;max-width:420px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="lab"><b>State</b>
+ <div class="seg" id="st" role="group" aria-label="Quiz state"><button data-s="read" aria-pressed="true">Reading</button><button data-s="partial" aria-pressed="false">Partly answered</button><button data-s="wrong" aria-pressed="false">Checked, one wrong</button><button data-s="pass" aria-pressed="false">Passed</button><button data-s="level" aria-pressed="false">Passed, new level</button><button data-s="practice" aria-pressed="false">Practice (done before)</button></div>
+ <button class="chip" id="err" aria-pressed="false">Save error</button><button class="chip" id="dk" aria-pressed="false">Dark</button>
+ <span class="note">The quiz is live: pick answers and press Check answers.</span></div>
+<div class="top"><span class="logo">Fin<i>Sight</i></span></div>
+<div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="cur" aria-current="page">Learn</span></div>
+<main class="wrap"><article>
+ <nav class="crumb" aria-label="Breadcrumb"><a href="directions.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg>Money foundations</a><span aria-hidden="true">/</span><span>Lesson 5 of 6</span></nav>
+ <header>
+  <h1>Spot scams and protect your accounts</h1>
+  <div class="meta"><span class="mchip acc" id="xpchip">15 XP</span><span class="mchip">3 quiz questions</span><span class="mchip">Tax year 2026, reviewed Dec 1, 2026</span><span class="mchip acc" id="donechip" hidden>Completed</span></div>
+ </header>
+ <div class="alert" id="loaderr" role="alert" hidden>We could not load your saved progress, so completion may not be remembered. <button type="button">Try again</button></div>
+ <div class="alert" id="saveerr" role="alert" hidden>We could not save your progress. Check your connection and answer again.</div>
+ <div class="prose">
+  <p>Scams work by making you feel rushed. A message says your account is locked, a prize is waiting, or a family member needs money today. The goal is to get you to act before you think.</p>
+  <p>Slow down and check the source. Banks do not ask for your full password or a one-time code by text or phone. If something feels off, hang up and call the number printed on your card, not the one in the message.</p>
+  <p>Turn on two-step sign-in for your email and bank. Use a different password for each account, and a password manager if you can. Review statements monthly so odd charges stand out early.</p>
+ </div>
+ <aside class="calc" aria-label="Example"><h2>Try it: a safe-contact checklist</h2><p class="mute">Demo calculator area. Calculators keep their current behavior and only pick up the new card style.</p></aside>
+ <div class="disc">General education, not tax or legal advice.</div>
+
+ <section class="card quiz" aria-label="Quiz" id="quizcard">
+  <header><h2 id="qtitle">Quick quiz</h2><span class="mute" id="qcount">0 of 3 answered</span></header>
+  <p class="mute" id="qprac" hidden>Retake this for practice. No extra XP.</p>
+  <div id="qs"></div>
+  <div class="actions"><button class="btn" id="chk" type="button" disabled>Check answers</button><span class="mute" id="hint">Answer all three to check.</span></div>
+  <div class="result" id="res" role="status" hidden><svg width="28" height="28" viewBox="0 0 20 20" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M6 10l3 3 5-6"/></svg><div><h3 id="rt">All correct. Nice work.</h3><p class="mute" id="rs">You earned 15 XP.</p></div></div>
+  <div class="level" id="lvl" role="status" hidden><span class="t" id="lvlsvg"></span><div><h3>You reached Sapling</h3><p class="mute">60 XP. Next level: Young tree at 105 XP.</p></div></div>
+ </section>
+
+ <footer class="src"><h2>Sources</h2><ul><li><a href="#">Consumer protection guide on common scams</a></li><li><a href="#">Federal guidance on account security</a></li></ul></footer>
+</article></main>
+<script>
+const Q=[{p:'Which request is a common sign of a scam?',o:['A bank asking you to confirm a code it just texted you','A statement showing your recent purchases','A receipt for a purchase you made'],c:0,e:'Banks do not need you to read back a one-time code.'},
+{p:'A message says your account is locked. What should you do first?',o:['Click the link and sign in','Call the number printed on your card','Reply with your account number'],c:1,e:'Contact the bank through a number you already trust.'},
+{p:'Which habit best protects your accounts?',o:['One strong password for everything','Sharing passwords with family','Two-step sign-in and a unique password per account'],c:2,e:'Unique passwords limit the damage from one leak.'}];
+const ico={ok:'<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>',no:'<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 5v6M10 14.5v.5"/><circle cx="10" cy="10" r="8.5"/></svg>'};
+let sel=[null,null,null],checked=false,practice=false,state='read';
+function sapling(){return '<svg role="img" aria-label="Sapling" width="64" height="64" viewBox="0 0 64 64"><rect x="14" y="54" width="36" height="5" rx="2.5" fill="#a16207" opacity=".5"/><path d="M32 56V26" stroke="var(--trunk)" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="22" r="11" fill="var(--leaf)"/><circle cx="23" cy="30" r="7" fill="var(--leaf)"/><circle cx="41" cy="30" r="7" fill="var(--leaf)"/></svg>'}
+document.getElementById('lvlsvg').innerHTML=sapling();
+function draw(){const all=sel.every(v=>v!==null),ok=Q.every((q,i)=>sel[i]===q.c);
+ document.getElementById('qs').innerHTML=Q.map((q,i)=>`<fieldset><legend><span class="qn">${i+1} of 3</span>${q.p}</legend>${q.o.map((o,j)=>{let cls='';if(checked&&sel[i]===j)cls=j===q.c?'ok':'no';return `<label class="opt ${cls}"><input type="radio" name="q${i}" ${sel[i]===j?'checked':''} data-i="${i}" data-j="${j}">${o}</label>`}).join('')}${checked&&sel[i]!==null?(sel[i]===q.c?`<p class="fb ok">${ico.ok}<span>${q.e}</span></p>`:`<p class="fb no">${ico.no}<span>Not quite. Try another answer.</span></p>`):''}</fieldset>`).join('');
+ document.getElementById('qcount').textContent=sel.filter(v=>v!==null).length+' of 3 answered';
+ document.getElementById('chk').disabled=!all;document.getElementById('hint').hidden=all;
+ const pass=checked&&ok;document.getElementById('res').hidden=!pass;
+ document.getElementById('rt').textContent=practice?'All correct. Nice review.':'All correct. Nice work.';
+ document.getElementById('rs').textContent=practice?'No extra XP, this lesson is already complete.':'You earned 15 XP.';
+ document.getElementById('lvl').hidden=!(pass&&state==='level');
+ document.getElementById('donechip').hidden=!(pass||practice);
+ document.getElementById('qtitle').textContent=practice?'Practice quiz':'Quick quiz';document.getElementById('qprac').hidden=!practice;
+ document.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{sel[+r.dataset.i]=+r.dataset.j;checked=false;draw();document.querySelector(`input[data-i="${r.dataset.i}"][data-j="${r.dataset.j}"]`).focus()});
+ document.getElementById('xpchip').textContent=practice?'15 XP earned':'15 XP'}
+document.getElementById('chk').onclick=()=>{checked=true;draw()};
+function setState(s){state=s;practice=s==='practice';checked=false;sel=[null,null,null];
+ if(s==='partial')sel=[0,null,null];if(s==='wrong'){sel=[0,0,2];checked=true}if(s==='pass'||s==='level'){sel=[0,1,2];checked=true}
+ document.querySelectorAll('#st button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));draw()}
+document.getElementById('st').onclick=e=>{const b=e.target.closest('button');if(b)setState(b.dataset.s)};
+document.getElementById('err').onclick=function(){const on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);document.getElementById('saveerr').hidden=!on};
+document.getElementById('dk').onclick=function(){const on=document.documentElement.classList.toggle('dark');document.body.classList.toggle('dark',on);this.setAttribute('aria-pressed',on)};
+setState('read');
+</script></body></html>
