@@ -159,20 +159,27 @@ describe('AccountMenu', () => {
       )
     }
 
-    it('shows the current level when progress is ready', () => {
-      renderWithLearn('ready', 0)
-      expect(screen.getByRole('img', { name: levelForXp(0).level.name })).toBeInTheDocument()
+    it('shows the current level as the profile icon when progress is ready', () => {
+      renderWithLearn('ready', 1000)
+      const expected = levelForXp(1000).level
+      expect(expected.id).not.toBe('sprout')
+      expect(screen.getByRole('img', { name: expected.name })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAccessibleDescription(
+        `Learn level: ${expected.name}`
+      )
     })
 
-    it.each(['loading', 'error'] as const)('shows no icon while %s', (status) => {
-      renderWithLearn(status, 0)
-      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    it.each(['loading', 'error'] as const)('falls back to the sprout icon while %s', (status) => {
+      renderWithLearn(status, 1000)
+      expect(screen.getByRole('img', { name: 'Sprout' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument()
     })
 
-    it('renders without a Learn provider and without an icon', () => {
-      renderMenu()
-      expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    it('renders the sprout icon without a Learn provider and drops the person glyph', () => {
+      const { trigger } = renderMenu()
+      expect(screen.getByRole('img', { name: 'Sprout' })).toBeInTheDocument()
+      expect(trigger).toHaveAccessibleName('Account menu')
+      expect(trigger.querySelector('circle[cx="12"][cy="8"]')).toBeNull()
     })
   })
 })

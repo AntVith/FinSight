@@ -24,6 +24,12 @@ Accent color: Lagoon teal, locked by the human. Every mockup uses CSS custom pro
 - `mobile.html`: two 390 phones with working tab strips (You default, and a track tab), 56px tall touch targets.
 - `states.html`: new user, loading, load error and failed save, all complete (Money tree).
 
+## learn-ui-polish/ (spec: `docs/specs/learn-ui-polish.md`)
+- `budgets-month-switcher.html`: Budgets month switcher in light and dark, desktop and 390, with the disabled "latest month" state.
+- `lesson-complete.html`: quiz results state: all correct, partial, practice retake, already completed, save failed, last lesson, and the one-time level-up card.
+- `lesson-header.html`: lesson page header with breadcrumb back to the track, single H1, chips, meta line, step indicator, and end-of-lesson action.
+- `page-header.html`: dashboard page header with the "Dashboard" eyebrow removed, for every tab.
+
 ## learn-ui-overhaul/ (spec: `docs/specs/learn-ui-overhaul.md`)
 - `directions.html`: desktop 1280, direction B (Path): You tab and track tabs, dark toggle.
 - `lesson.html`: lesson reading and live quiz states (reading, partial, one wrong, passed, new level, practice, save error); dark toggle.

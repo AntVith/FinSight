@@ -23,6 +23,11 @@ const formatMonthLabel = (monthKey: string): string => {
   })
 }
 
+const latestMonthHelpId = 'budgets-latest-month-help'
+
+const switcherButtonClass =
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-cyan-300'
+
 export const DashboardBudgets = () => {
   const currentMonthKey = toMonthKey(new Date())
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey)
@@ -81,21 +86,35 @@ export const DashboardBudgets = () => {
             type="button"
             aria-label="Previous month"
             onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))}
-            className="px-3 py-1.5 rounded-xl border border-gray-200 dark:border-white/10 text-sm"
+            className={`${switcherButtonClass} border-gray-500 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800`}
           >
-            Previous
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="hidden sm:inline">Previous</span>
           </button>
-          <span className="text-sm font-semibold text-gray-900 dark:text-white min-w-[9rem] text-center">
+          <span aria-live="polite" className="text-base font-semibold text-gray-900 dark:text-white min-w-[9.5rem] text-center">
             {formatMonthLabel(selectedMonth)}
           </span>
           <button
             type="button"
             aria-label="Next month"
-            onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))}
-            disabled={isCurrentMonth}
-            className="px-3 py-1.5 rounded-xl border border-gray-200 dark:border-white/10 text-sm disabled:opacity-50"
+            aria-disabled={isCurrentMonth}
+            aria-describedby={isCurrentMonth ? latestMonthHelpId : undefined}
+            onClick={() => {
+              if (isCurrentMonth) return
+              setSelectedMonth(shiftMonth(selectedMonth, 1))
+            }}
+            className={`${switcherButtonClass} ${
+              isCurrentMonth
+                ? 'cursor-not-allowed border-dashed border-gray-500 bg-gray-100 text-gray-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300'
+                : 'border-gray-500 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800'
+            }`}
           >
-            Next
+            <span className="hidden sm:inline">Next</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </div>
         {budgetSummary && !loadBusy && (
@@ -104,6 +123,12 @@ export const DashboardBudgets = () => {
           </span>
         )}
       </div>
+
+      {isCurrentMonth && (
+        <p id={latestMonthHelpId} className="-mt-3 text-sm text-gray-600 dark:text-gray-300">
+          Latest month: nothing newer to show.
+        </p>
+      )}
 
       <BudgetForm
         key={editingLine?.category_primary ?? 'new'}

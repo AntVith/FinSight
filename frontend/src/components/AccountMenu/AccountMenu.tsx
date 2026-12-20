@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { LearnContext } from '../../context/LearnContext'
+import { LEVELS } from '../../utils/learnLevels'
 import { LevelIcon } from '../LevelIcon/LevelIcon'
 
 interface Props {
@@ -57,9 +58,10 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
 
   // Read the context directly: the Navbar renders outside LearnProvider on some routes, and the icon is optional.
   const learn = useContext(LearnContext)
-  const levelId = learn?.status === 'ready' ? learn.levelProgress.level.id : null
+  const level = learn?.status === 'ready' ? learn.levelProgress.level : LEVELS[0]
 
   const menuId = useId()
+  const levelNameId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -128,6 +130,7 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={menuId}
+        aria-describedby={levelNameId}
         onClick={() => setOpen(!isOpen)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !isOpen) {
@@ -137,14 +140,12 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
         }}
         className="group grid place-items-center w-11 h-11 md:w-9 md:h-9 rounded-full focus:outline-none"
       >
-        <span className="grid place-items-center w-9 h-9 rounded-full text-white bg-brand-600 group-hover:bg-brand-700 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
-          <UserGlyph />
+        <span className="grid place-items-center w-9 h-9 rounded-full bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/10 group-hover:bg-gray-50 dark:group-hover:bg-gray-800 group-focus-visible:ring-2 group-focus-visible:ring-brand-700 group-focus-visible:ring-offset-2 dark:group-focus-visible:ring-brand-300 dark:group-focus-visible:ring-offset-gray-950 transition-colors">
+          <LevelIcon levelId={level.id} size={32} />
         </span>
-        {levelId && (
-          <span className="absolute -bottom-1 -right-1 grid place-items-center rounded-full bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-white/10">
-            <LevelIcon levelId={levelId} size={18} />
-          </span>
-        )}
+        <span id={levelNameId} className="sr-only">
+          {`Learn level: ${level.name}`}
+        </span>
       </button>
 
       {isOpen && (

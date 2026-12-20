@@ -324,6 +324,27 @@ export const resolveApiCall = (data, method, pathname, query = new URLSearchPara
       return withDelay(json(200, data.insightTrends))
     case 'GET /api/budgets':
       return withDelay(json(200, { ...data.budgets, month: query.get('month') ?? data.budgets.month }))
+    case 'GET /api/profile':
+      // Completed profile with no prompt so the finish-your-profile modal never covers a shot.
+      return withDelay(
+        json(200, {
+          first_name: 'Demo',
+          last_name: 'User',
+          email: 'user@example.test',
+          phone: null,
+          age: null,
+          age_bracket: null,
+          age_consent_personalization: false,
+          marketing_consent: false,
+          employment_status: null,
+          income_range: null,
+          referral_source: null,
+          financial_goals: [],
+          profile_prompt_skip_count: 0,
+          profile_completed: true,
+          show_profile_prompt: false,
+        })
+      )
     case 'GET /api/learn/progress':
       return withDelay(json(200, data.learn))
     case 'DELETE /api/learn/progress':
