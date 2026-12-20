@@ -297,4 +297,28 @@ describe('DashboardLearnLesson', () => {
     expect(screen.getByText('You finished this lesson')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /^Next lesson/ })).toHaveLength(1)
   })
+
+  it('retries saving the lesson from the results alert and clears it once saved', async () => {
+    const user = userEvent.setup()
+    const saveError = 'Could not save your progress. You can keep reading and try again.'
+    const view = (value: LearnContextValue) => (
+      <MemoryRouter initialEntries={[`/dashboard/learn/${lesson.id}`]}>
+        <LearnContext.Provider value={value}>
+          <Routes>
+            <Route path="/dashboard/learn/:lessonId" element={<DashboardLearnLesson />} />
+          </Routes>
+        </LearnContext.Provider>
+      </MemoryRouter>
+    )
+    const failing = makeLearnValue({ saveError })
+    const { rerender } = render(view(failing))
+    await answer(user)
+    expect(failing.completeLesson).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(failing.completeLesson).toHaveBeenCalledTimes(2)
+    expect(failing.completeLesson).toHaveBeenLastCalledWith(lesson.id)
+    rerender(view(makeLearnValue({ completedLessonIds: [lesson.id], xp: lesson.xp, levelProgress: levelForXp(lesson.xp) })))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(`+${lesson.xp} XP`)
+  })
 })
