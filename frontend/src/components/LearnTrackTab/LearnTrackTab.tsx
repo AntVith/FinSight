@@ -1,4 +1,4 @@
-import { LEARN_DISCLAIMER, lessons } from '../../content'
+import { disclaimerFor, lessons, stageLabel } from '../../content'
 import { useLearn } from '../../context/LearnContext'
 import type { Track } from '../../types'
 import { nextIncompleteLesson, relatedLessonIds } from '../../utils/learnTabs'
@@ -29,8 +29,12 @@ export const LearnTrackTab = ({ track }: Props) => {
       <div role={loading ? 'status' : undefined}>
       <header className="space-y-3 rounded-xl border border-slate-200 bg-gradient-to-br from-brand-50 to-white p-4 dark:border-white/10 dark:from-brand-950 dark:to-gray-900">
         <div>
+          <p className="text-sm font-medium text-brand-800 dark:text-brand-300">{stageLabel(track.id)}</p>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{track.title}</h2>
           <p className="text-sm text-slate-600 dark:text-gray-400">{track.summary}</p>
+          <p className="mt-1 text-sm text-slate-700 dark:text-gray-300">
+            <span className="font-medium">What you will learn:</span> {track.learnLine}
+          </p>
         </div>
         {loading ? (
           <div className="space-y-3">
@@ -107,7 +111,7 @@ export const LearnTrackTab = ({ track }: Props) => {
           )
         })}
       </ol>
-      <p className="text-sm text-slate-600 dark:text-gray-400">{LEARN_DISCLAIMER}</p>
+      <p className="text-sm text-slate-600 dark:text-gray-400">{trackLessons.length > 0 ? disclaimerFor(trackLessons[0]) : null}</p>
     </div>
   )
 }

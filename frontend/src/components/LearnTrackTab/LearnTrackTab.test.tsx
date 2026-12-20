@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { lessons, tracks } from '../../content'
+import { disclaimerFor, lessons, stageLabel, tracks } from '../../content'
 import { LearnContext } from '../../context/LearnContext'
 import type { LearnContextValue } from '../../context/LearnContext'
 import { makeLearnValue } from '../../test/learn'
@@ -21,6 +21,13 @@ const renderTab = (overrides: Partial<LearnContextValue> = {}) =>
   )
 
 describe('LearnTrackTab', () => {
+  it('shows the stage eyebrow, the learn line and the matching disclaimer', () => {
+    renderTab()
+    expect(screen.getByText(stageLabel(track.id))).toBeInTheDocument()
+    expect(screen.getByText(track.learnLine, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(disclaimerFor(trackLessons[0]))).toBeInTheDocument()
+  })
+
   it('shows counts, progress at 67 and one Continue link in the header', () => {
     const doneIds = trackLessons.slice(0, 4).map((lesson) => lesson.id)
     renderTab({ completedLessonIds: doneIds })
