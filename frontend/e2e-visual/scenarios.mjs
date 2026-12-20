@@ -7,7 +7,7 @@
 //   viewportOnly  true to capture only the current viewport instead of the full page
 //   viewports   widths to render, default [1280, 390]
 //   theme       'light' (default) or 'dark'
-//   authenticated  seed fake tokens into sessionStorage, default true for /dashboard and /connect
+//   authenticated  seed fake tokens into sessionStorage, default true for /dashboard, /connect and /account
 //   expectConsoleErrors  true when the scenario forces API errors on purpose
 //   allowPending  true to screenshot while mocked requests are still in flight (loading states)
 
@@ -112,6 +112,13 @@ const withoutDemoCredentials = async (page) => {
     await route.fulfill({ response, body })
   })
 }
+
+// Every /account tab, so theme coverage of the account area is checked in light and dark.
+const accountTabShots = ['', 'banks', 'appearance', 'privacy', 'security'].map((tab) => ({
+  name: `account-${tab || 'general'}`,
+  path: tab ? `/account/${tab}` : '/account',
+  viewports: [1280, 390],
+}))
 
 const landingViewportShots = [
   { name: 'landing-top', after: revealWholePage },
@@ -433,6 +440,7 @@ const baseScenarios = [
     viewports: [390],
     after: openByName('Menu'),
   },
+  ...accountTabShots,
   ...landingViewportShots,
   {
     name: 'landing-reduced-motion',
@@ -456,7 +464,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-journey-progress', 'learn-stage-paychecks', 'learn-stage-goals-last-tab', 'learn-lesson-payoff', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
+const darkVariantNames = new Set([...accountTabShots.map((scenario) => scenario.name), ...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-journey-progress', 'learn-stage-paychecks', 'learn-stage-goals-last-tab', 'learn-lesson-payoff', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account: General, Privacy, Security with proposed fields (desktop and 390)</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;
+--acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;--neg:#8a2c2c;--warn:#92400e;--warn-bg:#fef3c7;--gate:#7a3e00;--gate-bg:#ffe8cc}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--neg:#f2a3a3;--warn:#fcd34d;--warn-bg:#3a2a08;--gate:#ffd9a3;--gate-bg:#4a2e0a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d9dde3;line-height:1.45;color:#1d1d1f}
+button,input,select{font:inherit;color:inherit}a{color:var(--acc-ink)}
+.intro{max-width:1100px;margin:16px auto;padding:0 16px;font-size:14px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;white-space:nowrap;vertical-align:middle;margin-left:6px}
+.t-ui{background:var(--acc-soft);color:var(--acc-ink);border:1px solid var(--acc-tint)}
+.t-gate{background:var(--gate-bg);color:var(--gate);border:1px solid #e0a35a}
+.t-later{background:var(--soft);color:var(--mute);border:1px dashed var(--mute)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:0 16px 40px}
+.frame{width:1060px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frame.m{width:390px}
+.cap{padding:6px 16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--soft)}
+.shell{display:grid;grid-template-columns:200px 1fr}.m .shell{display:block}
+.rail{padding:20px 12px;border-right:1px solid var(--line)}.m .rail{display:none}
+.rail a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:14px}
+.rail a[aria-current=page]{background:var(--acc-soft);color:var(--ink);font-weight:600}
+.back{display:none}.m .back{display:flex;align-items:center;min-height:44px;padding:0 14px;color:var(--acc-ink);font-size:14px}
+.main{padding:24px 32px 32px;min-width:0}.m .main{padding:6px 14px 24px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0}
+.sec{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px;margin-top:16px}.m .sec{padding:14px}
+.sec>h3{margin-bottom:2px}.sec>p.d{margin:0 0 10px;color:var(--mute);font-size:13px}
+.id{display:flex;align-items:center;gap:14px}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;background:var(--acc);color:var(--on-acc);flex:none}
+.id b{font-size:17px;display:block}.id span{font-size:13px;color:var(--mute)}
+.swatches{display:flex;gap:8px;margin-top:6px}.sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;display:grid;place-items:center;font-size:12px}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.m .grid2{grid-template-columns:1fr}
+label,.lab{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:14px}
+.in[disabled]{background:var(--soft);color:var(--mute)}.in:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:12px;color:var(--mute);margin-top:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.rowt{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.rowt:first-of-type{border-top:0}
+.rowt b{font-size:14px;display:block}.rowt span.s{font-size:13px;color:var(--mute)}
+.sw2{width:46px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none;margin-top:2px}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw2[aria-checked=true]{background:var(--acc)}.sw2[aria-checked=true]::after{left:21px}
+.sw2{position:relative}.sw2::before{content:"";position:absolute;inset:-8px -2px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:500}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}.btn.dng{color:var(--neg);border-color:var(--neg)}
+.savebar{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:18px;padding:12px 16px;border:1px solid var(--acc-tint);background:var(--acc-soft);border-radius:14px;flex-wrap:wrap}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--acc-soft);color:var(--acc-ink)}
+.dlg{border:1px solid #e0a35a;background:var(--warn-bg);color:var(--ink);border-radius:14px;padding:14px;margin-top:14px;font-size:14px}
+.never li{margin:2px 0}.never{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mute)}
+.sess{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sess:first-of-type{border-top:0}.sess .n{flex:1}.sess b{font-size:14px;display:block}.sess span{font-size:12px;color:var(--mute)}
+.ok{color:var(--acc-ink);font-size:13px}
+.tbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ccc;padding:8px 16px;font-size:14px;text-align:center}
+</style></head><body>
+<div class="tbar">Fake data. Light and dark pairs. Toggles, chips and swatches work; Tab through to check focus rings.</div>
+<div class="intro"><b>Proposed Account fields.</b> Every field is tagged. Only tagged "UI only" ships in the recommended first slice.
+<div class="legend"><span class="tag t-ui">UI only: existing data and endpoint</span><span class="tag t-gate">HUMAN GATE: migration, endpoint, auth or Plaid code</span><span class="tag t-later">Later or not recommended (drawn so you can say no)</span></div></div>
+<div class="wrap" id="root"></div>
+<script>
+var NAV=["General","Linked banks","Appearance","Privacy","Security"];
+var uid=0;
+function shell(cap,dark,m,tab,inner){
+ return '<div class="frame'+(dark?' dark':'')+(m?' m':'')+'"><div class="cap">'+cap+(dark?' / dark':' / light')+'</div><div class="shell"><nav class="rail" aria-label="Account sections">'+NAV.map(function(n){return '<a href="#"'+(n===tab?' aria-current="page"':'')+'>'+n+'</a>'}).join("")+'</nav><div><a class="back" href="#">\u2190 Back to account</a><div class="main"><h2>'+tab+'</h2>'+inner+'</div></div></div></div>'}
+function tag(k,t){return '<span class="tag t-'+k+'">'+t+'</span>'}
+var UI=tag("ui","UI only"),G=function(w){return tag("gate","GATE: "+w)},LATER=function(w){return tag("later",w)};
+function field(label,val,opts){opts=opts||{};var id="f"+(++uid);return '<div><label for="'+id+'">'+label+(opts.tag||"")+'</label><input class="in" id="'+id+'" value="'+(val||"")+'"'+(opts.dis?' disabled':'')+(opts.ph?' placeholder="'+opts.ph+'"':'')+'>'+(opts.hint?'<div class="hint">'+opts.hint+'</div>':'')+'</div>'}
+function selectf(label,opts,sel,tg,hint){var id="s"+(++uid);return '<div><label for="'+id+'">'+label+tg+'</label><select class="in" id="'+id+'">'+opts.map(function(o){return '<option'+(o===sel?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>'}
+function chips(label,list,on,tg){return '<div><span class="lab">'+label+tg+'</span><div class="chips" role="group" aria-label="'+label+'">'+list.map(function(c){return '<button type="button" class="chip" aria-pressed="'+(on.indexOf(c)>=0)+'">'+c+'</button>'}).join("")+'</div></div>'}
+function sw(label,sub,on,tg){var id="t"+(++uid);return '<div class="rowt"><div><b id="'+id+'">'+label+tg+'</b><span class="s">'+sub+'</span></div><button type="button" class="sw2" role="switch" aria-checked="'+on+'" aria-labelledby="'+id+'"></button></div>'}
+var COLORS=["#0b7285","#5b4bb7","#b4572b","#2f7d4f"];
+function general(st){
+ var empty=st==="empty",edited=st==="edited";
+ var name=empty?"Test":edited?"Alex":"Alex";
+ return '<div class="sec"><div class="id"><span class="av" aria-hidden="true">'+(empty?"T":"AM")+'</span><div><b>'+(empty?"Test User":"Alex Morgan")+'</b><span>test.user@example.com</span></div></div>'+
+ '<div style="margin-top:12px"><span class="lab">Avatar color'+G("migration")+'</span><div class="swatches" role="group" aria-label="Avatar color">'+COLORS.map(function(c,i){return '<button type="button" class="sw" aria-label="Color '+(i+1)+'" aria-pressed="'+(i===0)+'" style="background:'+c+'"></button>'}).join("")+'</div><div class="hint">Initials on a color. No photo upload, so nothing to store or moderate.</div></div></div>'+
+ '<div class="sec"><h3>Personal details</h3><p class="d">Used to greet you and in the app header. Never shown to other people.</p><div class="grid2">'+
+ field("Email","test.user@example.com",{dis:1,hint:"Email change is not available yet."})+
+ field("Display name"+G("migration"),empty?"":"Alex",{ph:"What should we call you?",hint:"Optional. Shown in the greeting instead of your first name."})+
+ field("First name",empty?"Test":"Alex")+field("Last name",empty?"User":(edited?"Morgan-Lee":"Morgan"))+
+ field("Phone (optional)",empty?"":"2125550100",{hint:"US or Canadian numbers only. We do not verify it or send messages to it."})+
+ '<div><span class="lab">Age bracket</span><div style="min-height:44px;display:flex;align-items:center">25 to 34 <span class="hint" style="margin-left:8px">Your birth date is never shown.</span></div></div></div></div>'+
+ '<div class="sec"><h3>Region</h3><p class="d">Controls dates, number formats and when a day ends in your insights.</p><div class="grid2">'+
+ selectf("Time zone",["America/New_York (auto-detected)","America/Chicago","America/Denver","America/Los_Angeles"],"America/New_York (auto-detected)",G("migration"),"Detected from your browser. Change it any time.")+
+ '<div><label>Currency</label><input class="in" value="US dollar (sandbox data is USD)" disabled><div class="hint">'+LATER("Later: single currency today")+'</div></div></div></div>'+
+ '<div class="sec"><h3>About your finances</h3><p class="d">All optional. Used only to tailor insights and Learn. Change or clear any answer; clearing deletes it.'+UI+'</p><div class="grid2">'+
+ selectf("Employment",["Not set","Employed","Self-employed","Student","Retired","Between jobs"],empty?"Not set":"Employed","")+
+ selectf("Income range (not exact income)",["Not set","Under $25k","$25k to $50k","$50k to $100k","$100k to $200k","Over $200k"],empty?"Not set":"$50k to $100k","")+
+ '<div style="grid-column:1/-1">'+chips("Goals",["Save for emergencies","Pay down debt","Budget better","Save for a home","Retire comfortably"],empty?[]:["Save for emergencies","Budget better"],"")+'</div>'+
+ selectf("Household size"+G("migration"),["Not set","Just me","2","3","4 or more"],"Not set","","Optional. Helps tune budget suggestions.")+
+ selectf("Month starts on"+G("migration"),["1st","15th","25th"],"1st",LATER("Later"),"Fiscal month start. Needs budget logic changes, so not in the first slice.")+
+ '</div></div>'+
+ (edited?'<div class="savebar" role="status"><span>You have unsaved changes: last name.</span><span><button class="btn" type="button">Discard</button> <button class="btn pri" type="button">Save changes</button></span></div>':'<p class="hint" style="margin-top:14px">The Save changes bar appears only after you edit something. Nothing to save, no button.</p>')
+}
+function privacy(st){
+ var empty=st==="empty",del=st==="confirm";
+ return '<div class="sec"><h3>Consents</h3><p class="d">Each change saves immediately and can be reverted.</p>'+
+ sw("Personalized insights","Use your age and profile answers to tailor insights. Turning this off deletes saved profile answers.",!empty,"")+
+ sw("Product emails","Product news and tips by email. Nothing is sent today.",false,"")+'</div>'+
+ '<div class="sec"><h3>Email preferences'+LATER("Not recommended yet")+'</h3><p class="d">Weekly insight digest and budget alerts. We recommend not drawing these in the product until FinSight actually sends them; a toggle that does nothing looks fake.</p>'+
+ sw("Weekly insight digest","Preference only, no email is sent."+"",false,G("migration"))+sw("Budget alerts","Preference only, no email is sent.",false,G("migration"))+'</div>'+
+ '<div class="sec"><h3>Your data</h3><p class="d">You own your profile data. Transactions and bank data are not in the export.</p>'+
+ '<div class="rowt"><div><b>Download my data'+G("new endpoint")+'</b><span class="s">A JSON file with your profile, consents and Learn progress.</span></div><button class="btn" type="button">Download</button></div>'+
+ '<div class="rowt"><div><b>Delete my account and data'+G("migration, production data")+'</b><span class="s">Removes your profile, linked banks, transactions and insights. This cannot be undone.</span></div><button class="btn dng" type="button">Delete\u2026</button></div>'+
+ (del?'<div class="dlg" role="alertdialog" aria-labelledby="dl'+(++uid)+'"><p id="dl'+uid+'" style="margin:0 0 8px"><b>Delete everything?</b> Type DELETE to confirm. This removes your account, banks, transactions and insights.</p><input class="in" aria-label="Type DELETE" value="DEL" style="max-width:240px"> <button class="btn dng" type="button" disabled>Delete forever</button> <button class="btn" type="button">Cancel</button></div>':'')+'</div>'+
+ '<div class="sec"><h3>Terms and privacy</h3><p class="d">Accepted version 2026-12-v1 on Dec 2, 2026'+G("API field, no migration")+'</p><a href="#">Terms of service</a> \u00b7 <a href="#">Privacy policy</a></div>'+
+ '<div class="sec"><h3>How we protect your data</h3><ul class="never"><li>Banks connect through Plaid, read-only. FinSight never sees your bank login and cannot move money.</li><li>This is a sandbox: demo data only, no real banks.</li><li>Your session token lives in this browser tab only.</li></ul></div>'}
+function security(st){
+ var empty=st==="empty";
+ return '<div class="sec"><h3>Sign-in</h3>'+
+ '<div class="rowt"><div><b>Last sign-in'+G("migration")+'</b><span class="s">Today, 9:02 am, Chrome on macOS</span></div></div>'+
+ '<div class="rowt"><div><b>Password'+G("auth code")+'</b><span class="s">Change your password. You will be signed out on other devices.</span></div><button class="btn" type="button">Change password</button></div></div>'+
+ '<div class="sec"><h3>Where you are signed in'+G("auth code and migration")+'</h3><p class="d">Device type and sign-in time only. We do not show or store IP addresses.</p>'+
+ (empty?'<p class="d" style="margin:0">Only this device. Nothing else is signed in.</p>':'<div class="sess"><div class="n"><b>Chrome on macOS <span class="pill">This device</span></b><span>Signed in today, 9:02 am</span></div></div><div class="sess"><div class="n"><b>Safari on iPhone</b><span>Signed in Dec 18</span></div><button class="btn" type="button">Sign out</button></div>')+
+ '<div style="margin-top:10px"><button class="btn" type="button">Sign out of all other devices</button></div></div>'+
+ '<div class="sec"><h3>This device</h3><button class="btn" type="button" style="margin-top:8px">Log out</button></div>'+
+ '<div class="sec"><h3>What FinSight never asks for</h3><ul class="never"><li>Your bank username or password</li><li>Social Security or government ID numbers</li><li>Your home address or exact income</li></ul><p class="hint">Honest, plain, and the strongest trust signal on the page.'+UI+'</p></div>'}
+var out="";
+[["General, empty (new user)","empty","General",general],["General, edited (unsaved)","edited","General",general],["Privacy, default","default","Privacy",privacy],["Privacy, delete confirmation open","confirm","Privacy",privacy],["Security, with sessions","default","Security",security],["Security, empty (this device only)","empty","Security",security]].forEach(function(s){
+ [false,true].forEach(function(d){out+=shell(s[0],d,false,s[2],s[3](s[1]))})});
+[["General, edited, 390","edited","General",general],["Privacy, 390","default","Privacy",privacy],["Security, 390","default","Security",security]].forEach(function(s){
+ [false,true].forEach(function(d){out+=shell(s[0],d,true,s[2],s[3](s[1]))})});
+document.getElementById("root").innerHTML=out;
+document.addEventListener("click",function(e){var c=e.target.closest(".chip");if(c){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true");return}
+ var s=e.target.closest(".sw2");if(s){s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true");return}
+ var w=e.target.closest(".sw");if(w){w.parentNode.querySelectorAll(".sw").forEach(function(x){x.setAttribute("aria-pressed",x===w)})}});
+</script></body></html>
