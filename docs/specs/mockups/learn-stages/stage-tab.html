@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn stages: stage tab detail (desktop 1280)</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7;--sug:#5b21b6;--sug-bg:#ede9fe;--note-bg:#f1f5f9}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--sug:#c4b5fd;--sug-bg:#2a1f55;--note-bg:#1a1d29}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}a{color:var(--acc-ink)}button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;border-bottom:1px solid var(--line)}.logo{font-weight:700;font-size:18px}.logo b{color:var(--acc-ink)}.sp{flex:1}
+.sub{display:flex;gap:6px;padding:8px 32px;border-bottom:1px solid var(--line)}.sub span{padding:6px 14px;border-radius:99px;color:var(--mute);font-size:14px}.sub .cur{background:var(--acc);color:var(--on-acc)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.wrap{max-width:1216px;margin:0 auto;padding:32px 32px 64px}h2{font-size:22px;margin:0 0 6px}.mute{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.tab{display:flex;align-items:center;gap:8px;padding:12px 14px;border:0;background:none;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px;border-radius:8px 8px 0 0;min-height:48px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}.tab:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ring{position:relative;width:30px;height:30px;flex:none}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round}.ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}.pill.prog{background:var(--warn-bg);color:var(--warn)}
+.sug{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--sug-bg);color:var(--sug);white-space:nowrap}
+.eyebrow{font-size:13px;color:var(--mute);margin-top:24px}.trackhead{display:flex;gap:20px;align-items:center;justify-content:space-between;margin:4px 0 16px}.grow{flex:1}
+.learn{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:16px;background:var(--soft)}.learn ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+.cards{display:grid;gap:12px}.card{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:inherit}.card:hover{border-color:var(--acc)}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}
+.card.done{padding:8px 16px;gap:12px;background:var(--soft);border-color:transparent;font-size:14px}.card.done .num{background:var(--acc);color:var(--on-acc);width:22px;height:22px;font-size:12px}
+.xp{font-size:13px;color:var(--mute)}
+.pro{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--note-bg);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:16px}
+.foot{margin-top:24px;color:var(--mute);font-size:14px}.h3{font-size:15px;margin:28px 0 8px}
+.annot{margin:24px 0 0;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><span class="logo">Fin<b>Sight</b></span><span class="sp"></span><button class="btn" id="dk" aria-pressed="false">Dark</button></div>
+<div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="cur" aria-current="page">Learn</span></div>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Learn sections" id="tablist"></div>
+
+<section role="tabpanel" aria-labelledby="t3" tabindex="0">
+ <div class="eyebrow">Stage 3 of 5</div>
+ <div class="trackhead"><div><h2>Paychecks and credit</h2><div class="mute">0 of 5 completed, 0 of 80 XP</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">First: Read your paycheck</span><a class="btn pri" href="#">Start</a></span></div>
+ <div class="learn"><b>What you will learn</b><ul><li>What gross pay, net pay, and withholding mean on a pay stub.</li><li>What a credit report is, and what tends to move a score.</li></ul></div>
+ <div class="cards">
+  <a class="card" href="#"><span class="num">11</span><span class="grow"><b>Read your paycheck</b><br><span class="mute">15 XP, 3 quiz questions</span><br><span class="sug">Suggested for your age range</span></span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">12</span><span class="grow"><b>Your W-4: what it does</b><br><span class="mute">20 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">13</span><span class="grow"><b>Credit reports and scores</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">14</span><span class="grow"><b>What moves a credit score</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+  <a class="card" href="#"><span class="num">15</span><span class="grow"><b>Using a credit card well</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+ </div>
+ <p class="foot">General education, not financial, tax, or legal advice.</p>
+
+ <h3 class="h3">Variant: a Phase B stage with a started lesson (Stage 7 of 7, shown for the professional note)</h3>
+ <div class="eyebrow" style="margin-top:0">Stage 7 of 7</div>
+ <div class="trackhead"><div><h2>Retirement and later life</h2><div class="mute">1 of 6 completed, 20 of 120 XP</div></div><span style="display:flex;align-items:center;gap:10px"><span class="mute">Next: Social Security: the claiming tradeoff</span><a class="btn pri" href="#">Continue</a></span></div>
+ <div class="cards">
+  <a class="card done" href="#"><span class="num" aria-hidden="true">&#10003;</span><span class="grow"><b>Planning retirement income</b><span class="vh"> Completed</span></span><span class="xp">+20 XP</span></a>
+  <a class="card" href="#" style="border-color:var(--acc)"><span class="num">31</span><span class="grow"><b>Social Security: the claiming tradeoff</b><br><span class="mute">20 XP, 3 quiz questions</span><br><span class="sug">Suggested for your age range</span></span><span class="pill prog">Up next</span></a>
+  <a class="card" href="#"><span class="num">32</span><span class="grow"><b>Medicare basics and enrollment windows</b><br><span class="mute">20 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+ </div>
+ <div class="pro" role="note"><span aria-hidden="true">&#9432;</span><span>This is general information. For your own situation, talk to a qualified professional. General education, not financial, tax, or legal advice.</span></div>
+ <p class="annot">Stage tab = existing track tab plus the "Stage k of N" eyebrow and "What you will learn". Completed rows stay compact; Up next is a highlight only. The professional note shows on every Stage 7 lesson page and under the stage list.</p>
+</section>
+</main>
+<script>
+var S=[["Money foundations",6,6],["Taxes and programs",4,1],["Paychecks and credit",5,0],["Debt and student loans",4,0],["Goals and investing",6,0]];
+function ring(a,b){var c=2*Math.PI*11;return '<span class="ring"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-a/b)+'"/></svg><i aria-hidden="true">'+a+'/'+b+'</i><span class="vh">'+a+' of '+b+' completed</span></span>'}
+var h='<button class="tab" role="tab" aria-selected="false" tabindex="-1">You<span class="pill">Sapling</span></button>';
+S.forEach(function(s,i){h+='<button class="tab" role="tab" '+(i===2?'id="t3" aria-selected="true"':'aria-selected="false" tabindex="-1"')+'>'+ring(s[2],s[1])+(i+1)+' '+s[0]+'</button>'});
+document.getElementById('tablist').innerHTML=h;
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>

@@ -171,7 +171,7 @@ const LESSON_ANSWERS = {
   'deductions-vs-credits': [0, 0, 0],
 }
 
-const ALL_LESSON_IDS = ['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund', 'spot-scams', 'compound-interest', 'trump-account-basics', 'trump-account-children', 'tax-year-checklist', 'deductions-vs-credits']
+const ALL_LESSON_IDS = ['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund', 'spot-scams', 'compound-interest', 'trump-account-basics', 'trump-account-children', 'tax-year-checklist', 'deductions-vs-credits', 'read-your-paycheck', 'your-w4', 'credit-reports-and-scores', 'what-moves-a-credit-score', 'using-a-credit-card-well', 'what-borrowing-costs', 'debt-payoff-order', 'student-loans-basics', 'student-loan-interest-deduction', 'sinking-funds', 'first-home-costs', 'investing-basics', 'index-funds-fees', 'employer-plan-match', 'traditional-vs-roth-ira']
 const allLessonsExcept = (...skipped) => ALL_LESSON_IDS.filter((lessonId) => !skipped.includes(lessonId))
 
 const focusPreviousMonth = async (page) => {
@@ -347,6 +347,32 @@ const baseScenarios = [
     data: { learn: buildLearnProgress([], { has_children: true }) },
   },
   {
+    name: 'learn-journey-progress',
+    path: '/dashboard/learn?tab=you',
+    data: {
+      learn: buildLearnProgress(['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund', 'spot-scams', 'compound-interest', 'read-your-paycheck', 'your-w4']),
+    },
+  },
+  {
+    name: 'learn-stage-paychecks',
+    path: '/dashboard/learn?tab=paychecks-and-credit',
+    data: { learn: buildLearnProgress(['read-your-paycheck', 'your-w4']) },
+  },
+  {
+    name: 'learn-stage-goals-last-tab',
+    path: '/dashboard/learn?tab=goals-and-investing',
+    data: { learn: buildLearnProgress(['sinking-funds']) },
+  },
+  { name: 'learn-lesson-payoff', path: '/dashboard/learn/debt-payoff-order' },
+  {
+    name: 'learn-lesson-payoff-error',
+    path: '/dashboard/learn/debt-payoff-order',
+    after: async (page) => {
+      await page.getByLabel(/Monthly amount for all three debts/).fill('0')
+      await page.waitForTimeout(200)
+    },
+  },
+  {
     name: 'learn-tab-switch',
     path: '/dashboard/learn',
     after: async (page) => {
@@ -430,7 +456,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-journey-progress', 'learn-stage-paychecks', 'learn-stage-goals-last-tab', 'learn-lesson-payoff', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }

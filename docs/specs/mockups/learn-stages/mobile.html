@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn stages: mobile 390</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7;--sug:#5b21b6;--sug-bg:#ede9fe;--pg:#e9ecef}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--sug:#c4b5fd;--sug-bg:#2a1f55;--pg:#05070d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--pg);line-height:1.45}button{font:inherit;color:inherit}
+.bar0{padding:10px 16px;display:flex;justify-content:flex-end}.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:44px}.btn:focus-visible,.row:focus-visible,.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.frames{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;padding:8px 16px 40px}
+.phone{width:390px;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding-bottom:20px}
+.cap{width:390px;font-size:13px;color:var(--mute);margin-bottom:6px;text-align:center}
+.menu{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.menu b{color:var(--acc-ink)}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.tab{display:flex;align-items:center;gap:8px;padding:10px 12px;min-width:96px;min-height:56px;border:0;background:none;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:14px}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.ring{position:relative;width:30px;height:30px;flex:none}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round}.ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pad{padding:16px;display:grid;gap:14px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:0}.mute{color:var(--mute);font-size:13px}.grow{flex:1;min-width:0}
+.resume{border:1px solid var(--acc-tint);background:var(--acc-soft);border-radius:14px;padding:14px}.resume .btn{margin-top:10px;background:var(--acc);color:var(--on-acc);border-color:var(--acc);display:inline-flex;align-items:center}
+.pill{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.pill.prog{background:var(--warn-bg);color:var(--warn)}
+.sug{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--sug-bg);color:var(--sug);white-space:nowrap;display:inline-block;margin-top:2px}
+.pb{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}.pb>div{height:100%;background:var(--acc);border-radius:99px}
+.jr{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;min-height:56px}
+.node{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:13px;flex:none}.row.done .node{background:var(--acc);color:var(--on-acc)}.row.prog .node{outline:2px solid var(--acc)}
+.lad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:11px;text-align:center;color:var(--mute)}.lad .pl{width:40px;height:40px;margin:0 auto 2px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}.lad .on .pl{background:var(--acc-soft);outline:2px solid var(--acc)}.lad .on{color:var(--ink);font-weight:600}.lad .f .pl{opacity:.55}
+.card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;min-height:56px}.card.done{background:var(--soft);border-color:transparent;padding:8px 12px;min-height:44px;font-size:14px}
+.eyebrow{font-size:12px;color:var(--mute)}.learn{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}.learn ul{margin:4px 0 0;padding-left:18px}
+.step{font-size:11px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bar0"><button class="btn" id="dk" aria-pressed="false">Dark</button></div>
+<div class="frames">
+ <div><div class="cap">You tab (scroll order: resume, level, journey, then the rest)</div>
+ <div class="phone">
+  <div class="menu"><span><b>Learn</b></span><span>Menu</span></div>
+  <div class="tabs" role="tablist" aria-label="Learn sections" id="tl1"></div>
+  <div class="pad">
+   <div class="resume"><div class="mute">Pick up where you left off</div><h3>Your tax-year checklist: what to gather</h3><div class="mute">Stage 2, 15 XP, 3 quiz questions</div><a class="btn" href="#">Continue</a></div>
+   <div class="box"><div class="mute">Your level</div><h2>Sapling</h2><div style="font-size:14px">100 XP, 5 XP to Young tree</div><div class="pb" role="progressbar" aria-label="Progress to Young tree" aria-valuenow="100" aria-valuemin="60" aria-valuemax="105"><div style="width:89%"></div></div>
+    <div class="lad" id="lad"></div></div>
+   <div class="box"><h2>Your journey</h2><div class="mute">Open any stage. Nothing is locked.</div><ol class="jr" id="jr"></ol></div>
+   <div class="box"><h2>Picked for you</h2><div class="mute">Based on your answers and the age range you chose to share.</div>
+    <a class="card" href="#" style="margin-top:8px"><span class="node">11</span><span class="grow"><b style="font-size:14px">Read your paycheck</b><br><span class="mute">Stage 3, 15 XP</span><br><span class="sug">Suggested for your age range</span></span></a></div>
+  </div></div></div>
+
+ <div><div class="cap">Stage tab (Stage 3)</div>
+ <div class="phone">
+  <div class="menu"><span><b>Learn</b></span><span>Menu</span></div>
+  <div class="tabs" role="tablist" aria-label="Learn sections" id="tl2"></div>
+  <div class="pad">
+   <div><div class="eyebrow">Stage 3 of 5</div><h2>Paychecks and credit</h2><div class="mute">0 of 5 completed, 0 of 80 XP</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="mute grow">First: Read your paycheck</span><a class="btn" style="background:var(--acc);color:var(--on-acc);border-color:var(--acc);display:inline-flex;align-items:center" href="#">Start</a></div></div>
+   <div class="learn"><b>What you will learn</b><ul><li>Gross pay, net pay, and withholding.</li><li>What moves a credit score.</li></ul></div>
+   <a class="card" href="#"><span class="node">11</span><span class="grow"><b style="font-size:14px">Read your paycheck</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+   <a class="card" href="#"><span class="node">12</span><span class="grow"><b style="font-size:14px">Your W-4: what it does</b><br><span class="mute">20 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+   <a class="card" href="#"><span class="node">13</span><span class="grow"><b style="font-size:14px">Credit reports and scores</b><br><span class="mute">15 XP, 3 quiz questions</span></span><span class="pill">Not started</span></a>
+   <p class="mute" style="margin:0">General education, not financial, tax, or legal advice.</p>
+  </div></div></div>
+</div>
+<script>
+var S=[["Money foundations",6,6],["Taxes and programs",4,1],["Paychecks and credit",5,0],["Debt and student loans",4,0],["Goals and investing",6,0]];
+function ring(a,b){var c=2*Math.PI*11;return '<span class="ring"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-a/b)+'"/></svg><i aria-hidden="true">'+a+'/'+b+'</i><span class="vh">'+a+' of '+b+' completed</span></span>'}
+function strip(id,selIdx){var h='<button class="tab" role="tab" aria-selected="'+(selIdx===-1)+'">You<span class="pill">Sapling</span></button>';
+ S.forEach(function(s,i){h+='<button class="tab" role="tab" aria-selected="'+(selIdx===i)+'">'+ring(s[2],s[1])+(i+1)+' '+s[0]+'</button>'});document.getElementById(id).innerHTML=h}
+strip('tl1',-1);strip('tl2',2);
+var j='';S.forEach(function(s,i){var st=s[2]===s[1]?'done':s[2]>0?'prog':'';var lab=st==='done'?'Completed':st==='prog'?'In progress':'Not started';
+ j+='<li><a class="row '+st+'" href="#"><span class="node">'+(st==='done'?'&#10003;':i+1)+'</span><span class="grow"><b style="font-size:14px">'+s[0]+'</b><br><span class="mute">'+s[2]+' of '+s[1]+' completed</span></span><span class="pill '+(st==='prog'?'prog':'')+'">'+lab+'</span></a></li>'});
+document.getElementById('jr').innerHTML=j;
+var NM=[["Sprout",0],["Seedling",20],["Sapling",60],["Young tree",105],["Money tree",135],["Grove",215],["Orchard",300],["Forest",380]];
+document.getElementById('lad').innerHTML=NM.map(function(n,i){return '<div class="'+(i===2?'on':i>2?'f':'')+'"><div class="pl"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35V'+(30-i*1.5)+'" stroke="#8a5a2b" stroke-width="'+(2+i*.4)+'"/><circle cx="20" cy="'+(24-i*1.4)+'" r="'+(5+i*.9)+'" fill="#1fa2b8"/></svg></div>'+n[0]+'<br>'+n[1]+' XP</div>'}).join('');
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>

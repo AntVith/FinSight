@@ -1,4 +1,7 @@
 import type { KeyFact } from '../types'
+import { factsStage3 } from './factsStage3'
+import { factsStage4 } from './factsStage4'
+import { factsStage5 } from './factsStage5'
 
 // Only figures confirmed on a primary source (irs.gov) belong here. Review each January.
 // Confirmed 2026-12-18 on irs.gov/trumpaccounts, trumpaccounts.gov, the Form 4547 page, and the IRS 2026 inflation adjustments release.
@@ -44,6 +47,9 @@ export const facts: Record<string, KeyFact> = {
     taxYear: 2026,
     sourceUrl: TAX_INFLATION_SOURCE,
   },
+  ...factsStage3,
+  ...factsStage4,
+  ...factsStage5,
 }
 
 /** Replaces `{{fact:<id>}}` tokens with fact values; throws on an unknown id. */

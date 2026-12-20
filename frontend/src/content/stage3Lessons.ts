@@ -1,0 +1,221 @@
+import type { Lesson, Track } from '../types'
+
+export const stage3Track: Track = {
+  id: 'paychecks_and_credit',
+  title: 'Paychecks and credit',
+  summary: 'Reading a paycheck, the W-4, credit reports, scores, and using a card well.',
+  learnLine: 'How a paycheck is calculated, what a credit score reflects, and how to use credit well.',
+  order: 3,
+}
+
+const REVIEWED = '2026-12-20'
+
+export const stage3Lessons: Lesson[] = [
+  {
+    id: 'read-your-paycheck',
+    title: 'Read your paycheck',
+    track: 'paychecks_and_credit',
+    xp: 15,
+    factIds: ['fica_social_security_rate', 'fica_medicare_rate', 'fica_wage_base', 'fica_additional_medicare'],
+    sources: [{ label: 'IRS: Tax Topic 751, Social Security and Medicare withholding rates', url: 'https://www.irs.gov/taxtopics/tc751' }],
+    claims: 'irs-confirmed',
+    taxYear: 2027,
+    lastReviewed: REVIEWED,
+    body: [
+      'A paycheck shows two totals. Gross pay is what you earned before anything is taken out. Net pay, often called take-home pay, is what reaches your bank account after deductions.',
+      'The gap between them is mostly taxes. Federal income tax is withheld based on the information you gave your employer. Many states and some cities add their own income tax.',
+      'FICA is the payroll tax that funds Social Security and Medicare. The Social Security employee share is {{fact:fica_social_security_rate}}. The Medicare employee share is {{fact:fica_medicare_rate}}. Social Security tax applies only up to a yearly wage base, currently {{fact:fica_wage_base}} of earnings.',
+      'Higher earners also see an extra Medicare line: {{fact:fica_additional_medicare}}.',
+      'Other deductions depend on your job. Common ones are health insurance premiums, contributions to a workplace retirement plan, and union dues. Some come out before income tax is figured and some after, which is why they change your take-home pay by different amounts.',
+      'Most pay stubs also show a year-to-date column, a running total for each line since January. It is a quick way to spot a mistake, such as a missing deduction or a wrong pay rate.',
+      'Reading a stub line by line is a habit that makes surprises rarer: you can see what was earned, what went to taxes, and what was set aside for benefits.',
+    ],
+    quiz: [
+      {
+        prompt: 'What is the difference between gross pay and net pay?',
+        options: ['Gross is before deductions, net is after', 'Gross is after taxes, net is before', 'They are always equal'],
+        correctIndex: 0,
+        explanation: 'Gross pay is what you earned. Net pay is what is left after taxes and other deductions.',
+      },
+      {
+        prompt: 'What does FICA pay for?',
+        options: ['Social Security and Medicare', 'Only state roads', 'Your health insurance premium'],
+        correctIndex: 0,
+        explanation: 'FICA is the payroll tax that funds Social Security and Medicare.',
+      },
+      {
+        prompt: 'What is the year-to-date column useful for?',
+        options: ['Seeing running totals to spot mistakes', 'Predicting next year\'s tax rates', 'Choosing a bank'],
+        correctIndex: 0,
+        explanation: 'Year-to-date totals show how much has been earned and withheld so far, which helps catch errors.',
+      },
+    ],
+  },
+  {
+    id: 'your-w4',
+    title: 'Your W-4: what it does',
+    track: 'paychecks_and_credit',
+    xp: 20,
+    factIds: ['w4_purpose', 'w4_revisit_timing', 'withholding_estimator'],
+    sources: [
+      { label: 'IRS: About Form W-4', url: 'https://www.irs.gov/forms-pubs/about-form-w-4' },
+      { label: 'IRS: Tax Withholding Estimator', url: 'https://www.irs.gov/individuals/tax-withholding-estimator' },
+    ],
+    claims: 'irs-confirmed',
+    taxYear: 2027,
+    lastReviewed: REVIEWED,
+    body: [
+      'When you start a job, your employer asks you to fill out Form W-4. Its job is simple: it tells payroll how much federal income tax to hold back from each paycheck, {{fact:w4_purpose}}.',
+      'The form asks about your filing status, whether you have more than one job or a working spouse, credits for children or other dependents, and any extra amount you want withheld. Each answer nudges the amount taken from every paycheck.',
+      'Withholding is a prepayment, not the final bill. When you file your return, your actual tax is compared with what was withheld. If too little was withheld, you owe the difference. If too much, you get a refund. A large refund simply means more was held back than needed.',
+      'Nothing about a W-4 is permanent. The IRS suggests revisiting it {{fact:w4_revisit_timing}}. Common changes include a new job, marriage, a new child, or a big change in income.',
+      'For a more precise check, the IRS offers {{fact:withholding_estimator}}. It works from your recent pay stubs, and the IRS says it does not save or share what you enter.',
+      'Because a W-4 goes to your employer, keep it to the form itself and official IRS tools. This lesson explains what the form does; it is not advice about what to enter.',
+    ],
+    quiz: [
+      {
+        prompt: 'What does a W-4 tell your employer?',
+        options: ['How much federal income tax to withhold', 'How much to pay you in bonuses', 'Which bank to use'],
+        correctIndex: 0,
+        explanation: 'The form lets the employer withhold the correct federal income tax from your pay.',
+      },
+      {
+        prompt: 'What does a large refund usually mean?',
+        options: ['More tax was withheld than needed', 'You paid too little tax', 'The IRS made a mistake'],
+        correctIndex: 0,
+        explanation: 'Withholding is a prepayment. A refund is the amount withheld above the tax actually owed.',
+      },
+      {
+        prompt: 'When might it make sense to look at your W-4 again?',
+        options: ['After a major life or income change', 'Never, it is locked', 'Only when a refund is denied'],
+        correctIndex: 0,
+        explanation: 'The IRS suggests revisiting it each year and when your situation changes.',
+      },
+    ],
+  },
+  {
+    id: 'credit-reports-and-scores',
+    title: 'Credit reports and scores',
+    track: 'paychecks_and_credit',
+    xp: 15,
+    factIds: [],
+    sources: [
+      { label: 'CFPB: Credit reports and scores', url: 'https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/' },
+      { label: 'FTC: Free credit reports', url: 'https://consumer.ftc.gov/articles/free-credit-reports' },
+    ],
+    claims: 'evergreen',
+    lastReviewed: REVIEWED,
+    body: [
+      'A credit report is a record of your borrowing history. It lists accounts such as credit cards and loans, when they were opened, how much you owe, and whether payments were made on time. It also shows requests from lenders to look at your file.',
+      'A credit score is different: it is a number calculated from the report. It is a summary that lenders can read quickly. Several scoring models exist, so the same person can have more than one score at the same time.',
+      'Reports are kept by nationwide credit bureaus, which are companies that collect information from lenders. Each bureau may hold slightly different details, because not every lender reports to every bureau.',
+      'Lenders use reports and scores to judge how likely a borrower is to repay. Landlords, insurers, and some employers may also look, depending on the rules where you live.',
+      'Federal law lets you request free copies of your reports from each bureau on a regular schedule through an official central site. Checking a report you request yourself is not a hard inquiry and does not lower a score.',
+      'It is worth reading a report for accounts you do not recognize, wrong balances, or late marks that were not late. Errors can be disputed with the bureau and with the lender that reported them, and unfamiliar accounts can be a sign of identity theft.',
+    ],
+    quiz: [
+      {
+        prompt: 'What is the difference between a credit report and a credit score?',
+        options: ['The report is the history, the score is a number based on it', 'They are the same thing', 'The score lists every purchase'],
+        correctIndex: 0,
+        explanation: 'A report records accounts and payment history. A score is calculated from that report.',
+      },
+      {
+        prompt: 'Why is it useful to read your credit report?',
+        options: ['To catch errors or accounts you do not recognize', 'To raise your score instantly', 'To see your bank password'],
+        correctIndex: 0,
+        explanation: 'Reading a report helps you spot mistakes and signs of identity theft so they can be disputed.',
+      },
+      {
+        prompt: 'Does requesting your own report lower your score?',
+        options: ['No, it is not a hard inquiry', 'Yes, every time', 'Only on weekends'],
+        correctIndex: 0,
+        explanation: 'Checking your own report is a soft check and does not count against you.',
+      },
+    ],
+  },
+  {
+    id: 'what-moves-a-credit-score',
+    title: 'What moves a credit score',
+    track: 'paychecks_and_credit',
+    xp: 15,
+    factIds: [],
+    sources: [
+      { label: 'CFPB: What is a credit score?', url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-credit-score-en-315/' },
+      { label: 'FTC: Credit scores', url: 'https://consumer.ftc.gov/articles/credit-scores' },
+    ],
+    claims: 'evergreen',
+    lastReviewed: REVIEWED,
+    body: [
+      'Scoring models weigh several parts of your credit report. The exact formulas are private and differ between models, but the main ingredients are well known.',
+      'Payment history is usually the biggest. Paying on time builds a record of reliability, while a payment that is far past due can stay on a report for years.',
+      'Credit utilization is how much of your available revolving credit you are using. A balance close to the limit tends to look riskier than a balance that is small compared with the limit.',
+      'Length of credit history matters too. Older accounts that are in good standing give a longer record to judge, which is one reason closing a very old account can have an effect.',
+      'Credit mix and new credit round out the picture. A mix of account types can help a little. Applying for several new accounts in a short time creates hard inquiries and new accounts, which can lower a score for a while.',
+      'Things that do not appear in a score include your income, your savings, your age, and where you live. Checking your own score or report does not hurt it.',
+      'Scores move slowly. One on-time payment will not change much, and one mistake usually fades with time. Steady habits over months matter more than any single action, and nobody can promise a particular result.',
+    ],
+    quiz: [
+      {
+        prompt: 'Which factor usually carries the most weight?',
+        options: ['Payment history', 'Your income', 'Your job title'],
+        correctIndex: 0,
+        explanation: 'Whether you pay on time is typically the largest part of a score.',
+      },
+      {
+        prompt: 'What is credit utilization?',
+        options: ['How much available credit you are using', 'How many banks you use', 'How long you have had a job'],
+        correctIndex: 0,
+        explanation: 'Utilization compares your balances with your credit limits.',
+      },
+      {
+        prompt: 'Does your income appear in a credit score?',
+        options: ['No, it is not part of the score', 'Yes, it is the main part', 'Only for savings accounts'],
+        correctIndex: 0,
+        explanation: 'Scores are built from credit report data. Income and savings are not part of it.',
+      },
+    ],
+  },
+  {
+    id: 'using-a-credit-card-well',
+    title: 'Using a credit card well',
+    track: 'paychecks_and_credit',
+    xp: 15,
+    factIds: [],
+    sources: [
+      { label: 'CFPB: Credit cards', url: 'https://www.consumerfinance.gov/consumer-tools/credit-cards/' },
+      { label: 'FTC: Using credit cards', url: 'https://consumer.ftc.gov/articles/using-credit-cards-and-disputing-charges' },
+    ],
+    claims: 'evergreen',
+    lastReviewed: REVIEWED,
+    body: [
+      'A credit card lets you borrow for short periods. Each month the issuer sends a statement showing purchases, a balance, a minimum payment, and a due date.',
+      'The key choice is how much to pay. Paying the full statement balance by the due date usually means no interest on purchases. Paying only the minimum keeps the account in good standing but leaves a balance, and interest is charged on it. Interest compounds, so a carried balance can grow and take a long time to clear.',
+      'The annual percentage rate, or APR, is the yearly cost of borrowing. Cards often have a much higher APR than other kinds of loans. The grace period is the time between the end of a billing cycle and the due date, during which new purchases may not accrue interest if the prior balance was paid in full.',
+      'A late payment can bring a fee and may be reported to the credit bureaus. Setting up automatic payments for at least the minimum, plus a calendar reminder, are common ways people avoid missed due dates.',
+      'Keeping a balance well below the limit supports a healthier credit utilization picture. Cash advances usually cost more than purchases, and fees can apply.',
+      'Spending on a card is spending real money that is repaid later. Many people track card purchases alongside the rest of their budget so the statement holds no surprises.',
+      'Card terms vary by issuer and can change, so the statement and the card agreement are the authority on your own account.',
+    ],
+    quiz: [
+      {
+        prompt: 'What usually happens if you pay the full statement balance by the due date?',
+        options: ['No interest is charged on purchases', 'Interest doubles', 'The account closes'],
+        correctIndex: 0,
+        explanation: 'Paying in full within the grace period typically avoids interest on new purchases.',
+      },
+      {
+        prompt: 'What does APR describe?',
+        options: ['The yearly cost of borrowing', 'The size of your credit limit', 'The date a bill is due'],
+        correctIndex: 0,
+        explanation: 'APR is the annual percentage rate charged on a balance you carry.',
+      },
+      {
+        prompt: 'What can a late payment cause?',
+        options: ['A fee and a possible mark on your credit report', 'A higher credit limit', 'Nothing at all'],
+        correctIndex: 0,
+        explanation: 'Late payments can add fees and may be reported to the credit bureaus.',
+      },
+    ],
+  },
+]
