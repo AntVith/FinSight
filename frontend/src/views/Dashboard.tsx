@@ -275,7 +275,7 @@ export const Dashboard = () => {
       return (
         <>
           <DashboardSubNav>{updateDataControl}</DashboardSubNav>
-          <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+          <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:pt-4 sm:pb-10">
             <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
               <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white">
                 Overview
@@ -314,22 +314,11 @@ export const Dashboard = () => {
   return (
     <>
       <DashboardSubNav>{updateDataControl}</DashboardSubNav>
-      <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <div className="min-h-screen bg-slate-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:pt-4 sm:pb-10">
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
-        <header>
-          <div>
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] sm:tracking-[0.4em] text-gray-400 dark:text-gray-500 mb-2 sm:mb-3">
-              Dashboard
-            </p>
-            <h1
-              ref={pageHeadingRef}
-              tabIndex={-1}
-              className="outline-none text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tighter text-gray-950 dark:text-white"
-            >
-              {pageTitle}
-            </h1>
-          </div>
-        </header>
+        <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only">
+          {pageTitle}
+        </h1>
 
         {(fatalLedgerErrorMessage || insightPipelineErrorMessage) && (
           <div className="space-y-3">
