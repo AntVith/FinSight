@@ -106,10 +106,10 @@ describe('LessonQuiz', () => {
     await user.click(screen.getByLabelText('A'))
     await user.click(screen.getByLabelText('D'))
     await user.click(screen.getByRole('button', { name: 'Check answers' }))
-    expect(screen.getByRole('link', { name: `Next lesson: ${lessons[1].title}` })).toHaveAttribute(
-      'href',
-      `/dashboard/learn/${lessons[1].id}`,
-    )
+    const nextLink = screen.getByRole('link', { name: `Next lesson: ${lessons[1].title}` })
+    expect(nextLink).toHaveAttribute('href', `/dashboard/learn/${lessons[1].id}`)
+    expect(nextLink).toHaveTextContent('Next lesson')
+    expect(nextLink.querySelector('.max-sm\\:sr-only')).toHaveTextContent(`: ${lessons[1].title}`)
     expect(screen.getByRole('link', { name: 'Back to Money foundations' })).toHaveAttribute(
       'href',
       '/dashboard/learn?tab=money-foundations',
@@ -173,6 +173,7 @@ describe('LessonQuiz', () => {
     expect(screen.queryByRole('link', { name: /Next lesson/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to You' })).toHaveAttribute('href', '/dashboard/learn?tab=you')
     expect(screen.getAllByText('You reached Money tree.')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Review a lesson' })).toHaveAttribute('href', '/dashboard/learn?tab=money-foundations')
     expect(screen.getByText('Levels mark what you have learned. Nothing is lost if you pause.')).toBeInTheDocument()
   })
 
@@ -207,6 +208,21 @@ describe('LessonQuiz', () => {
     const text = document.body.textContent ?? ''
     expect(text).not.toMatch(/streak|lose|miss|hurry|countdown|timer|—/i)
     expect(text).not.toMatch(/\bonly\b/i)
+  })
+
+  // Spec criterion 13 mandates "Practice only, no XP added" while criterion 18 bans "only".
+  // This is the single named exception; every other use of the word stays banned.
+  it('allows only the mandated practice phrase to contain the word only', async () => {
+    const user = userEvent.setup()
+    renderQuiz({ practice: true })
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('D'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    const PRACTICE_PHRASE = 'Practice only, no XP added'
+    const text = (document.body.textContent ?? '').replace(PRACTICE_PHRASE, '')
+    expect(document.body.textContent).toContain(PRACTICE_PHRASE)
+    expect(text).not.toMatch(/\bonly\b/i)
+    expect(text).not.toMatch(/streak|lose|miss|hurry|countdown|timer|—/i)
   })
 
   it('removes the old All correct line', async () => {

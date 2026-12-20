@@ -233,12 +233,17 @@ export const LessonResults = ({
           {!saveFailed && nextLesson && (
             <LearnContinueButton
               to={`/dashboard/learn/${nextLesson.id}`}
-              label={`Next lesson: ${nextLesson.title}`}
+              label="Next lesson"
+              labelSuffix={`: ${nextLesson.title}`}
               state={{ focusHeading: true }}
             />
           )}
           {!saveFailed && !nextLesson && <LearnContinueButton to={youPath} label="Back to You" />}
-          <LearnContinueButton to={trackPath} label={`Back to ${trackName}`} variant={saveFailed ? 'primary' : 'outline'} />
+          {nextLesson || saveFailed ? (
+            <LearnContinueButton to={trackPath} label={`Back to ${trackName}`} variant={saveFailed ? 'primary' : 'outline'} />
+          ) : (
+            <LearnContinueButton to={trackPath} label="Review a lesson" variant="outline" />
+          )}
           {!saveFailed && (
             <button
               type="button"

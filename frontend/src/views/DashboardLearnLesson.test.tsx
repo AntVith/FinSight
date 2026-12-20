@@ -236,4 +236,16 @@ describe('DashboardLearnLesson', () => {
     expect(screen.queryByRole('link', { name: /Next lesson/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to You' })).toBeInTheDocument()
   })
+
+  it('shows Next lesson in the end card after completion, else Back to the track', () => {
+    renderLesson(lesson.id, { completedLessonIds: [lesson.id] })
+    expect(screen.getByRole('link', { name: 'Next lesson' })).toHaveAttribute('href', `/dashboard/learn/${lessons[1].id}`)
+    expect(screen.queryByRole('link', { name: 'Go to the quiz' })).not.toBeInTheDocument()
+  })
+
+  it('keeps Back to the track in the end card when no lesson is left', () => {
+    renderLesson(lesson.id, { completedLessonIds: lessons.map((candidate) => candidate.id) })
+    expect(screen.queryByRole('link', { name: 'Next lesson' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Back to Money foundations' }).length).toBeGreaterThan(0)
+  })
 })

@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { CalculatorPanel } from '../components/CalculatorPanel/CalculatorPanel'
 import { LessonHeader } from '../components/LessonHeader/LessonHeader'
+import { LearnContinueButton } from '../components/LearnContinueButton/LearnContinueButton'
 import { LessonQuiz } from '../components/LessonQuiz/LessonQuiz'
 import { lessons, renderLessonBody, tracks } from '../content'
 import { useLearn } from '../context/LearnContext'
@@ -59,6 +60,8 @@ export const DashboardLearnLesson = () => {
   const trackName = tracks.find((track) => track.id === lesson.track)?.title ?? ''
   const reachedLevelName = reachedLevel?.lessonId === lesson.id ? reachedLevel.name : null
   // The quiz shows the save failure next to the score once a pass was attempted here.
+  const nextLesson = nextLessonAfter(lesson, completedLessonIds)
+  const trackPath = learnTabPath(trackSlug(lesson.track))
   const quizShowsSaveError = passedLessonId === lesson.id
 
   return (
@@ -90,17 +93,29 @@ export const DashboardLearnLesson = () => {
 
       <div className="flex max-w-prose flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white p-4 dark:border-gray-600 dark:bg-gray-900">
         <div>
-          <p className="font-semibold text-slate-900 dark:text-white">Ready to check what you learned?</p>
+          <p className="font-semibold text-slate-900 dark:text-white">
+            {completed ? 'You finished this lesson' : 'Ready to check what you learned?'}
+          </p>
           <p className="text-[13px] text-slate-600 dark:text-gray-400">
-            {lesson.quiz.length} {lesson.quiz.length === 1 ? 'question' : 'questions'}. Take your time.
+            {completed
+              ? 'The practice quiz below stays open any time.'
+              : `${lesson.quiz.length} ${lesson.quiz.length === 1 ? 'question' : 'questions'}. Take your time.`}
           </p>
         </div>
-        <a
-          href="#quiz"
-          className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 max-sm:w-full max-sm:justify-center"
-        >
-          Go to the quiz
-        </a>
+        {completed ? (
+          nextLesson ? (
+            <LearnContinueButton to={`/dashboard/learn/${nextLesson.id}`} label="Next lesson" state={{ focusHeading: true }} />
+          ) : (
+            <LearnContinueButton to={trackPath} label={`Back to ${trackName}`} />
+          )
+        ) : (
+          <a
+            href="#quiz"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 max-sm:w-full max-sm:justify-center"
+          >
+            Go to the quiz
+          </a>
+        )}
       </div>
 
       <div id="quiz" className="scroll-mt-4">
@@ -118,9 +133,9 @@ export const DashboardLearnLesson = () => {
             reachedLevelName={reachedLevelName}
             saveError={saveError}
             onRetrySave={() => void completeLesson(lesson.id)}
-            nextLesson={nextLessonAfter(lesson, completedLessonIds)}
+            nextLesson={nextLesson}
             trackName={trackName}
-            trackPath={learnTabPath(trackSlug(lesson.track))}
+            trackPath={trackPath}
             youPath={learnTabPath(YOU_TAB)}
           />
         )}
