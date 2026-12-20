@@ -201,7 +201,7 @@ const runScenario = async (browser, scenario, viewportWidth) => {
     }
   })
 
-  const authenticated = scenario.authenticated ?? /^\/(dashboard|connect)/.test(scenario.path)
+  const authenticated = scenario.authenticated ?? /^\/(dashboard|connect|account)/.test(scenario.path)
   await page.addInitScript(
     ({ theme, auth, tokens }) => {
       localStorage.setItem('finsight_theme', theme)

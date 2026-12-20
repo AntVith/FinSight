@@ -183,6 +183,11 @@ export const Dashboard = () => {
       }
       await new Promise((resolve) => window.setTimeout(resolve, INSIGHT_POLL_INTERVAL_MS))
     }
+    // The server logs generation failures but stores nothing, so a poll that
+    // ran out of time is the only signal the user gets that no insight was saved.
+    if (!guard.cancelled) {
+      setInsightPipelineErrorMessage('Your insight could not be generated. Try updating again later.')
+    }
   }, [])
 
   const handleUpdateData = async () => {

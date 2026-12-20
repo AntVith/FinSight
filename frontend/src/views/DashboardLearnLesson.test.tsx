@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { LEARN_DISCLAIMER, lessons, tracks } from '../content'
+import { LEARN_DISCLAIMER, disclaimerFor, lessons, professionalNoteFor, tracks } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
@@ -38,10 +38,28 @@ const answer = async (user: ReturnType<typeof userEvent.setup>, wrongIndexes: nu
 describe('DashboardLearnLesson', () => {
   it('shows the stamp, disclaimer and source link', () => {
     renderLesson(lesson.id)
-    expect(screen.getByText(`Tax year ${lesson.taxYear}`, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(`Last reviewed ${lesson.lastReviewed}`, { exact: false })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: `Sources (${lesson.sources.length})` })).toHaveAttribute('href', '#sources')
-    expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
+    expect(screen.getByText(disclaimerFor(lesson))).toBeInTheDocument()
     expect(screen.getByRole('link', { name: lesson.sources[0].label })).toHaveAttribute('href', lesson.sources[0].url)
+  })
+
+  it('uses the tax disclaimer on tax lessons and the broader one elsewhere', () => {
+    const taxLesson = lessons.find((candidate) => candidate.track === 'taxes_and_programs')!
+    renderLesson(taxLesson.id)
+    expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
+    expect(screen.queryByText(disclaimerFor(lesson))).not.toBeInTheDocument()
+  })
+
+  it('shows the professional note only on lessons that carry one', () => {
+    const noted = lessons.find((candidate) => professionalNoteFor(candidate) !== null)!
+    renderLesson(noted.id)
+    expect(screen.getByTestId('professional-note')).toHaveTextContent(professionalNoteFor(noted)!)
+  })
+
+  it('shows no professional note on a plain lesson', () => {
+    renderLesson(lesson.id)
+    expect(screen.queryByTestId('professional-note')).not.toBeInTheDocument()
   })
 
   it('completes the lesson once after a passing quiz', async () => {
@@ -88,7 +106,7 @@ describe('DashboardLearnLesson', () => {
     expect(screen.getByText(`${lesson.xp} XP`)).toBeInTheDocument()
     expect(screen.getByText(`${lesson.quiz.length} quiz questions`)).toBeInTheDocument()
     expect(screen.queryByText(/min read|reading time/i)).not.toBeInTheDocument()
-    const disclaimers = screen.getAllByText(LEARN_DISCLAIMER)
+    const disclaimers = screen.getAllByText(disclaimerFor(lesson))
     expect(disclaimers).toHaveLength(1)
     const body = screen.getByTestId('lesson-body')
     expect(body.compareDocumentPosition(disclaimers[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

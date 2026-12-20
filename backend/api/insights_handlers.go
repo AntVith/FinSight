@@ -37,7 +37,7 @@ func parseBoundedInt(raw string, fallback, minimum, maximum int) (value int, ok 
 }
 
 // getInsightHistoryHandler lists the caller's past insights, newest first,
-// one per calendar month.
+// including every run within the same month.
 func getInsightHistoryHandler(w http.ResponseWriter, r *http.Request) {
 	userIdentifier, authenticated := finsightAuth.AuthenticatedUserID(r.Context())
 	if !authenticated {

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn stages: You tab with journey and level ladder (desktop 1280)</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7;--sug:#5b21b6;--sug-bg:#ede9fe}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--sug:#c4b5fd;--sug-bg:#2a1f55}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+a{color:var(--acc-ink)}button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;border-bottom:1px solid var(--line)}.logo{font-weight:700;font-size:18px}.logo b{color:var(--acc-ink)}.sp{flex:1}
+.sub{display:flex;gap:6px;padding:8px 32px;border-bottom:1px solid var(--line)}.sub span{padding:6px 14px;border-radius:99px;color:var(--mute);font-size:14px}.sub .cur{background:var(--acc);color:var(--on-acc)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:44px}.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.wrap{max-width:1216px;margin:0 auto;padding:32px 32px 64px}
+h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:0}.mute{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.tab{display:flex;align-items:center;gap:8px;padding:12px 14px;border:0;background:none;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px;border-radius:8px 8px 0 0;min-height:48px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}.tab:focus-visible,.btn:focus-visible,.row:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ring{position:relative;width:30px;height:30px;flex:none}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round}
+.ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}.pill.done{background:var(--acc-soft);color:var(--acc-ink)}.pill.prog{background:var(--warn-bg);color:var(--warn)}
+.sug{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--sug-bg);color:var(--sug);white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:20px}.stack{display:grid;gap:20px;align-content:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.resume{display:flex;align-items:center;gap:16px;border:1px solid var(--acc-tint);background:var(--acc-soft);border-radius:14px;padding:16px 20px;margin-top:24px}.grow{flex:1}
+.hero{display:flex;gap:24px;align-items:center}.plantbig{width:112px;height:112px;border-radius:50%;background:var(--acc-soft);display:grid;place-items:center;flex:none}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}.bar>div{height:100%;background:var(--acc);border-radius:99px}
+.ladder{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:16px}.step{text-align:center;font-size:12px;color:var(--mute)}
+.step .pl{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}.step.future .pl{opacity:.55}.step.on .pl{background:var(--acc-soft);outline:2px solid var(--acc)}.step.on{color:var(--ink);font-weight:600}
+.step.later{border-top:2px dashed var(--line);padding-top:4px}
+.jr{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:inherit;min-height:56px}.row:hover{border-color:var(--acc)}
+.node{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}.row.done .node{background:var(--acc);color:var(--on-acc)}.row.prog .node{outline:2px solid var(--acc)}
+.row.later{border-style:dashed}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.about .q{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.about .q:first-of-type{border-top:0}
+.cards{display:grid;gap:12px}.card{display:flex;align-items:center;gap:16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.card .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none}
+.meter{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}.meter .bar{margin:0}
+.annot{margin:20px 0 0;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<div class="top"><span class="logo">Fin<b>Sight</b></span><span class="sp"></span><button class="btn" id="dk" aria-pressed="false">Dark</button></div>
+<div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="cur" aria-current="page">Learn</span></div>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Learn sections" id="tablist"></div>
+
+<section role="tabpanel" id="p-you" aria-labelledby="t-you" tabindex="0">
+ <div class="resume"><div class="grow"><div class="mute">Pick up where you left off</div><h3>Your tax-year checklist: what to gather</h3><div class="mute">Stage 2, Taxes and programs, 15 XP, 3 quiz questions</div></div><a class="btn pri" href="#">Continue</a></div>
+
+ <div class="box" style="margin-top:20px"><h2>Your journey</h2>
+  <p class="mute" style="margin:0">Seven stages, in order. Open any stage whenever you like; nothing is locked.</p>
+  <ol class="jr" id="journey"></ol>
+  <p class="note">Stages 6 and 7 are shown here as they will look once added (Phase B). Phase A shows stages 1 to 5.</p>
+ </div>
+
+ <div class="grid">
+  <div class="stack">
+   <div class="box"><div class="hero"><div class="plantbig" id="bigplant"></div>
+    <div style="flex:1"><div class="mute">Your level</div><h2 style="font-size:28px">Sapling</h2><div>100 XP, 5 XP to Young tree</div>
+    <div class="bar" role="progressbar" aria-valuenow="100" aria-valuemin="60" aria-valuemax="105" aria-label="Progress to Young tree"><div style="width:89%"></div></div></div></div>
+    <div class="ladder" id="ladder"></div>
+    <p class="note">Levels mark what you have learned. Nothing is lost if you pause. XP comes only from finishing lessons and quizzes.</p></div>
+   <div class="box"><h2>Badges</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill done">First lesson<span class="vh">, earned</span></span><span class="pill done">Stage 1 finished<span class="vh">, earned</span></span><span class="pill">Stage 2 finished<span class="vh">, not yet earned</span></span></div></div>
+   <div class="box"><h2>Your numbers</h2><p class="mute" style="margin-top:0">Average monthly spending against a 50/30/20 split. Targets are approximate.</p>
+    <div class="meter"><span>Needs</span><div class="bar"><div style="width:78%"></div></div><span>$1,947 of about $2,500</span></div></div>
+  </div>
+  <div class="stack">
+   <div class="box about" id="about-you"><h2>About you</h2><p class="mute" style="margin-top:0">All optional. Change or remove any answer at any time. Used only to tailor Learn.</p>
+    <div class="q"><div><b>Monthly income range</b> <span class="mute">$4,000 to $6,000</span></div><div><a href="#">Edit</a> &middot; <a href="#">Remove</a></div></div>
+    <div class="q"><div><b>Do you have student loans?</b> <span class="mute">Yes</span></div><div><a href="#">Edit</a> &middot; <a href="#">Remove</a></div></div></div>
+   <div class="box"><h2>Picked for you</h2><p class="mute" style="margin-top:0">Based on your answers and the age range you chose to share.</p><div class="cards">
+    <a class="card" href="#"><span class="num">18</span><span class="grow"><b>Student loans: federal vs private basics</b><br><span class="mute">Stage 4, 20 XP, 3 quiz questions</span><br><span class="mute" style="color:var(--acc-ink)">Related to your answer</span></span><span class="pill">Not started</span></a>
+    <a class="card" href="#"><span class="num">11</span><span class="grow"><b>Read your paycheck</b><br><span class="mute">Stage 3, 15 XP, 3 quiz questions</span><br><span class="sug">Suggested for your age range</span></span><span class="pill">Not started</span></a></div></div>
+  </div>
+ </div>
+ <p class="annot">Mock state: consenting user, 18 to 24 bracket, 100 XP. The journey card sits right under the resume card; level card, badges, About you, and Picked for you keep the layout from <code>learn-tabs/you-tab.html</code>. "Suggested for you" tags on journey rows come only from consented age data.</p>
+</section>
+</main>
+<script>
+var NAMES=["Sprout","Seedling","Sapling","Young tree","Money tree","Grove","Orchard","Forest","Evergreen"],TH=[0,20,60,105,135,215,300,380,480];
+function plant(l,s){var t='#8a5a2b',g='#1fa2b8',a='#5cd0e6',r=5+l*.8,cy=24-l*1.3,o='<path d="M20 35V'+(30-l*1.3)+'" stroke="'+t+'" stroke-width="'+(2+l*.35)+'"/><circle cx="20" cy="'+cy+'" r="'+r+'" fill="'+g+'"/>';
+ if(l>=3)o+='<circle cx="'+(20-r*.75)+'" cy="'+(cy+r*.5)+'" r="'+(r*.6)+'" fill="'+a+'"/><circle cx="'+(20+r*.75)+'" cy="'+(cy+r*.5)+'" r="'+(r*.6)+'" fill="'+a+'"/>';
+ for(var i=0;i<Math.max(0,Math.min(l-4,4));i++)o+='<circle cx="'+(13+i*5)+'" cy="'+(cy+(i%2?2:-2))+'" r="1.8" fill="#d69e2e"/>';
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 40 40" aria-hidden="true">'+o+'<rect x="8" y="34" width="24" height="3" rx="1.5" fill="#c9a36b"/></svg>'}
+var S=[["Money foundations",6,80],["Taxes and programs",4,70],["Paychecks and credit",5,80],["Debt and student loans",4,70],["Goals and investing",6,100],["Protect what you have",4,60],["Retirement and later life",6,120]],D=[6,1,0,0,0,0,0],SUG={2:1};
+var slug=["money-foundations","taxes-and-programs","paychecks-and-credit","debt-and-student-loans","goals-and-investing","protect-what-you-have","retirement-and-later-life"];
+function ring(a,b){var c=2*Math.PI*11;return '<span class="ring"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-a/b)+'"/></svg><i aria-hidden="true">'+a+'/'+b+'</i><span class="vh">'+a+' of '+b+' completed</span></span>'}
+var tl=document.getElementById('tablist'),h='<button class="tab" role="tab" id="t-you" aria-controls="p-you" aria-selected="true">'+plant(3,24)+'You<span class="pill">Sapling</span></button>';
+S.forEach(function(s,i){h+='<button class="tab" role="tab" aria-selected="false" tabindex="-1">'+ring(D[i],s[1])+(i+1)+' '+s[0]+'</button>'});tl.innerHTML=h;
+var j='';S.forEach(function(s,i){var st=D[i]===s[1]?'done':D[i]>0?'prog':'';var lab=st==='done'?'Completed':st==='prog'?'In progress':'Not started';
+ j+='<li><a class="row '+st+(i>4?' later':'')+'" href="#"><span class="node">'+(st==='done'?'&#10003;':i+1)+'</span><span class="grow"><b>Stage '+(i+1)+': '+s[0]+'</b><br><span class="mute">'+D[i]+' of '+s[1]+' completed, '+s[2]+' XP'+(i>4?', added in Phase B':'')+'</span></span>'+(SUG[i]?'<span class="sug">Suggested for you</span>':'')+'<span class="pill '+(st==='prog'?'prog':st)+'">'+lab+'</span></a></li>'});
+document.getElementById('journey').innerHTML=j;
+document.getElementById('bigplant').innerHTML=plant(3,84);
+var lad=document.getElementById('ladder'),cur=3;NAMES.forEach(function(n,i){if(i>7)return;var d=document.createElement('div');d.className='step'+(i+1===cur?' on':i+1>cur?' future':'');d.innerHTML='<div class="pl">'+plant(i+1,30)+'</div>'+n+'<br>'+TH[i]+' XP';lad.appendChild(d)});
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>

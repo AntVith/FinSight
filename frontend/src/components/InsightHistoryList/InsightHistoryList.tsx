@@ -16,6 +16,9 @@ const formatPeriodLabel = (periodStart: string): string => {
   })
 }
 
+const formatRunTime = (createdAt: string): string =>
+  new Date(createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+
 export const InsightHistoryList = ({ refreshKey }: Props) => {
   const [historyEntries, setHistoryEntries] = useState<InsightHistoryItem[]>([])
   const [loadBusy, setLoadBusy] = useState(true)
@@ -75,7 +78,7 @@ export const InsightHistoryList = ({ refreshKey }: Props) => {
           {historyEntries.map((entry) => (
             <li key={entry.id} className="border-t border-gray-200 dark:border-gray-700 pt-4 first:border-t-0 first:pt-0">
               <p className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
-                {formatPeriodLabel(entry.period_start)}
+                {formatPeriodLabel(entry.period_start)} · {formatRunTime(entry.created_at)}
               </p>
               <p className="text-sm">{entry.summary}</p>
             </li>

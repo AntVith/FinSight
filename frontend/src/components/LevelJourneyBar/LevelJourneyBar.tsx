@@ -7,10 +7,23 @@ interface Props {
 
 const JOURNEY_MAX_XP = LEVELS[LEVELS.length - 1].minXp
 
-const percentOfJourney = (xpValue: number): number => Math.min(100, (xpValue / JOURNEY_MAX_XP) * 100)
+const STOP_COUNT = LEVELS.length
+
+/** Stops sit at equal spacing: XP gaps range from 20 to 85, so a linear XP scale would stack the first two stops. */
+const percentOfStop = (stopIndex: number): number => (stopIndex / (STOP_COUNT - 1)) * 100
+
+/** Fill position: whole stops are equally spaced and XP interpolates linearly inside each gap. */
+const percentOfJourney = (xpValue: number): number => {
+  if (xpValue >= JOURNEY_MAX_XP) return 100
+  const { level, next, fractionToNext } = levelForXp(xpValue)
+  const index = LEVELS.indexOf(level)
+  return next ? percentOfStop(index + fractionToNext) : 100
+}
 
 /**
- * LevelJourneyBar shows all five tree stages on one 0 to 135 XP bar. It owns a
+ * LevelJourneyBar shows every tree stage on one bar that ends at the last level. Stops are equally
+ * spaced (not proportional to XP) so the 20 XP gap between Sprout and Seedling cannot overlap at 390.
+ * Below 48rem only the current label shows; from 48rem all labels show. It owns a
  * full row: the label row height is em based so it grows with text size, and
  * labels never share space with the XP text above it.
  */
@@ -38,7 +51,7 @@ export const LevelJourneyBar = ({ xp }: Props) => {
             style={{ width: `${percentOfJourney(safeXp)}%` }}
           />
         </div>
-        {LEVELS.map((stage) => {
+        {LEVELS.map((stage, stopIndex) => {
           const reached = safeXp >= stage.minXp
           const current = stage.id === level.id
           return (
@@ -47,7 +60,7 @@ export const LevelJourneyBar = ({ xp }: Props) => {
               data-testid={`journey-stop-${stage.id}`}
               aria-current={current ? 'step' : undefined}
               className={`absolute top-0 grid h-[30px] w-[30px] -translate-x-1/2 place-items-center rounded-full border-2 bg-white dark:bg-gray-900 ${reached ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-950' : 'border-slate-300 opacity-60 dark:border-gray-600'} ${current ? 'ring-4 ring-brand-200 dark:ring-brand-400/30' : ''}`}
-              style={{ left: `${percentOfJourney(stage.minXp)}%` }}
+              style={{ left: `${percentOfStop(stopIndex)}%` }}
             >
               <LevelIcon levelId={stage.id} size={22} />
             </div>
@@ -69,7 +82,7 @@ export const LevelJourneyBar = ({ xp }: Props) => {
               key={stage.id}
               data-testid={`journey-label-${stage.id}`}
               className={`absolute top-0 whitespace-nowrap leading-[1.3] ${position} ${current ? 'block font-semibold text-slate-900 dark:text-white' : 'hidden text-slate-600 min-[48rem]:block dark:text-gray-400'}`}
-              style={first || last ? undefined : { left: `${percentOfJourney(stage.minXp)}%` }}
+              style={first || last ? undefined : { left: `${percentOfStop(index)}%` }}
             >
               {stage.name}
               <small className="block text-[length:inherit] font-normal text-slate-600 dark:text-gray-400">

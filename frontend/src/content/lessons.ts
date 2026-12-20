@@ -1,24 +1,14 @@
 import type { Lesson, Track } from '../types'
+import { stage3Lessons, stage3Track } from './stage3Lessons'
+import { stage4Lessons, stage4Track } from './stage4Lessons'
+import { stage5Lessons, stage5Track } from './stage5Lessons'
 
 export const REVIEWED_ON = '2026-12-18'
 const TAX_YEAR = 2026
 
-export const tracks: Track[] = [
-  {
-    id: 'money_foundations',
-    title: 'Money foundations',
-    summary: 'Accounts, cards, budgets, safety nets, scams, and compound interest.',
-  },
-  {
-    id: 'taxes_and_programs',
-    title: 'Taxes and programs',
-    summary: 'Trump accounts and the basics of getting ready for tax season.',
-  },
-]
-
 const TRUMP_SOURCE = { label: 'IRS: Trump accounts', url: 'https://www.irs.gov/trumpaccounts' }
 
-export const lessons: Lesson[] = [
+const stageOneAndTwoLessons: Lesson[] = [
   {
     id: 'debit-vs-credit',
     title: 'Debit cards vs credit cards',
@@ -26,7 +16,7 @@ export const lessons: Lesson[] = [
     xp: 10,
     factIds: [],
     sources: [{ label: 'CFPB: Credit cards', url: 'https://www.consumerfinance.gov/consumer-tools/credit-cards/' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'A debit card spends money you already have. Each purchase pulls cash straight from your checking account, so you cannot spend more than the balance unless your bank allows an overdraft, which often costs a fee.',
@@ -63,7 +53,7 @@ export const lessons: Lesson[] = [
     xp: 10,
     factIds: [],
     sources: [{ label: 'FDIC: Deposit insurance', url: 'https://www.fdic.gov/resources/deposit-insurance/' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'A checking account is for everyday spending. It connects to your debit card, bill payments, and direct deposit. It usually earns little or no interest, so keep only what you expect to spend soon.',
@@ -101,7 +91,7 @@ export const lessons: Lesson[] = [
     xp: 15,
     factIds: [],
     sources: [{ label: 'CFPB: Budgeting', url: 'https://www.consumerfinance.gov/consumer-tools/budgeting/' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'The 50/30/20 rule is a simple way to split your take-home pay, which is what lands in your account after taxes. Half goes to needs, thirty percent to wants, and twenty percent to saving and paying down debt.',
@@ -138,7 +128,7 @@ export const lessons: Lesson[] = [
     xp: 15,
     factIds: [],
     sources: [{ label: 'CFPB: Emergency savings', url: 'https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'An emergency fund is cash set aside for surprises: a car repair, a medical bill, or a gap between jobs. Its job is to keep one bad week from turning into debt.',
@@ -175,7 +165,7 @@ export const lessons: Lesson[] = [
     xp: 15,
     factIds: [],
     sources: [{ label: 'FTC: Scams', url: 'https://consumer.ftc.gov/scams' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'Most scams try to rush you. A message says your account is locked, a package is stuck, or a relative needs money now. The goal is to make you act before you think.',
@@ -212,7 +202,7 @@ export const lessons: Lesson[] = [
     xp: 15,
     factIds: [],
     sources: [{ label: 'Investor.gov: Compound interest', url: 'https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'Simple interest pays only on the money you put in. Compound interest pays on your money and on the interest already earned. Over time, that second part snowballs.',
@@ -249,6 +239,7 @@ export const lessons: Lesson[] = [
     xp: 20,
     factIds: ['trump_form'],
     sources: [TRUMP_SOURCE],
+    claims: 'irs-confirmed',
     taxYear: TAX_YEAR,
     lastReviewed: REVIEWED_ON,
     body: [
@@ -287,6 +278,7 @@ export const lessons: Lesson[] = [
     xp: 20,
     factIds: ['trump_seed_eligibility', 'trump_annual_limit', 'trump_form'],
     sources: [TRUMP_SOURCE],
+    claims: 'irs-confirmed',
     taxYear: TAX_YEAR,
     lastReviewed: REVIEWED_ON,
     body: [
@@ -325,7 +317,7 @@ export const lessons: Lesson[] = [
     xp: 15,
     factIds: [],
     sources: [{ label: 'IRS: Get ready to file', url: 'https://www.irs.gov/filing' }],
-    taxYear: TAX_YEAR,
+    claims: 'evergreen',
     lastReviewed: REVIEWED_ON,
     body: [
       'Filing goes faster and with fewer mistakes when you gather your documents first. Start a folder, on paper or on your device, and add to it through the year.',
@@ -374,6 +366,7 @@ export const lessons: Lesson[] = [
       },
       { label: 'IRS: Student loan interest deduction', url: 'https://www.irs.gov/taxtopics/tc456' },
     ],
+    claims: 'irs-confirmed',
     taxYear: TAX_YEAR,
     lastReviewed: REVIEWED_ON,
     body: [
@@ -406,3 +399,35 @@ export const lessons: Lesson[] = [
     ],
   },
 ]
+
+export const lessons: Lesson[] = [
+  ...stageOneAndTwoLessons,
+  ...stage3Lessons,
+  ...stage4Lessons,
+  ...stage5Lessons,
+]
+
+const stageOneTwoTracks: Track[] = [
+  {
+    id: 'money_foundations',
+    title: 'Money foundations',
+    summary: 'Accounts, cards, budgets, safety nets, scams, and compound interest.',
+    learnLine: 'How everyday accounts and cards work, and how to build a budget and a safety net.',
+    order: 1,
+  },
+  {
+    id: 'taxes_and_programs',
+    title: 'Taxes and programs',
+    summary: 'Trump accounts and the basics of getting ready for tax season.',
+    learnLine: 'What a Trump account is and how to get ready for tax season.',
+    order: 2,
+  },
+]
+
+// Stages with no lessons are dropped so an unfinished stage never shows as an empty tab.
+export const tracks: Track[] = [
+  ...stageOneTwoTracks,
+  stage3Track,
+  stage4Track,
+  stage5Track,
+].filter((track) => lessons.some((lesson) => lesson.track === track.id))

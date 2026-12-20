@@ -35,6 +35,13 @@ const renderAt = (path: string) =>
   )
 
 describe('Account', () => {
+  it('paints its own light and dark page surface', () => {
+    renderAt('/account')
+    const surface = screen.getByTestId('account-surface')
+    expect(surface).toHaveClass('bg-slate-50', 'dark:bg-gray-950', 'min-h-screen')
+    expect(surface).toContainElement(screen.getByRole('main'))
+  })
+
   it('renders one h1, the email, the tabs, and the index outlet', () => {
     renderAt('/account')
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)

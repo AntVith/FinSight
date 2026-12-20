@@ -29,8 +29,12 @@ const BrandSparklineGlyph = () => (
   </svg>
 )
 
-const BrandWordmarkWithGlyph = () => (
-  <Link to="/" className="group flex items-center gap-2.5">
+interface BrandWordmarkProps {
+  homePath: string
+}
+
+const BrandWordmarkWithGlyph = ({ homePath }: BrandWordmarkProps) => (
+  <Link to={homePath} className="group flex items-center gap-2.5">
     <span
       aria-hidden
       className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
@@ -82,6 +86,11 @@ export const Navbar = ({
   // One overlay at a time: the account menu and the mobile sheet share this slot.
   const isDesktopViewport = useMediaQuery(MD_AND_UP_QUERY, true)
   const [activeOverlay, setActiveOverlay] = useState<OverlayKind | null>(null)
+  // The landing page is public but must still reflect an active session.
+  const isSignedIn = Boolean(authenticatedUserMailbox)
+  const visibleMarketingItems = isSignedIn
+    ? marketingSheetItems.filter((item) => item.to !== '/login')
+    : marketingSheetItems
   const overlayOpenChangeHandler = (kind: OverlayKind) => (open: boolean) =>
     setActiveOverlay((current) => (open ? kind : current === kind ? null : current))
 
@@ -92,13 +101,13 @@ export const Navbar = ({
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 h-[72px] md:h-16">
         <div className="flex items-center gap-1.5">
           <MobileNavSheet
-            items={presentationVariant === 'marketing' ? marketingSheetItems : dashboardSheetItems}
+            items={presentationVariant === 'marketing' ? visibleMarketingItems : dashboardSheetItems}
             ariaLabel={presentationVariant === 'marketing' ? 'Site' : 'Dashboard sections'}
             roomy={presentationVariant === 'marketing'}
             open={activeOverlay === 'menu'}
             onOpenChange={overlayOpenChangeHandler('menu')}
           />
-          <BrandWordmarkWithGlyph />
+          <BrandWordmarkWithGlyph homePath={authenticatedUserMailbox ? '/dashboard' : '/'} />
         </div>
 
         <div className="flex items-center gap-2">
@@ -106,7 +115,7 @@ export const Navbar = ({
             <>
               {isDesktopViewport && (
                 <nav aria-label="Primary" className="flex items-center gap-1">
-                  {marketingSheetItems.map((item) => (
+                  {visibleMarketingItems.map((item) => (
                     <Link
                       key={item.to}
                       to={item.to}
@@ -118,10 +127,10 @@ export const Navbar = ({
                 </nav>
               )}
               <Link
-                to="/register"
+                to={isSignedIn ? '/dashboard' : '/register'}
                 className="text-sm font-semibold rounded-full px-4 py-2 text-white bg-brand-600 dark:bg-brand-400 dark:text-on-accent-dark hover:brightness-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
-                Get started
+                {isSignedIn ? 'Dashboard' : 'Get started'}
               </Link>
             </>
           )}
