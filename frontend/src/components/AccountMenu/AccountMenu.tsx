@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
 
 import { LearnContext } from '../../context/LearnContext'
 import { LevelIcon } from '../LevelIcon/LevelIcon'
@@ -12,11 +13,11 @@ interface Props {
   onOpenChange?: (open: boolean) => void
 }
 
-const UserGlyph = () => (
+const UserGlyph = ({ size = 18 }: { size?: number }) => (
   <svg
     viewBox="0 0 24 24"
-    width="18"
-    height="18"
+    width={size}
+    height={size}
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -161,6 +162,15 @@ export const AccountMenu = ({ email, onLogout, open, onOpenChange }: Props) => {
           >
             {email}
           </p>
+          <Link
+            to="/account"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 min-h-11 md:min-h-9 px-3 rounded-xl text-sm font-medium text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 dark:focus-visible:ring-brand-300"
+          >
+            <UserGlyph size={16} />
+            Account
+          </Link>
           <button
             type="button"
             role="menuitem"

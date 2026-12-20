@@ -8,8 +8,6 @@ import type { MobileNavItem } from '../MobileNavSheet/MobileNavSheet'
 
 interface NavbarShellSurfaceProperties {
   presentationVariant: 'marketing' | 'application'
-  isDarkAppearance: boolean
-  onToggleAppearance: () => void
   authenticatedUserMailbox?: string | null
   onTerminateSessionClicked?: () => void
 }
@@ -28,39 +26,6 @@ const BrandSparklineGlyph = () => (
   >
     <path d="M3 17l5-5 4 4 8-8" />
     <path d="M14 8h6v6" />
-  </svg>
-)
-
-const SunIconGlyph = (
-  <svg
-    viewBox="0 0 24 24"
-    width="16"
-    height="16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden
-  >
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-  </svg>
-)
-
-const MoonIconGlyph = (
-  <svg
-    viewBox="0 0 24 24"
-    width="16"
-    height="16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden
-  >
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
   </svg>
 )
 
@@ -87,7 +52,6 @@ const BrandWordmarkWithGlyph = () => (
 const dashboardSheetItems: MobileNavItem[] = [
   { label: 'Overview', to: '/dashboard', end: true },
   { label: 'Transactions', to: '/dashboard/transactions' },
-  { label: 'Accounts', to: '/dashboard/accounts' },
   { label: 'Budgets', to: '/dashboard/budgets' },
   { label: 'Learn', to: '/dashboard/learn' },
   { label: 'Connect bank', to: '/connect', secondary: true },
@@ -112,8 +76,6 @@ const applicationNavLinkClassResolver = ({ isActive }: { isActive: boolean }): s
 
 export const Navbar = ({
   presentationVariant,
-  isDarkAppearance,
-  onToggleAppearance,
   authenticatedUserMailbox,
   onTerminateSessionClicked,
 }: NavbarShellSurfaceProperties) => {
@@ -185,21 +147,6 @@ export const Navbar = ({
               )}
             </>
           )}
-
-          <span
-            aria-hidden
-            className="hidden sm:inline-block w-px h-6 mx-1 bg-gradient-to-b from-transparent via-gray-300/70 to-transparent dark:via-white/15"
-          />
-
-          <button
-            type="button"
-            onClick={onToggleAppearance}
-            className="grid place-items-center w-9 h-9 rounded-xl text-gray-600 dark:text-gray-300 border border-gray-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] hover:text-gray-950 dark:hover:text-white hover:border-gray-300 dark:hover:border-white/20 transition-colors"
-            aria-label={isDarkAppearance ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={isDarkAppearance ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDarkAppearance ? SunIconGlyph : MoonIconGlyph}
-          </button>
         </div>
       </div>
       <div
