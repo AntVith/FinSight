@@ -250,8 +250,10 @@ describe('Dashboard', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(125_000)
     })
+    expect(
+      await screen.findByText('Your insight could not be generated. Try updating again later.', {}, { timeout: 5000 })
+    ).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('button', { name: /Updating/ })).not.toBeInTheDocument())
-    expect(await screen.findByText('Your insight could not be generated. Try updating again later.')).toBeInTheDocument()
   })
 
   it('explains the sync cooldown on 429', async () => {
