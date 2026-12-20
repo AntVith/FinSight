@@ -46,21 +46,33 @@ export const useProfile = (): ProfileState => {
     }
   }, [reloadToken])
 
+  const isLoaded = profile !== null
   const reload = useCallback(() => setReloadToken((token) => token + 1), [])
 
   const save = useCallback(
     async (payload: ProfileUpdateRequest, optimisticPatch?: Partial<ProfileResponse>) => {
-      if (isDemoSession || profile === null) return
-      const previous = profile
-      if (optimisticPatch) setProfile({ ...previous, ...optimisticPatch })
+      if (isDemoSession || !isLoaded) return
+      // Capture only the fields this change touches, so a failed save restores them
+      // without clobbering a concurrent save that has already landed.
+      let priorValues: Partial<ProfileResponse> = {}
+      if (optimisticPatch) {
+        setProfile((current) => {
+          if (current === null) return current
+          priorValues = Object.fromEntries(
+            Object.keys(optimisticPatch).map((key) => [key, current[key as keyof ProfileResponse]])
+          )
+          return { ...current, ...optimisticPatch }
+        })
+      }
       try {
-        setProfile(await updateProfile(payload))
+        const saved = await updateProfile(payload)
+        setProfile((current) => (current === null ? saved : { ...current, ...saved }))
       } catch (error) {
-        setProfile(previous)
+        setProfile((current) => (current === null ? current : { ...current, ...priorValues }))
         throw error
       }
     },
-    [isDemoSession, profile]
+    [isDemoSession, isLoaded]
   )
 
   return { profile, status, isReadOnly: isDemoSession, reload, save }

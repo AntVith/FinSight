@@ -89,4 +89,28 @@ describe('useProfile', () => {
     expect(updateProfile).not.toHaveBeenCalled()
     expect(result.current.profile?.marketing_consent).toBe(false)
   })
+
+  it('keeps a landed save when an overlapping save fails', async () => {
+    getProfile.mockResolvedValue(baseProfile)
+    let rejectFirst: (reason: Error) => void = () => {}
+    updateProfile
+      .mockImplementationOnce(() => new Promise((_, reject) => { rejectFirst = reject }))
+      .mockResolvedValueOnce({ ...baseProfile, age_consent_personalization: false })
+    const { result } = renderHook(() => useProfile())
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    let firstSave: Promise<void> = Promise.resolve()
+    act(() => {
+      firstSave = result.current.save({ marketing_consent: true }, { marketing_consent: true })
+      firstSave.catch(() => {})
+    })
+    await act(() =>
+      result.current.save({ age_consent_personalization: false }, { age_consent_personalization: false })
+    )
+    await act(async () => {
+      rejectFirst(new Error('nope'))
+      await expect(firstSave).rejects.toThrow('nope')
+    })
+    expect(result.current.profile?.marketing_consent).toBe(false)
+    expect(result.current.profile?.age_consent_personalization).toBe(false)
+  })
 })

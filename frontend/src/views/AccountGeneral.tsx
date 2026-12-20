@@ -195,6 +195,9 @@ const ProfileAnswers = ({ profile }: { profile: ProfileResponse }) => (
         </dd>
       </div>
     </dl>
+    <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+      Profile answers are updated from the Finish your profile prompt.
+    </p>
   </section>
 )
 

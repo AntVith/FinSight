@@ -1,5 +1,8 @@
 import { useState } from 'react'
 
+import { Link } from 'react-router-dom'
+
+import { LEGAL_VERSION } from '../content/legal'
 import { useProfile } from '../hooks/useProfile'
 import type { ProfileResponse, ProfileUpdateRequest } from '../types'
 
@@ -120,6 +123,21 @@ export const AccountPrivacy = () => {
           )}
         </div>
       )}
+      <section aria-labelledby="privacy-terms-heading" className="mt-8 max-w-xl text-sm text-gray-600 dark:text-gray-300">
+        <h3 id="privacy-terms-heading" className="text-base font-semibold text-gray-950 dark:text-white">
+          Terms and privacy
+        </h3>
+        <p className="mt-2">Terms version accepted: {LEGAL_VERSION}. The acceptance date is not shown here.</p>
+        <p className="mt-2">
+          <Link to="/terms" className="underline">
+            Terms of service
+          </Link>
+          {' · '}
+          <Link to="/privacy" className="underline">
+            Privacy policy
+          </Link>
+        </p>
+      </section>
       {isConfirmingPersonalizationOff && (
         <div role="alertdialog" aria-labelledby="privacy-confirm-title" className="mt-4 max-w-xl rounded-xl border border-amber-300 dark:border-amber-500/40 p-4">
           <p id="privacy-confirm-title" className="text-sm text-gray-900 dark:text-gray-100">

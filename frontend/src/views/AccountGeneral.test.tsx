@@ -121,6 +121,7 @@ describe('AccountGeneral', () => {
     getProfile.mockResolvedValue(baseProfile)
     const { unmount } = render(<AccountGeneral />)
     expect(await screen.findByText('Student')).toBeInTheDocument()
+    expect(screen.getByText(/updated from the Finish your profile prompt/)).toBeInTheDocument()
     unmount()
     getProfile.mockResolvedValue({ ...baseProfile, age_consent_personalization: false })
     render(<AccountGeneral />)
