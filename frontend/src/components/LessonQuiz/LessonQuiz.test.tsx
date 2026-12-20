@@ -57,4 +57,37 @@ describe('LessonQuiz', () => {
     expect(screen.getByText(/All correct/)).toBeInTheDocument()
     expect(onPassed).not.toHaveBeenCalled()
   })
+
+  it('shows an answered counter and a hint based on the question count', async () => {
+    const user = userEvent.setup()
+    render(<LessonQuiz questions={questions} onPassed={vi.fn()} />)
+    expect(screen.getByText('0 of 2 answered')).toBeInTheDocument()
+    expect(screen.getByText('Answer all 2 to check.')).toBeInTheDocument()
+    await user.click(screen.getByLabelText('A'))
+    expect(screen.getByText('1 of 2 answered')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText('D'))
+    expect(screen.getByText('2 of 2 answered')).toBeInTheDocument()
+    expect(screen.queryByText('Answer all 2 to check.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Check answers' })).toBeEnabled()
+  })
+
+  it('marks feedback icons decorative', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<LessonQuiz questions={questions} onPassed={vi.fn()} />)
+    await user.click(screen.getByLabelText('A'))
+    await user.click(screen.getByLabelText('C'))
+    await user.click(screen.getByRole('button', { name: 'Check answers' }))
+    const icons = container.querySelectorAll('svg')
+    expect(icons).toHaveLength(2)
+    icons.forEach((icon) => expect(icon).toHaveAttribute('aria-hidden', 'true'))
+  })
+
+  it('highlights the selected option row', async () => {
+    const user = userEvent.setup()
+    render(<LessonQuiz questions={questions} onPassed={vi.fn()} />)
+    await user.click(screen.getByLabelText('A'))
+    expect(screen.getByLabelText('A').closest('label')).toHaveClass('border-brand-600')
+    expect(screen.getByLabelText('B').closest('label')).not.toHaveClass('border-brand-600')
+  })
 })
