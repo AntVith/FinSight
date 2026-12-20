@@ -147,6 +147,44 @@ const scrollAndExpectPinnedSubHeader = (shotName) => async (page) => {
   await page.screenshot({ path: `e2e-visual/out/${shotName}-viewport-${page.viewportSize().width}.png` })
 }
 
+
+// Quiz helpers: answers are the correct option indexes from src/content/lessons.ts, and `wrongOn` picks a wrong option for one question.
+const answerQuiz = (correctIndexes, wrongOn = null) => async (page) => {
+  for (const [questionIndex, correctIndex] of correctIndexes.entries()) {
+    const optionIndex = questionIndex === wrongOn ? (correctIndex === 0 ? 1 : 0) : correctIndex
+    await page.locator(`input[name="quiz-${questionIndex}"]`).nth(optionIndex).check()
+  }
+}
+
+const checkAnswers = (correctIndexes, wrongOn = null) => async (page) => {
+  await answerQuiz(correctIndexes, wrongOn)(page)
+  await page.getByRole('button', { name: 'Check answers', exact: true }).click()
+  await page.waitForTimeout(900)
+  // The check scrolls the summary into view; reset so the sticky bars sit at the top of the full-page capture.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await page.waitForTimeout(300)
+}
+
+const LESSON_ANSWERS = {
+  'debit-vs-credit': [1, 1, 1],
+  'trump-account-basics': [0, 0, 1],
+  'deductions-vs-credits': [0, 0, 0],
+}
+
+const ALL_LESSON_IDS = ['debit-vs-credit', 'account-types', 'budget-50-30-20', 'emergency-fund', 'spot-scams', 'compound-interest', 'trump-account-basics', 'trump-account-children', 'tax-year-checklist', 'deductions-vs-credits']
+const allLessonsExcept = (...skipped) => ALL_LESSON_IDS.filter((lessonId) => !skipped.includes(lessonId))
+
+const focusPreviousMonth = async (page) => {
+  await page.getByRole('button', { name: 'Previous month' }).click()
+  await page.waitForTimeout(500)
+  await page.getByRole('button', { name: 'Previous month' }).focus()
+}
+
+const focusPreviousMonthLatest = async (page) => {
+  await page.getByRole('button', { name: 'Previous month' }).focus()
+  await page.waitForTimeout(200)
+}
+
 const baseScenarios = [
   { name: 'landing', path: '/', viewports: LANDING_VIEWPORTS, after: revealWholePage },
   { name: 'login', path: '/login' },
@@ -319,6 +357,57 @@ const baseScenarios = [
   },
   { name: 'learn-load-error', path: '/dashboard/learn', expectConsoleErrors: true, data: { errors: { '/api/learn/progress': 500 } } },
   { name: 'learn-lesson', path: '/dashboard/learn/debit-vs-credit' },
+  { name: 'budgets-latest-focus', path: '/dashboard/budgets', after: focusPreviousMonthLatest },
+  { name: 'budgets-earlier-focus', path: '/dashboard/budgets', after: focusPreviousMonth },
+  { name: 'lesson-header-money', path: '/dashboard/learn/account-types' },
+  { name: 'lesson-header-taxes', path: '/dashboard/learn/trump-account-basics' },
+  {
+    name: 'lesson-header-completed',
+    path: '/dashboard/learn/debit-vs-credit',
+    data: { learn: buildLearnProgress(['debit-vs-credit']) },
+  },
+  {
+    name: 'lesson-results-pass',
+    path: '/dashboard/learn/debit-vs-credit',
+    data: { learn: buildLearnProgress(['budget-50-30-20']) },
+    after: checkAnswers(LESSON_ANSWERS['debit-vs-credit']),
+  },
+  {
+    name: 'lesson-results-level-up',
+    path: '/dashboard/learn/debit-vs-credit',
+    data: { learn: buildLearnProgress(['account-types']) },
+    after: checkAnswers(LESSON_ANSWERS['debit-vs-credit']),
+  },
+  {
+    name: 'lesson-results-partial',
+    path: '/dashboard/learn/debit-vs-credit',
+    after: checkAnswers(LESSON_ANSWERS['debit-vs-credit'], 1),
+  },
+  {
+    name: 'lesson-results-practice',
+    path: '/dashboard/learn/debit-vs-credit',
+    data: { learn: buildLearnProgress(['debit-vs-credit']) },
+    after: checkAnswers(LESSON_ANSWERS['debit-vs-credit']),
+  },
+  {
+    name: 'lesson-results-save-failed',
+    path: '/dashboard/learn/debit-vs-credit',
+    expectConsoleErrors: true,
+    data: { errors: { '/api/learn/progress/debit-vs-credit': 500 } },
+    after: checkAnswers(LESSON_ANSWERS['debit-vs-credit']),
+  },
+  {
+    name: 'lesson-results-last-lesson',
+    path: '/dashboard/learn/trump-account-basics',
+    data: { learn: buildLearnProgress(allLessonsExcept('trump-account-basics')) },
+    after: checkAnswers(LESSON_ANSWERS['trump-account-basics']),
+  },
+  {
+    name: 'chrome-sheet-lesson',
+    path: '/dashboard/learn/debit-vs-credit',
+    viewports: [390],
+    after: openByName('Menu'),
+  },
   ...landingViewportShots,
   {
     name: 'landing-reduced-motion',
@@ -342,7 +431,7 @@ const baseScenarios = [
 ]
 
 // Dark variants for the pages where theming matters most.
-const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson'])
+const darkVariantNames = new Set([...landingViewportShots.map((scenario) => scenario.name), 'chrome-account-menu', 'chrome-sheet-overview', 'chrome-sheet-budgets', 'chrome-update-cooling', 'chrome-sticky-scrolled', 'landing', 'dashboard-overview', 'dashboard-accounts', 'dashboard-budgets', 'learn-progressed', 'learn-track-money', 'learn-track-taxes', 'learn-lesson', 'budgets-latest-focus', 'budgets-earlier-focus', 'lesson-header-money', 'lesson-header-taxes', 'lesson-header-completed', 'lesson-results-pass', 'lesson-results-level-up', 'lesson-results-partial', 'lesson-results-practice', 'lesson-results-save-failed', 'lesson-results-last-lesson', 'chrome-sheet-lesson'])
 
 export const scenarios = baseScenarios.flatMap((scenario) => {
   const normalized = { viewports: DEFAULT_VIEWPORTS, theme: 'light', data: {}, ...scenario }
