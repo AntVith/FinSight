@@ -108,6 +108,10 @@ type profileUpdateRequest struct {
 	ReferralSource            *string   `json:"referral_source"`
 	FinancialGoals            *[]string `json:"financial_goals"`
 	AgeConsentPersonalization *bool     `json:"age_consent_personalization"`
+	MarketingConsent          *bool     `json:"marketing_consent"`
+	FirstName                 *string   `json:"first_name"`
+	LastName                  *string   `json:"last_name"`
+	Phone                     *string   `json:"phone"`
 	Skipped                   bool      `json:"skipped"`
 }
 
@@ -145,7 +149,26 @@ func putProfileHandler(responseWriter http.ResponseWriter, request *http.Request
 		writeError(responseWriter, http.StatusBadRequest, profileValidationMessage(err))
 		return
 	}
+	identity, err := profile.ValidateIdentity(profile.IdentityUpdate{
+		FirstName:        decoded.FirstName,
+		LastName:         decoded.LastName,
+		Phone:            decoded.Phone,
+		MarketingConsent: decoded.MarketingConsent,
+	}, profile.Identity{
+		FirstName:        user.FirstName,
+		LastName:         user.LastName,
+		PhoneE164:        user.PhoneE164,
+		MarketingConsent: user.MarketingConsent,
+	})
+	if err != nil {
+		writeError(responseWriter, http.StatusBadRequest, profileValidationMessage(err))
+		return
+	}
 	if err := repository.SaveProfileState(request.Context(), user.ID, repository.ProfileState{
+		FirstName:                 identity.FirstName,
+		LastName:                  identity.LastName,
+		PhoneE164:                 identity.PhoneE164,
+		MarketingConsent:          identity.MarketingConsent,
 		AgeConsentPersonalization: result.Consent,
 		EmploymentStatus:          result.Answers.EmploymentStatus,
 		IncomeRange:               result.Answers.IncomeRange,
@@ -156,6 +179,8 @@ func putProfileHandler(responseWriter http.ResponseWriter, request *http.Request
 		writeError(responseWriter, http.StatusInternalServerError, "could not update profile")
 		return
 	}
+	user.FirstName, user.LastName = identity.FirstName, identity.LastName
+	user.PhoneE164, user.MarketingConsent = identity.PhoneE164, identity.MarketingConsent
 	user.AgeConsentPersonalization = result.Consent
 	user.EmploymentStatus = result.Answers.EmploymentStatus
 	user.IncomeRange = result.Answers.IncomeRange
@@ -167,6 +192,12 @@ func putProfileHandler(responseWriter http.ResponseWriter, request *http.Request
 func profileValidationMessage(err error) string {
 	if errors.Is(err, profile.ErrConsentRequired) {
 		return "personalization consent is required to save profile answers"
+	}
+	if errors.Is(err, profile.ErrInvalidPhone) {
+		return "enter a valid US or Canadian phone number"
+	}
+	if errors.Is(err, profile.ErrInvalidName) {
+		return "first and last name cannot be blank"
 	}
 	return "one or more profile values are not allowed"
 }

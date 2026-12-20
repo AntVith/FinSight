@@ -9,27 +9,22 @@ import { Navbar } from './Navbar'
 type NavbarProps = React.ComponentProps<typeof Navbar>
 
 const renderNavbar = (props: Partial<NavbarProps> = {}) => {
-  const onToggleAppearance = vi.fn()
   render(
     <MemoryRouter>
       <Navbar
         presentationVariant="marketing"
-        isDarkAppearance={false}
-        onToggleAppearance={onToggleAppearance}
         {...props}
       />
     </MemoryRouter>
   )
-  return { onToggleAppearance }
 }
 
 describe('Navbar', () => {
   beforeEach(() => installViewport(1280))
   afterEach(() => resetViewport())
 
-  it('shows the marketing links, Sign in and Get started, and toggles the theme', async () => {
-    const user = userEvent.setup()
-    const { onToggleAppearance } = renderNavbar()
+  it('shows the marketing links, Sign in and Get started, with no theme toggle', () => {
+    renderNavbar()
     const primary = screen.getByRole('navigation', { name: 'Primary' })
     expect(within(primary).getByRole('link', { name: 'What it does' })).toHaveAttribute('href', '/#what-it-does')
     expect(within(primary).getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/#security')
@@ -38,14 +33,7 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register')
     expect(screen.queryByRole('button', { name: /Demo user/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }))
-    expect(onToggleAppearance).toHaveBeenCalledTimes(1)
-  })
-
-  it('labels the toggle for light mode when dark is active', () => {
-    renderNavbar({ isDarkAppearance: true })
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /mode/ })).not.toBeInTheDocument()
   })
 
   it('shows app navigation and an account menu with log out in application mode', async () => {
@@ -62,9 +50,12 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Accounts' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /mode/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Account menu' }))
     expect(screen.getByText('jo.smith@example.test')).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toHaveAttribute('href', '/account')
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
     expect(onTerminateSessionClicked).toHaveBeenCalledTimes(1)
   })
@@ -90,7 +81,7 @@ describe('Navbar', () => {
       renderNavbar({ presentationVariant: 'application', authenticatedUserMailbox: 'jo@example.test' })
       await user.click(screen.getByRole('button', { name: 'Menu' }))
       const sheet = screen.getByRole('navigation', { name: 'Dashboard sections' })
-      expect(sheet).toHaveTextContent('OverviewTransactionsAccountsBudgetsLearnConnect bank')
+      expect(sheet).toHaveTextContent('OverviewTransactionsBudgetsLearnConnect bank')
     })
 
     it('shows the marketing menu while keeping Get started visible', async () => {

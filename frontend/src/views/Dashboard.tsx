@@ -87,13 +87,11 @@ export const Dashboard = () => {
   const lastFocusedLocationKey = useRef(locationKey)
   const pageTitle = pathname.startsWith('/dashboard/transactions')
     ? 'Transactions'
-    : pathname.startsWith('/dashboard/accounts')
-      ? 'Accounts'
-      : pathname.startsWith('/dashboard/budgets')
-        ? 'Budgets'
-        : pathname.startsWith('/dashboard/learn')
-          ? 'Learn'
-          : 'Overview'
+    : pathname.startsWith('/dashboard/budgets')
+      ? 'Budgets'
+      : pathname.startsWith('/dashboard/learn')
+        ? 'Learn'
+        : 'Overview'
 
   // After a row is chosen in the mobile menu, move focus to the new page heading (not on tab clicks or first load).
   const focusHeadingRequested =

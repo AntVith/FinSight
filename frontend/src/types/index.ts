@@ -176,6 +176,11 @@ export interface ProfileUpdateRequest {
   referral_source?: ReferralSource
   financial_goals?: FinancialGoal[]
   age_consent_personalization?: boolean
+  marketing_consent?: boolean
+  first_name?: string
+  last_name?: string
+  /** US or Canadian number in any common format; an empty string clears it. */
+  phone?: string
   /** True when the user dismissed the finish-your-profile prompt without answering. */
   skipped?: boolean
 }
