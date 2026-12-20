@@ -10,7 +10,7 @@
 ```
 docs/specs/account-settings.md (new)
 ledger/entries/20261220-042624-product-account-settings.md (new)
-(CEO to paste git diff --stat cb9895cd222d571237a6713ab7694b71ee74d1f4..HEAD)
+git diff --stat cb9895c..8a97e3a: 2 files changed, 162 insertions(+). Spec commit: 8a97e3a.
 ```
 
 ## Commands run
