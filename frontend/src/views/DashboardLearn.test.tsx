@@ -311,11 +311,12 @@ describe('DashboardLearn', () => {
       expect(panel.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33')
       const button = panel.getByRole('link', { name: 'Continue' })
       expect(button).toHaveAttribute('href', `/dashboard/learn/${moneyLessons[2].id}`)
-      expect(button).toHaveClass('px-3', 'py-1.5', 'w-auto')
+      expect(button).toHaveClass('min-h-[44px]', 'w-auto')
       expect(button).not.toHaveClass('w-full')
       expect(panel.getAllByText(moneyLessons[2].title).length).toBeGreaterThanOrEqual(1)
       expect(panel.getAllByText(/quiz questions/)).toHaveLength(4)
       expect(panel.getAllByText(/^\d+ XP earned$/)).toHaveLength(2)
+      expect(panel.getAllByText(/^Completed,$/)).toHaveLength(2)
       expect(panel.getAllByText('Up next')).toHaveLength(1)
     })
 

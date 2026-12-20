@@ -28,6 +28,8 @@ describe('LearnLessonCard', () => {
     expect(screen.getByText(`${lesson.xp} XP earned`)).toBeInTheDocument()
     expect(screen.queryByText(/quiz questions/)).not.toBeInTheDocument()
     expect(screen.getByRole('link')).not.toHaveClass('border')
+    expect(screen.getByRole('link')).toHaveClass('min-h-[44px]')
+    expect(screen.getByText('Completed,', { exact: false })).toHaveClass('sr-only')
   })
 
   it('highlights the up next lesson and tags related lessons', () => {
