@@ -80,6 +80,16 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument()
   })
 
+  it('links the logo to the dashboard when signed in', () => {
+    renderNavbar({ presentationVariant: 'marketing', authenticatedUserMailbox: 'user@example.com' })
+    expect(screen.getByRole('link', { name: 'FinSight' })).toHaveAttribute('href', '/dashboard')
+  })
+
+  it('links the logo to the landing page when signed out', () => {
+    renderNavbar()
+    expect(screen.getByRole('link', { name: 'FinSight' })).toHaveAttribute('href', '/')
+  })
+
   describe('below md', () => {
     beforeEach(() => installViewport(390))
 

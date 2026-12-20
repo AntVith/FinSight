@@ -29,8 +29,12 @@ const BrandSparklineGlyph = () => (
   </svg>
 )
 
-const BrandWordmarkWithGlyph = () => (
-  <Link to="/" className="group flex items-center gap-2.5">
+interface BrandWordmarkProps {
+  homePath: string
+}
+
+const BrandWordmarkWithGlyph = ({ homePath }: BrandWordmarkProps) => (
+  <Link to={homePath} className="group flex items-center gap-2.5">
     <span
       aria-hidden
       className="relative grid place-items-center w-9 h-9 rounded-xl text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.04]"
@@ -103,7 +107,7 @@ export const Navbar = ({
             open={activeOverlay === 'menu'}
             onOpenChange={overlayOpenChangeHandler('menu')}
           />
-          <BrandWordmarkWithGlyph />
+          <BrandWordmarkWithGlyph homePath={authenticatedUserMailbox ? '/dashboard' : '/'} />
         </div>
 
         <div className="flex items-center gap-2">
