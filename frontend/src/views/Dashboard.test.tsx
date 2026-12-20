@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { makeAccount, makeInsight, makeTransaction } from '../test/fixtures'
@@ -344,13 +344,68 @@ describe('Dashboard', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('titles learn routes Learn with a single h1', async () => {
+  it('renders no shell h1 or header on lesson routes', async () => {
     useLedger([makeTransaction({ Name: 'Corner Shop' })], [makeAccount({ name: 'Everyday' })])
     useInsight(null)
     renderDashboard('/dashboard/learn/some-lesson')
     expect(await screen.findByText('Lesson content')).toBeInTheDocument()
-    const headings = screen.getAllByRole('heading', { level: 1 })
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['/dashboard', 'Overview'],
+    ['/dashboard/transactions', 'Transactions'],
+    ['/dashboard/accounts', 'Accounts'],
+    ['/dashboard/learn', 'Learn'],
+  ])('gives %s one screen-reader-only h1 named %s and no Dashboard eyebrow', async (path, title) => {
+    useLedger()
+    useInsight(null)
+    renderDashboard(path)
+    const headings = await screen.findAllByRole('heading', { level: 1 })
     expect(headings).toHaveLength(1)
-    expect(headings[0]).toHaveTextContent('Learn')
+    expect(headings[0]).toHaveTextContent(title)
+    expect(headings[0]).toHaveClass('sr-only')
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
+  })
+
+  it('keeps the overview skeleton h1 screen-reader-only', () => {
+    useLedger()
+    useInsight(null)
+    renderDashboard()
+    expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toHaveClass('sr-only')
+  })
+
+  it('shows the current tab label beside Update data on a phone', async () => {
+    installViewport(390)
+    useLedger()
+    useInsight(null)
+    renderDashboard('/dashboard/accounts')
+    expect(await screen.findByRole('button', { name: 'Update data' })).toBeInTheDocument()
+    expect(screen.getByTestId('current-tab-label')).toHaveTextContent('Accounts')
+  })
+
+  it('moves focus to the tab h1 after a mobile menu navigation', async () => {
+    const user = userEvent.setup()
+    useLedger()
+    useInsight(null)
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Link to="/dashboard/accounts" state={{ focusHeading: true }}>
+          Menu row
+        </Link>
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />}>
+            <Route index element={<DashboardOverview />} />
+            <Route path="accounts" element={<DashboardAccounts />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+    await screen.findByText('Not updated yet')
+    await screen.findByRole('heading', { level: 1, name: 'Overview' })
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading your dashboard' })).not.toBeInTheDocument())
+    await user.click(screen.getByRole('link', { name: 'Menu row' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Accounts' })).toHaveFocus())
   })
 })
