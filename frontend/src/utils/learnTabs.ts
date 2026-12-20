@@ -68,3 +68,26 @@ export const pickedForYou = (profile: LearnProfile, completedLessonIds: readonly
 /** DOM ids that tie each tab to its panel for the ARIA tabs pattern. */
 export const tabId = (slug: string): string => `learn-tab-${slug}`
 export const panelId = (slug: string): string => `learn-panel-${slug}`
+
+export type StageState = 'completed' | 'in-progress' | 'not-started'
+
+export interface StageProgress {
+  done: number
+  total: number
+  xp: number
+  state: StageState
+}
+
+/** Derived progress for one stage; nothing here is stored, it always follows the completed lesson ids. */
+export const stageProgress = (
+  trackId: TrackId,
+  completedLessonIds: readonly string[],
+  pool: readonly Lesson[] = lessons,
+): StageProgress => {
+  const stageLessons = pool.filter((lesson) => lesson.track === trackId)
+  const done = stageLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length
+  const total = stageLessons.length
+  const xp = stageLessons.reduce((sum, lesson) => sum + lesson.xp, 0)
+  const state: StageState = total > 0 && done === total ? 'completed' : done > 0 ? 'in-progress' : 'not-started'
+  return { done, total, xp, state }
+}

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn level icons: Sprig the leaf buddy (mockup)</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#e9f1f3;color:#0f2a33;padding:28px}
+  h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:34px 0 10px} h3{font-size:14px;margin:0 0 6px}
+  p.lead{margin:0 0 6px;max-width:880px;color:#34505a}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+
+  /* theme tokens (page chrome) */
+  .light{--bg:#f4fafb;--card:#fff;--ink:#0f2a33;--mute:#4d6670;--bd:#d6e6ea;--brand:#0b7285;--chip:#e3f4f7;
+    --gleaf:url(#gl-l);--gbark:url(#gb-l);--ggold:url(#gg-l);
+    --leaf-lo:#0f6a7c;--line:#4a2a12;--bark-mid:#8f5a2e;--patch:#f6e2c0;--eye:#3b2412;--cheek:#f08a7a;--bloom:#ffc2cc;
+    --gold-lo:#a16207;--bill:#7ad9a0;--bill-lo:#17653f;--fruit:#f06a55;--fruit-lo:#a1301f;--basket:#d9a066;
+    --conifer:#0f6a7c;--shadow:rgba(10,40,50,.18);--glow:#f2b705}
+  .dark{--bg:#0b1419;--card:#12212a;--ink:#e6f4f7;--mute:#9bb6bf;--bd:#243a45;--brand:#2fb8cf;--chip:#17323c;
+    --gleaf:url(#gl-d);--gbark:url(#gb-d);--ggold:url(#gg-d);
+    --leaf-lo:#0c6577;--line:#2a160a;--bark-mid:#b07a48;--patch:#f0d6ac;--eye:#3b2412;--cheek:#f08a7a;--bloom:#ffc2cc;
+    --gold-lo:#b7791f;--bill:#5ee09a;--bill-lo:#0f5a35;--fruit:#ff7b66;--fruit-lo:#8a2a1c;--basket:#c28a52;
+    --conifer:#167f93;--shadow:rgba(0,0,0,.4);--glow:#fbbf24}
+  .panel{background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;border:1px solid var(--bd)}
+  .panel .ptitle{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+
+  /* icon drawing classes (all colors come from the tokens above) */
+  .leaf,.crown{fill:var(--gleaf);stroke:var(--leaf-lo);stroke-width:1.1;stroke-linejoin:round}
+  .vein{fill:none;stroke:var(--leaf-lo);stroke-width:.7;stroke-linecap:round;opacity:.5}
+  .bark{fill:var(--gbark);stroke:var(--line);stroke-width:1.2;stroke-linejoin:round}
+  .stem-o,.arm-o{fill:none;stroke:var(--line);stroke-linecap:round}
+  .stem-i,.arm-i{fill:none;stroke:var(--bark-mid);stroke-linecap:round}
+  .stem-o{stroke-width:3.4}.stem-i{stroke-width:1.9}.arm-o{stroke-width:3.8}.arm-i{stroke-width:2.2}
+  .patch{fill:var(--patch)}
+  .eye{fill:var(--eye)}.gl{fill:#fff}
+  .smile{fill:none;stroke:var(--eye);stroke-width:1.2;stroke-linecap:round}
+  .cheek{fill:var(--cheek);opacity:.55}
+  .bloom{fill:var(--bloom);stroke:var(--cheek);stroke-width:.6}
+  .hl{fill:#fff;opacity:.3}
+  .hlline{fill:none;stroke:#fff;opacity:.38;stroke-width:1.4;stroke-linecap:round}
+  .shadow{fill:var(--shadow)}
+  .coin{fill:var(--ggold);stroke:var(--gold-lo);stroke-width:1}
+  .coinin{fill:none;stroke:var(--gold-lo);stroke-width:.6;opacity:.7}
+  .bill{fill:var(--bill);stroke:var(--bill-lo);stroke-width:.9}
+  .billc{fill:none;stroke:var(--bill-lo);stroke-width:.7}
+  .fruit{fill:var(--fruit);stroke:var(--fruit-lo);stroke-width:.9}
+  .basket{fill:var(--basket);stroke:var(--line);stroke-width:1;stroke-linejoin:round}
+  .weave{fill:none;stroke:var(--line);stroke-width:.6;opacity:.6}
+  .conifer{fill:var(--conifer);stroke:var(--leaf-lo);stroke-width:1;stroke-linejoin:round;opacity:.9}
+  .glow{fill:var(--glow);opacity:.13}
+  .star{fill:var(--ggold);stroke:var(--gold-lo);stroke-width:.9;stroke-linejoin:round}
+  .spark{fill:var(--glow)}
+  .cap{fill:var(--fruit);stroke:var(--fruit-lo);stroke-width:.8}
+  .stalk{fill:var(--patch);stroke:var(--line);stroke-width:.8}
+
+  /* rule: below 32px the face and fine details are dropped (silhouette only) */
+  .detail{display:var(--detail,inline)}
+  .simple{--detail:none}
+
+  /* optional idle sway: motion-safe only, never at the 18px badge */
+  .sway{animation:var(--sway,none);transform-origin:32px 58px;transform-box:view-box}
+  @keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+  @media (prefers-reduced-motion:no-preference){.m{--sway:sway 5s ease-in-out infinite}}
+
+  /* showcase */
+  table.lv{width:100%;border-collapse:collapse}
+  table.lv th{font-size:12px;text-align:left;color:var(--mute);font-weight:600;padding:0 6px 6px}
+  table.lv td{padding:8px 6px;border-top:1px solid var(--bd);vertical-align:middle}
+  table.lv td.nm{font-weight:600;line-height:1.25}
+  table.lv td.nm small{display:block;font-weight:400;color:var(--mute)}
+  .chip18{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--bd)}
+
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px}
+  .hero{display:flex;gap:18px;align-items:center}
+  .hero .art{flex:none;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--chip),transparent 72%)}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+  .hero h4{margin:2px 0 2px;font-size:22px}
+  .bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;width:38%;background:var(--brand);border-radius:99px}
+  .mute{color:var(--mute);font-size:13px}
+  .ladder{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:6px}
+  .step{border:1px solid var(--bd);border-radius:12px;padding:8px 2px;text-align:center;font-size:11px;line-height:1.25;background:var(--card)}
+  .step b{display:block;font-size:11px}
+  .step.now{border:2px solid var(--brand);background:var(--chip)}
+  .step span.t{display:block;color:var(--mute)}
+  .avatar{position:relative;width:44px;height:44px;display:inline-grid;place-items:center}
+  .avatar .circ{width:36px;height:36px;border-radius:50%;background:#0b7285;display:grid;place-items:center;color:#fff}
+  .avatar .bd{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--bd)}
+  .row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .note{background:#fff;border-left:4px solid #0b7285;padding:10px 14px;border-radius:8px;max-width:880px;color:#23414b;margin:8px 0}
+  code{background:#dbe9ed;padding:1px 5px;border-radius:4px;font-size:13px}
+  ul.tight{margin:6px 0 0 18px;padding:0}
+  @media (max-width:700px){.ladder{grid-template-columns:repeat(3,1fr)}.hero{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+
+<!-- Shared drawing kit. width/height 0 (not display:none) so gradients resolve. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gl-l" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#7be3d3"/><stop offset=".55" stop-color="#1fa2b8"/><stop offset="1" stop-color="#14879c"/></linearGradient>
+    <linearGradient id="gl-d" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#86ecdc"/><stop offset=".55" stop-color="#27b4ca"/><stop offset="1" stop-color="#1690a6"/></linearGradient>
+    <linearGradient id="gb-l" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#b57a45"/><stop offset="1" stop-color="#7a4a24"/></linearGradient>
+    <linearGradient id="gb-d" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#cf9a63"/><stop offset="1" stop-color="#a06a3a"/></linearGradient>
+    <linearGradient id="gg-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#f2b705"/></linearGradient>
+    <linearGradient id="gg-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+
+    <!-- parts -->
+    <g id="leaf"><path class="leaf" d="M0 0C-5.2-3.6-4.6-10 0-13.5 4.6-10 5.2-3.6 0 0Z"/><path class="vein" d="M0-1.5V-9.5"/></g>
+    <g id="face" class="detail">
+      <ellipse class="eye" cx="-4.3" cy="0" rx="2" ry="2.2"/><ellipse class="eye" cx="4.3" cy="0" rx="2" ry="2.2"/>
+      <circle class="gl" cx="-3.6" cy="-.8" r=".75"/><circle class="gl" cx="5" cy="-.8" r=".75"/>
+      <path class="smile" d="M-3 4Q0 6.8 3 4"/>
+      <ellipse class="cheek" cx="-7.2" cy="3.4" rx="1.8" ry="1.1"/><ellipse class="cheek" cx="7.2" cy="3.4" rx="1.8" ry="1.1"/>
+    </g>
+    <g id="coin"><circle class="coin" r="3.4"/><circle class="coinin" r="2"/><circle class="gl" cx="-1.2" cy="-1.3" r=".6"/></g>
+    <g id="bill"><rect class="bill" x="-5" y="-3" width="10" height="6" rx="1.2"/><circle class="billc" r="1.6"/></g>
+    <g id="fruit"><circle class="fruit" r="2.7"/><circle class="gl" cx="-.9" cy="-1" r=".7"/></g>
+    <path id="star" class="star" d="M0-4.4L1.3-1.4L4.4-1.2L2.1.9L2.8 4L0 2.3L-2.8 4L-2.1.9L-4.4-1.2L-1.3-1.4Z"/>
+
+    <!-- cores: the buddy without ground shadow or sway, so they can be reused and scaled -->
+    <g id="c-sprout">
+      <ellipse class="bark" cx="28" cy="57" rx="3.6" ry="1.9"/><ellipse class="bark" cx="36" cy="57" rx="3.6" ry="1.9"/>
+      <path class="stem-o" d="M32 37C32 33 31.5 31 31.5 28"/><path class="stem-i" d="M32 37C32 33 31.5 31 31.5 28"/>
+      <path class="bark" d="M32 36C41 36 43 45 41.5 51C40 57 24 57 22.5 51C21 45 23 36 32 36Z"/>
+      <use href="#leaf" transform="translate(31.5 29) rotate(-52) scale(1.2)"/>
+      <use href="#leaf" transform="translate(31.5 29) rotate(52) scale(1.2)"/>
+      <ellipse class="patch detail" cx="32" cy="47" rx="7.2" ry="6.4"/>
+      <use href="#face" transform="translate(32 46.6) scale(.8)"/>
+    </g>
+    <g id="c-seedling">
+      <ellipse class="bark" cx="27.5" cy="57" rx="4" ry="2"/><ellipse class="bark" cx="36.5" cy="57" rx="4" ry="2"/>
+      <path class="stem-o" d="M32 32V26"/><path class="stem-i" d="M32 32V26"/>
+      <path class="bark" d="M32 30C42 30 44.5 42 43 50C41.5 57.5 22.5 57.5 21 50C19.5 42 22 30 32 30Z"/>
+      <use href="#leaf" transform="translate(32 27.5) rotate(-60) scale(1.3)"/>
+      <use href="#leaf" transform="translate(32 27.5) rotate(60) scale(1.3)"/>
+      <use href="#leaf" transform="translate(32 28) rotate(0) scale(1.5)"/>
+      <ellipse class="patch detail" cx="32" cy="45.5" rx="8.4" ry="7.2"/>
+      <use href="#face" transform="translate(32 45) scale(.92)"/>
+    </g>
+    <g id="c-sapling">
+      <g class="detail">
+        <path class="arm-o" d="M22 43C17.5 43 15 40 14 36"/><path class="arm-i" d="M22 43C17.5 43 15 40 14 36"/>
+        <path class="arm-o" d="M42 43C46.5 43 49 40 50 36"/><path class="arm-i" d="M42 43C46.5 43 49 40 50 36"/>
+        <use href="#leaf" transform="translate(14 36.5) rotate(-35) scale(.8)"/>
+        <use href="#leaf" transform="translate(50 36.5) rotate(35) scale(.8)"/>
+      </g>
+      <ellipse class="bark" cx="27.5" cy="57" rx="4.2" ry="2.1"/><ellipse class="bark" cx="36.5" cy="57" rx="4.2" ry="2.1"/>
+      <path class="bark" d="M32 26C42.5 26 45 40 43.5 50C42 58 22 58 20.5 50C19 40 21.5 26 32 26Z"/>
+      <ellipse class="patch detail" cx="32" cy="43.5" rx="9" ry="7.6"/>
+      <use href="#face" transform="translate(32 43) scale(1)"/>
+      <circle class="crown" cx="24.5" cy="24" r="6.5"/><circle class="crown" cx="39.5" cy="24" r="6.5"/><circle class="crown" cx="32" cy="19" r="9.5"/>
+      <ellipse class="hl" cx="28" cy="15" rx="4" ry="2.4" transform="rotate(-25 28 15)"/>
+      <use href="#leaf" transform="translate(29.5 11) rotate(-22) scale(.85)"/>
+      <use href="#leaf" transform="translate(34.5 11) rotate(22) scale(.85)"/>
+    </g>
+    <g id="c-young">
+      <g class="detail">
+        <path class="arm-o" d="M21 41C15.5 41 12.5 38 11.5 33"/><path class="arm-i" d="M21 41C15.5 41 12.5 38 11.5 33"/>
+        <path class="arm-o" d="M43 41C48.5 41 51.5 38 52.5 33"/><path class="arm-i" d="M43 41C48.5 41 51.5 38 52.5 33"/>
+        <use href="#leaf" transform="translate(11.5 33.5) rotate(-30) scale(.9)"/>
+        <use href="#leaf" transform="translate(52.5 33.5) rotate(30) scale(.9)"/>
+        <use href="#leaf" transform="translate(14 38) rotate(-95) scale(.55)"/>
+        <use href="#leaf" transform="translate(50 38) rotate(95) scale(.55)"/>
+      </g>
+      <ellipse class="bark" cx="27" cy="57.2" rx="4.6" ry="2.2"/><ellipse class="bark" cx="37" cy="57.2" rx="4.6" ry="2.2"/>
+      <path class="bark" d="M32 24C43.5 24 46 39 44.5 50C43 58.5 21 58.5 19.5 50C18 39 20.5 24 32 24Z"/>
+      <ellipse class="patch detail" cx="32" cy="41.5" rx="9.6" ry="8.2"/>
+      <use href="#face" transform="translate(32 41) scale(1.05)"/>
+      <circle class="crown" cx="21.5" cy="23" r="8.5"/><circle class="crown" cx="42.5" cy="23" r="8.5"/><circle class="crown" cx="32" cy="17" r="12"/>
+      <ellipse class="hl" cx="27" cy="11" rx="5" ry="2.8" transform="rotate(-25 27 11)"/>
+    </g>
+
+    <!-- figures: one per level id -->
+    <g id="f-sprout"><ellipse class="shadow" cx="32" cy="58.4" rx="13" ry="2.3"/><g class="sway"><use href="#c-sprout"/></g></g>
+    <g id="f-seedling"><ellipse class="shadow" cx="32" cy="58.4" rx="14" ry="2.3"/><g class="sway"><use href="#c-seedling"/></g></g>
+    <g id="f-sapling"><ellipse class="shadow" cx="32" cy="58.4" rx="16" ry="2.4"/><g class="sway"><use href="#c-sapling"/></g></g>
+    <g id="f-young_tree"><ellipse class="shadow" cx="32" cy="58.6" rx="18" ry="2.4"/><g class="sway">
+      <use href="#c-young"/>
+      <g class="detail"><circle class="bloom" cx="23.5" cy="19" r="1.8"/><circle class="bloom" cx="41" cy="16" r="1.8"/><circle class="bloom" cx="35" cy="24.5" r="1.5"/></g>
+    </g></g>
+    <g id="f-money_tree"><ellipse class="shadow" cx="32" cy="58.6" rx="18" ry="2.4"/><g class="sway">
+      <use href="#c-young"/>
+      <use href="#coin" transform="translate(32 10)"/><use href="#coin" transform="translate(22 20)"/>
+      <use href="#coin" transform="translate(42 20)"/><use href="#coin" transform="translate(32.5 21.5) scale(.9)"/>
+      <g class="detail"><use href="#bill" transform="translate(55 28) rotate(28)"/></g>
+    </g></g>
+    <g id="f-grove"><ellipse class="shadow" cx="32" cy="58.6" rx="27" ry="2.4"/><g class="sway">
+      <use href="#c-seedling" transform="translate(-9 24.6) scale(.58)"/>
+      <use href="#c-seedling" transform="translate(35 24.6) scale(.58)"/>
+      <use href="#c-sapling" transform="translate(2.6 4.6) scale(.92)"/>
+    </g></g>
+    <g id="f-orchard"><ellipse class="shadow" cx="32" cy="58.6" rx="22" ry="2.4"/><g class="sway">
+      <use href="#c-young"/>
+      <use href="#fruit" transform="translate(32 10)"/><use href="#fruit" transform="translate(22 20)"/><use href="#fruit" transform="translate(42 20)"/>
+      <use href="#fruit" transform="translate(26 13)"/><use href="#fruit" transform="translate(38.5 13.5)"/>
+      <g class="detail"><use href="#fruit" transform="translate(54 29.5)"/></g>
+      <path class="basket" d="M5 51H19L17.6 57.8H6.4Z"/><path class="weave" d="M5.6 54.2H18.4M9 51.4L8.2 57.6M15 51.4L15.8 57.6"/>
+      <use href="#fruit" transform="translate(9.5 50.4)"/><use href="#fruit" transform="translate(14.8 50.2)"/>
+    </g></g>
+    <g id="f-forest"><ellipse class="shadow" cx="32" cy="58.6" rx="29" ry="2.4"/>
+      <g>
+        <path class="conifer" d="M9 12L16.5 26H1.5Z"/><path class="conifer" d="M9 20L18 36H0Z"/><path class="conifer" d="M9 29L19.5 49H-1.5Z"/>
+        <path class="conifer" d="M55 17L62 30H48Z"/><path class="conifer" d="M55 24L64 40H46Z"/><path class="conifer" d="M55 33L65.5 52H44.5Z"/>
+      </g>
+      <g class="sway"><g transform="translate(1.6 3) scale(.95)">
+        <circle class="crown" cx="32" cy="8" r="8"/><use href="#c-young"/>
+        <use href="#leaf" transform="translate(29.5 2) rotate(-22) scale(.7)"/><use href="#leaf" transform="translate(34.5 2) rotate(22) scale(.7)"/>
+      </g></g>
+      <g class="detail"><circle class="spark" cx="6" cy="9" r="1"/><circle class="spark" cx="58" cy="11" r="1"/><circle class="spark" cx="16" cy="4" r=".8"/>
+        <path class="cap" d="M47 58a4 3.2 0 0 1 8 0Z"/></g>
+    </g>
+    <g id="f-evergreen"><ellipse class="shadow" cx="32" cy="58.6" rx="18" ry="2.4"/>
+      <circle class="glow" cx="32" cy="30" r="28"/><circle class="glow" cx="32" cy="30" r="20"/>
+      <g class="detail"><circle class="spark" cx="7" cy="17" r="1"/><circle class="spark" cx="57" cy="13" r="1.1"/><circle class="spark" cx="55" cy="47" r=".9"/><circle class="spark" cx="9" cy="43" r=".9"/></g>
+      <g class="sway">
+        <g class="detail">
+          <path class="arm-o" d="M22 45C17.5 45 15 42 14 38"/><path class="arm-i" d="M22 45C17.5 45 15 42 14 38"/>
+          <path class="arm-o" d="M42 45C46.5 45 49 42 50 38"/><path class="arm-i" d="M42 45C46.5 45 49 42 50 38"/>
+          <use href="#leaf" transform="translate(14 38.5) rotate(-35) scale(.8)"/><use href="#leaf" transform="translate(50 38.5) rotate(35) scale(.8)"/>
+        </g>
+        <ellipse class="bark" cx="27.5" cy="57" rx="4.2" ry="2.1"/><ellipse class="bark" cx="36.5" cy="57" rx="4.2" ry="2.1"/>
+        <path class="bark" d="M32 30C42 30 44.5 41 43 50C41.5 57.5 22.5 57.5 21 50C19.5 41 22 30 32 30Z"/>
+        <ellipse class="patch detail" cx="32" cy="46" rx="8.4" ry="7.2"/>
+        <use href="#face" transform="translate(32 45.5) scale(.95)"/>
+        <path class="crown" d="M32 19L48.5 35H15.5Z"/><path class="crown" d="M32 11L45 26H19Z"/><path class="crown" d="M32 5L40.5 17H23.5Z"/>
+        <path class="hlline" d="M30.5 8.5L26.5 15M29.5 14.5L23.5 24M28 23L20.5 33"/>
+        <use href="#star" transform="translate(32 3.4) scale(1.15)"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<h1>Learn level icons: "Sprig" the leaf buddy</h1>
+<p class="lead">Mockup for <code>docs/specs/learn-icons.md</code>. Fake data, no network, no image files; every icon is inline SVG built from one shared kit. Light and dark are shown side by side. The idle sway runs only when the OS allows motion, and never on the 18px badge.</p>
+<div class="note">Original character: a smooth, round, teal-leafed bean with a cream face patch, root feet and leaf-tipped stub arms. It shares only the general "friendly walking tree" idea with any existing character; it does not copy any franchise design (see the distinctness note in the spec).</div>
+
+<h2>1. All nine levels at 112, 44 and 18 px</h2>
+<p class="lead">Levels 1 to 5 exist today; 6 to 9 are planned in <code>learn-stages</code> (Grove, Orchard, Forest, Evergreen). The 18px column drops faces and arms by design (silhouette rule).</p>
+<div class="grid2" id="matrix"></div>
+
+<h2>2. In context</h2>
+<div class="grid2" id="context"></div>
+
+<h2>3. Size rule: where the face appears</h2>
+<p class="lead">Full detail at 32px and above. Below 32px (18px account badge, 26px and 28px strips) the icon is a face-less silhouette that keeps each level's signature accent (coins, fruit, friends, star).</p>
+<div class="grid2" id="rule"></div>
+
+<script>
+(function () {
+  var LV = [
+    ['sprout', 'Sprout', 0], ['seedling', 'Seedling', 20], ['sapling', 'Sapling', 60],
+    ['young_tree', 'Young tree', 105], ['money_tree', 'Money tree', 135],
+    ['grove', 'Grove', 215], ['orchard', 'Orchard', 300], ['forest', 'Forest', 380], ['evergreen', 'Evergreen', 480]
+  ];
+  var NOTE = { sprout: 'Two leaves, bud body', seedling: 'Three leaves', sapling: 'Tiny arms, leafy crown',
+    young_tree: 'Bigger crown, blossoms', money_tree: 'Coins in the crown, green bill',
+    grove: 'Two seedling friends', orchard: 'Fruit and a basket', forest: 'Taller, conifers behind',
+    evergreen: 'Tiered crown, gold star, glow' };
+
+  function icon(id, size, motion) {
+    var simple = size < 32 ? ' simple' : '';
+    var m = motion && size >= 32 ? ' m' : '';
+    return '<svg class="ic' + simple + m + '" width="' + size + '" height="' + size +
+      '" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#f-' + id + '"/></svg>';
+  }
+
+  function matrix(theme, label) {
+    var rows = LV.map(function (l, i) {
+      return '<tr><td class="nm">' + (i + 1) + '. ' + l[1] + '<small>' + l[2] + ' XP. ' + NOTE[l[0]] + '</small></td>' +
+        '<td>' + icon(l[0], 112, true) + '</td><td>' + icon(l[0], 44, true) + '</td>' +
+        '<td><span class="chip18">' + icon(l[0], 18, false) + '</span></td></tr>';
+    }).join('');
+    return '<div class="panel ' + theme + '"><p class="ptitle">' + label + '</p><table class="lv"><thead><tr><th>Level</th><th>112</th><th>44</th><th>18</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  document.getElementById('matrix').innerHTML = matrix('light', 'Light') + matrix('dark', 'Dark');
+
+  function user() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+  }
+  function avatar(id) {
+    return '<span class="avatar"><span class="circ">' + user() + '</span><span class="bd">' + icon(id, 18, false) + '</span></span>';
+  }
+  function context(theme, label) {
+    var cur = 4; // Money tree
+    var ladder = LV.map(function (l, i) {
+      var state = i < cur ? 'Reached' : (i === cur ? 'You are here' : l[2] + ' XP');
+      return '<div class="step' + (i === cur ? ' now' : '') + '">' + icon(l[0], 28, false) + '<b>' + l[1] + '</b><span class="t">' + state + '</span></div>';
+    }).join('');
+    return '<div class="panel ' + theme + '"><p class="ptitle">' + label + '</p>' +
+      '<div class="card"><div class="hero"><div class="art">' + icon('money_tree', 112, true) + '</div><div style="flex:1">' +
+      '<div class="eyebrow">Level 5 of 9</div><h4>Money tree</h4><div class="mute">150 XP so far</div>' +
+      '<div class="bar"><i></i></div><div class="mute">65 XP to Grove</div></div></div></div>' +
+      '<div class="card" style="margin-top:12px"><h3>Levels</h3><div class="ladder">' + ladder + '</div></div>' +
+      '<div class="card row" style="margin-top:12px"><div><h3>Account menu badge (18px)</h3><div class="mute">Face-less silhouette, no motion. The level name is read as text.</div></div>' +
+      avatar('sprout') + avatar('money_tree') + avatar('evergreen') + '</div></div>';
+  }
+  document.getElementById('context').innerHTML = context('light', 'Light') + context('dark', 'Dark');
+
+  function rule(theme, label) {
+    var pick = ['sapling', 'money_tree', 'grove', 'evergreen'];
+    var cells = pick.map(function (id) {
+      return '<div style="text-align:center">' + icon(id, 44, true) + '<br>' + icon(id, 28, false) + '<div class="mute">44 full / 28 silhouette</div></div>';
+    }).join('');
+    return '<div class="panel ' + theme + '"><p class="ptitle">' + label + '</p><div class="row" style="justify-content:space-around">' + cells + '</div></div>';
+  }
+  document.getElementById('rule').innerHTML = rule('light', 'Light') + rule('dark', 'Dark');
+})();
+</script>
+</body>
+</html>

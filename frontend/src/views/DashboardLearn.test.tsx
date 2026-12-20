@@ -4,7 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as client from '../api/client'
-import { LEARN_DISCLAIMER, lessons } from '../content'
+import { disclaimerFor, lessons, tracks } from '../content'
 import { LearnContext } from '../context/LearnContext'
 import type { LearnContextValue } from '../context/LearnContext'
 import { makeLearnValue } from '../test/learn'
@@ -33,6 +33,8 @@ const renderLearn = (overrides: Partial<LearnContextValue> = {}, path = '/dashbo
 
 const tab = (name: RegExp | string) => screen.getByRole('tab', { name })
 
+const lastTrackTab = new RegExp(`^${tracks[tracks.length - 1].title}`)
+
 describe('DashboardLearn', () => {
   beforeEach(() => {
     vi.mocked(client.fetchAccounts).mockResolvedValue([])
@@ -44,10 +46,10 @@ describe('DashboardLearn', () => {
   })
 
   describe('tab strip', () => {
-    it('opens on You with exactly three tabs and the level name badge', () => {
+    it('opens on You with one tab per stage and the level name badge', () => {
       renderLearn()
       const tabs = screen.getAllByRole('tab')
-      expect(tabs).toHaveLength(3)
+      expect(tabs).toHaveLength(tracks.length + 1)
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
       expect(tab(/^You/)).toHaveTextContent('Sprout')
       expect(tab(/^Money foundations/)).toBeInTheDocument()
@@ -90,11 +92,11 @@ describe('DashboardLearn', () => {
       expect(tab(/^Money foundations/)).toHaveFocus()
       expect(tab(/^Money foundations/)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{End}')
-      expect(tab(/^Taxes and programs/)).toHaveAttribute('aria-selected', 'true')
+      expect(tab(lastTrackTab)).toHaveAttribute('aria-selected', 'true')
       await user.keyboard('{ArrowRight}')
       expect(tab(/^You/)).toHaveFocus()
       await user.keyboard('{ArrowLeft}')
-      expect(tab(/^Taxes and programs/)).toHaveFocus()
+      expect(tab(lastTrackTab)).toHaveFocus()
       await user.keyboard('{Home}')
       expect(tab(/^You/)).toHaveAttribute('aria-selected', 'true')
     })
@@ -192,7 +194,7 @@ describe('DashboardLearn', () => {
       expect(screen.getByText(/10 XP to Seedling/)).toBeInTheDocument()
       const bar = screen.getByRole('progressbar', { name: 'Level progress' })
       expect(bar).toHaveAttribute('aria-valuenow', '10')
-      expect(bar).toHaveAttribute('aria-valuemax', '135')
+      expect(bar).toHaveAttribute('aria-valuemax', '380')
       expect(bar).toHaveAttribute('aria-valuetext', '10 XP, 10 XP to Seedling')
     })
 
@@ -214,7 +216,7 @@ describe('DashboardLearn', () => {
       const badges = within(screen.getByRole('region', { name: 'Badges' }))
       expect(badges.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
         'First lesson, earned',
-        'Track finished, not yet earned',
+        'Stage finished, not yet earned',
       ])
       expect(screen.queryByText(/first try/i)).not.toBeInTheDocument()
     })
@@ -268,9 +270,19 @@ describe('DashboardLearn', () => {
       renderLearn({ completedLessonIds: all, xp: 150, levelProgress: levelForXp(150) })
       const hero = within(screen.getByRole('region', { name: 'Your level' }))
       expect(hero.queryByRole('link', { name: /Continue|Start first lesson/ })).not.toBeInTheDocument()
-      expect(hero.getByText('You finished every lesson')).toBeInTheDocument()
+      expect(hero.getByText('You have finished every lesson for now')).toBeInTheDocument()
       expect(hero.getByRole('heading', { name: 'Money tree' })).toBeInTheDocument()
-      expect(hero.getByText(/Top level reached/)).toBeInTheDocument()
+      expect(hero.getByText(/65 XP to Grove/)).toBeInTheDocument()
+    })
+
+    it('shows the journey with every stage on the You tab and lets a row open its stage tab', async () => {
+      const user = userEvent.setup()
+      const router = renderLearn()
+      const journey = within(screen.getByRole('region', { name: 'Your journey' }))
+      expect(journey.getAllByRole('listitem')).toHaveLength(tracks.length)
+      await user.click(journey.getByRole('link', { name: new RegExp(`^Stage 3: ${tracks[2].title}`) }))
+      expect(router.state.location.search).toBe('?tab=paychecks-and-credit')
+      expect(tab(/^Paychecks and credit/)).toHaveAttribute('aria-selected', 'true')
     })
 
     it('shows a retryable error without blocking the tabs and keeps lessons reachable', async () => {
@@ -286,7 +298,7 @@ describe('DashboardLearn', () => {
       )
       expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(screen.getByRole('alert')).toHaveTextContent('You can still read every lesson')
-      expect(screen.getAllByRole('tab')).toHaveLength(3)
+      expect(screen.getAllByRole('tab')).toHaveLength(tracks.length + 1)
       await user.click(screen.getByRole('button', { name: 'Try again' }))
       expect(value.reload).toHaveBeenCalled()
       await user.click(tab(/^Money foundations/))
@@ -345,8 +357,8 @@ describe('DashboardLearn', () => {
 
     it('shows a calm finished note when the track is done', () => {
       renderLearn({ completedLessonIds: moneyLessons.map((lesson) => lesson.id) }, '/dashboard/learn?tab=money-foundations')
-      expect(within(screen.getByRole('tabpanel')).getByText(/Track finished/)).toBeInTheDocument()
-      expect(screen.getByText(LEARN_DISCLAIMER)).toBeInTheDocument()
+      expect(within(screen.getByRole('tabpanel')).getByText(/Stage finished/)).toBeInTheDocument()
+      expect(screen.getByText(disclaimerFor(moneyLessons[0]))).toBeInTheDocument()
     })
   })
 })

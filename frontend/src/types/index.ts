@@ -371,13 +371,28 @@ export interface SpendingMonthBar {
   categories: InsightTrendCategory[]
 }
 
-export type TrackId = 'money_foundations' | 'taxes_and_programs'
+export type TrackId =
+  | 'money_foundations'
+  | 'taxes_and_programs'
+  | 'paychecks_and_credit'
+  | 'debt_and_student_loans'
+  | 'goals_and_investing'
 
+/** A learning stage. `order` is the fixed journey position (1 to 5) and never depends on the user. */
 export interface Track {
   id: TrackId
   title: string
   summary: string
+  /** One line shown on the stage tab: what the learner will cover. */
+  learnLine: string
+  order: number
 }
+
+/** `irs-confirmed` lessons render figures from facts; `evergreen` lessons carry no figures. */
+export type LessonClaims = 'irs-confirmed' | 'evergreen'
+
+/** Extra boundary note shown under a lesson: see the professional-help copy in content. */
+export type ProfessionalNote = 'qualified_professional' | 'trust_rules_vary'
 
 /** A dated figure. Lesson prose references facts by id and never hardcodes figures. */
 export interface KeyFact {
@@ -410,9 +425,12 @@ export interface Lesson {
   factIds: string[]
   quiz: QuizQuestion[]
   sources: LessonSource[]
-  taxYear: number
+  claims: LessonClaims
+  /** Required when claims is `irs-confirmed`; evergreen lessons omit it. */
+  taxYear?: number
   /** ISO date (YYYY-MM-DD). */
   lastReviewed: string
+  professionalNote?: ProfessionalNote
 }
 
 export type IncomeBand = 'under_2k' | '2k_4k' | '4k_6k' | '6k_9k' | '9k_plus'

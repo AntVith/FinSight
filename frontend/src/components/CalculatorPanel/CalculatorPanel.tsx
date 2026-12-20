@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { useTheme } from '../../context/ThemeContext'
 import type { IncomeBand } from '../../types'
+import { simulatePayoff } from '../../utils/debtPayoff'
+import type { DebtInput, PayoffPlan } from '../../utils/debtPayoff'
 import { formatCurrency } from '../../utils/formatters'
 import {
   DEFAULT_MONTHLY_CONTRIBUTION_CENTS,
@@ -11,7 +14,7 @@ import {
 } from '../../utils/learnCalculators'
 
 interface Props {
-  kind: 'budget' | 'growth'
+  kind: 'budget' | 'growth' | 'payoff'
   incomeBand: IncomeBand | null
 }
 
@@ -110,12 +113,120 @@ const GrowthPanel = () => {
   )
 }
 
+const SAMPLE_DEBTS: DebtInput[] = [
+  { name: 'Card A', balanceCents: 200_000, aprPercent: 24, minPaymentCents: 5_000 },
+  { name: 'Card B', balanceCents: 80_000, aprPercent: 18, minPaymentCents: 2_500 },
+  { name: 'Loan C', balanceCents: 500_000, aprPercent: 6, minPaymentCents: 10_000 },
+]
+const SAMPLE_MINIMUMS_CENTS = SAMPLE_DEBTS.reduce((sum, debt) => sum + debt.minPaymentCents, 0)
+const DEFAULT_PAYOFF_BUDGET_DOLLARS = 400
+
+type BudgetParse = { ok: true; cents: number } | { ok: false; message: string }
+
+/** Accepts only whole positive dollar amounts; anything else gets a plain message. */
+const parsePayoffBudget = (raw: string): BudgetParse => {
+  const text = raw.trim()
+  if (!/^\d+$/.test(text) || Number(text) <= 0) {
+    return { ok: false, message: 'Enter a whole dollar amount greater than zero.' }
+  }
+  const cents = Number(text) * 100
+  if (cents < SAMPLE_MINIMUMS_CENTS) {
+    return { ok: false, message: `The budget must cover the minimum payments, ${formatCurrency(centsToDollars(SAMPLE_MINIMUMS_CENTS))} a month.` }
+  }
+  return { ok: true, cents }
+}
+
+const monthsLabel = (plan: PayoffPlan): string => `${plan.months.length} months`
+
+const PayoffPanel = () => {
+  const colors = chartColors(useTheme().isDark)
+  const [budgetText, setBudgetText] = useState(String(DEFAULT_PAYOFF_BUDGET_DOLLARS))
+  const parsed = parsePayoffBudget(budgetText)
+  const avalanche = parsed.ok ? simulatePayoff(SAMPLE_DEBTS, parsed.cents, 'avalanche') : null
+  const snowball = parsed.ok ? simulatePayoff(SAMPLE_DEBTS, parsed.cents, 'snowball') : null
+  const plansReady = avalanche !== null && snowball !== null
+  const errorMessage = !parsed.ok
+    ? parsed.message
+    : !plansReady
+      ? 'These debts are not paid off within 50 years at that budget. Try a larger amount.'
+      : null
+  const rows = plansReady
+    ? Array.from({ length: Math.max(avalanche.months.length, snowball.months.length) + 1 }, (_, month) => {
+        const total = (plan: PayoffPlan) =>
+          month === 0
+            ? SAMPLE_DEBTS.reduce((sum, debt) => sum + debt.balanceCents, 0)
+            : (plan.months[month - 1]?.balancesCents.reduce((sum, balance) => sum + balance, 0) ?? 0)
+        return { month, avalanche: centsToDollars(total(avalanche)), snowball: centsToDollars(total(snowball)) }
+      })
+    : []
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600 dark:text-gray-400">
+        Sample debts only, not your data: Card A {formatCurrency(2000)} at 24%, Card B {formatCurrency(800)} at 18%, Loan C{' '}
+        {formatCurrency(5000)} at 6%. Interest is approximate.
+      </p>
+      <div>
+        <label htmlFor="payoff-budget" className="block text-sm font-medium text-slate-800 dark:text-gray-200">
+          Monthly amount for all three debts, in dollars
+        </label>
+        <input
+          id="payoff-budget"
+          type="text"
+          inputMode="numeric"
+          value={budgetText}
+          onChange={(event) => setBudgetText(event.target.value)}
+          aria-invalid={errorMessage !== null}
+          aria-describedby={errorMessage ? 'payoff-budget-error' : undefined}
+          className="mt-1 min-h-11 w-40 rounded-md border border-slate-300 bg-white px-3 text-slate-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        />
+        {errorMessage && (
+          <p id="payoff-budget-error" role="alert" className="mt-1 text-sm text-amber-900 dark:text-amber-200">
+            {errorMessage}
+          </p>
+        )}
+      </div>
+      {plansReady && (
+        <>
+          <div className="h-48" role="img" aria-label="Total debt remaining by month, avalanche compared with snowball">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={rows}>
+                <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} />
+                <XAxis dataKey="month" stroke={colors.axis} tick={{ fill: colors.axis }} />
+                <YAxis tickFormatter={(value: number) => formatCurrency(value)} width={80} stroke={colors.axis} tick={{ fill: colors.axis }} />
+                <Tooltip formatter={(value) => formatCurrency(Number(value))} contentStyle={colors.tooltip} />
+                <Line type="monotone" dataKey="avalanche" name="Avalanche" stroke={colors.series} dot={false} />
+                <Line type="monotone" dataKey="snowball" name="Snowball" stroke={colors.axis} strokeDasharray="5 4" dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="text-sm text-slate-700 dark:text-gray-300">
+            <li>
+              Avalanche (highest rate first): {monthsLabel(avalanche)}, about {formatCurrency(centsToDollars(avalanche.totalInterestCents))} interest. Order: {avalanche.payoffOrder.join(', ')}.
+            </li>
+            <li>
+              Snowball (smallest balance first): {monthsLabel(snowball)}, about {formatCurrency(centsToDollars(snowball.totalInterestCents))} interest. Order: {snowball.payoffOrder.join(', ')}.
+            </li>
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+const PANEL_TITLE: Record<Props['kind'], string> = {
+  budget: 'Your 50/30/20 estimate',
+  growth: 'Sample growth',
+  payoff: 'Debt payoff order',
+}
+
 /** CalculatorPanel shows a small chart from local math; it never reads financial data. */
 export const CalculatorPanel = ({ kind, incomeBand }: Props) => (
   <section aria-label="Calculator" className="rounded-lg border border-slate-200 bg-white dark:border-white/10 dark:bg-gray-900 p-4">
     <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-white">
-      {kind === 'budget' ? 'Your 50/30/20 estimate' : 'Sample growth'}
+      {PANEL_TITLE[kind]}
     </h2>
-    {kind === 'budget' ? <BudgetPanel incomeBand={incomeBand} /> : <GrowthPanel />}
+    {kind === 'budget' && <BudgetPanel incomeBand={incomeBand} />}
+    {kind === 'growth' && <GrowthPanel />}
+    {kind === 'payoff' && <PayoffPanel />}
   </section>
 )

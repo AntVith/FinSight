@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn stages: Picked for you, no consent vs 65+ with consent</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;--acc:#0b7285;--acc-soft:#e1f4f8;--acc-ink:#0b7285;--on-acc:#fff;--warn:#92400e;--warn-bg:#fef3c7;--sug:#5b21b6;--sug-bg:#ede9fe;--note-bg:#f1f5f9}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--warn:#fcd34d;--warn-bg:#3a2a08;--sug:#c4b5fd;--sug-bg:#2a1f55;--note-bg:#1a1d29}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}a{color:var(--acc-ink)}button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;border-bottom:1px solid var(--line)}.logo{font-weight:700;font-size:18px}.logo b{color:var(--acc-ink)}.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;min-height:44px}.btn:focus-visible,.row:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1216px;margin:0 auto;padding:32px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}h3{font-size:16px;margin:0}.mute{color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}.col{border:2px solid var(--line);border-radius:16px;padding:18px}.col>h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.jr{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;min-height:52px}
+.node{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:13px;flex:none}.row.done .node{background:var(--acc);color:var(--on-acc)}.row.prog .node{outline:2px solid var(--acc)}
+.grow{flex:1}.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}.pill.done{background:var(--acc-soft);color:var(--acc-ink)}.pill.prog{background:var(--warn-bg);color:var(--warn)}
+.sug{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--sug-bg);color:var(--sug);white-space:nowrap}
+.cards{display:grid;gap:10px;margin-top:10px}.card{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:13px;flex:none}
+.rule{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px;background:var(--note-bg);margin-top:14px}
+.chk{margin:8px 0 0;padding-left:20px;font-size:14px}
+.annot{margin:24px 0 0;padding:12px 16px;border-left:4px solid var(--acc);background:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><span class="logo">Fin<b>Sight</b></span><span class="sp"></span><button class="btn" id="dk" aria-pressed="false">Dark</button></div>
+<main class="wrap">
+<h1>Age tailoring: what the You tab shows</h1>
+<p class="mute" style="margin:0">Same user, same progress (100 XP, stage 1 done, one lesson in stage 2). Only the consent flag differs.</p>
+<div class="two">
+ <section class="col" aria-labelledby="a">
+  <h2 id="a">A. No consent (the default)</h2>
+  <p class="mute" style="margin-top:0">age_consent_personalization is false, or age_bracket is missing, or the profile read failed, or a demo session.</p>
+  <div class="box"><h3>Your journey</h3><ol class="jr" id="jrA"></ol></div>
+  <div class="box"><h3>Picked for you</h3><p class="mute" style="margin:4px 0 0">Based on your answers.</p>
+   <div class="cards"><a class="card" href="#"><span class="num">18</span><span class="grow"><b>Student loans: federal vs private basics</b><br><span class="mute">Stage 4, 20 XP, 3 quiz questions</span><br><span class="mute" style="color:var(--acc-ink)">Related to your answer</span></span><span class="pill">Not started</span></a></div></div>
+  <div class="rule"><b>Rules shown here</b><ul class="chk"><li>No "Suggested for you" tags and no mention of age.</li><li>Picked for you comes only from About you answers (here: student loans). With no answers the card is hidden and the resume card carries the next step.</li><li>Stage order and lesson order are identical to column B.</li></ul></div>
+ </section>
+ <section class="col" aria-labelledby="b">
+  <h2 id="b">B. 65+ with consent (after Phase B)</h2>
+  <p class="mute" style="margin-top:0">age_consent_personalization is true and age_bracket is "65+". Before Phase B ships, this user sees lessons 5 and 9 only and no tag on a Stage 7 row (it does not exist yet).</p>
+  <div class="box"><h3>Your journey</h3><ol class="jr" id="jrB"></ol></div>
+  <div class="box"><h3>Picked for you</h3><p class="mute" style="margin:4px 0 0">Based on your answers and the age range you chose to share.</p>
+   <div class="cards">
+    <a class="card" href="#"><span class="num">30</span><span class="grow"><b>Planning retirement income</b><br><span class="mute">Stage 7, 20 XP, 3 quiz questions</span><br><span class="sug">Suggested for your age range</span></span><span class="pill">Not started</span></a>
+    <a class="card" href="#"><span class="num">31</span><span class="grow"><b>Social Security: the claiming tradeoff</b><br><span class="mute">Stage 7, 20 XP, 3 quiz questions</span><br><span class="sug">Suggested for your age range</span></span><span class="pill">Not started</span></a></div>
+   <p class="mute" style="margin:12px 0 0">General information, not advice. For your own situation, talk to a qualified professional.</p></div>
+  <div class="rule"><b>Rules shown here</b><ul class="chk"><li>At most 2 lessons. About you answers come first, age fills the rest.</li><li>Only a text tag on one stage row; the journey order does not change.</li><li>Copy never names the age bracket. The bracket is held in memory only.</li></ul></div>
+ </section>
+</div>
+<p class="annot">Other brackets (table-driven in the spec): 18 to 24 suggests Stage 3 then 4; 25 to 34 Stage 4 then 5; 35 to 44 Stage 5 then 6; 45 to 54 Stage 5 retirement accounts then 6; 55 to 64 Stage 5 retirement accounts then Stage 7 lessons 30 and 31.</p>
+</main>
+<script>
+var S=[["Money foundations",6,6,80],["Taxes and programs",4,1,70],["Paychecks and credit",5,0,80],["Debt and student loans",4,0,70],["Goals and investing",6,0,100],["Protect what you have",4,0,60],["Retirement and later life",6,0,120]];
+function list(id,n,sugIdx){var j='';S.slice(0,n).forEach(function(s,i){var st=s[2]===s[1]?'done':s[2]>0?'prog':'';var lab=st==='done'?'Completed':st==='prog'?'In progress':'Not started';
+ j+='<li><a class="row '+st+'" href="#"><span class="node">'+(st==='done'?'&#10003;':i+1)+'</span><span class="grow"><b>Stage '+(i+1)+': '+s[0]+'</b><br><span class="mute">'+s[2]+' of '+s[1]+' completed, '+s[3]+' XP</span></span>'+(sugIdx===i?'<span class="sug">Suggested for you</span>':'')+'<span class="pill '+st+'">'+lab+'</span></a></li>'});
+ document.getElementById(id).innerHTML=j}
+list('jrA',5,-1);list('jrB',7,6);
+var dk=document.getElementById('dk');dk.addEventListener('click',function(){var on=document.documentElement.classList.toggle('dark');dk.setAttribute('aria-pressed',on)});
+</script></body></html>
