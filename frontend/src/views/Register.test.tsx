@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -136,6 +136,34 @@ describe('Register', () => {
       expect(screen.getByText('You must be 18 or older to create an account')).toBeInTheDocument()
       expect(screen.getByText('Enter a valid 10-digit phone number or leave it blank.')).toBeInTheDocument()
       expect(session.signUpWithCredentials).not.toHaveBeenCalled()
+    })
+
+    it('rejects a blank, impossible, or future date of birth', async () => {
+      const user = userEvent.setup()
+      renderRegister()
+      await reachAboutYou(user)
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+
+      const dateInput = screen.getByLabelText(/^Date of birth/)
+      fireEvent.change(dateInput, { target: { value: '2021-02-31' } })
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+
+      const nextYear = new Date().getFullYear() + 1
+      fireEvent.change(dateInput, { target: { value: `${nextYear}-01-01` } })
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(screen.getByText('Enter a valid date of birth.')).toBeInTheDocument()
+      expect(session.signUpWithCredentials).not.toHaveBeenCalled()
+    })
+
+    it('lets the user switch the phone country to Canada', async () => {
+      const user = userEvent.setup()
+      renderRegister()
+      await reachAboutYou(user)
+      const country = screen.getByLabelText(/^Country/)
+      await user.selectOptions(country, 'CA')
+      expect(country).toHaveValue('CA')
     })
 
     it('keeps entered values when going back', async () => {

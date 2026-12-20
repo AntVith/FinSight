@@ -77,4 +77,18 @@ describe('AccountBanks', () => {
     await user.click(screen.getByRole('button', { name: 'Clear' }))
     expect(screen.getByText('Everyday')).toBeInTheDocument()
   })
+
+  it('removes a type filter when its pill is clicked again', async () => {
+    const user = userEvent.setup()
+    useAccountsResponse([
+      makeAccount({ id: 1, name: 'Everyday', type: 'depository' }),
+      makeAccount({ id: 2, name: 'Travel card', type: 'credit', subtype: 'credit card' }),
+    ])
+    renderBanks()
+    await screen.findByText('Everyday')
+    await user.click(screen.getByRole('button', { name: 'Credit' }))
+    expect(screen.queryByText('Everyday')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Credit' }))
+    expect(screen.getByText('Everyday')).toBeInTheDocument()
+  })
 })

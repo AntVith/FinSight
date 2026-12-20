@@ -113,4 +113,59 @@ describe('useProfile', () => {
     expect(result.current.profile?.marketing_consent).toBe(false)
     expect(result.current.profile?.age_consent_personalization).toBe(false)
   })
+
+  it('ignores a load that resolves or rejects after unmount', async () => {
+    let resolveLoad: (profile: ProfileResponse) => void = () => {}
+    getProfile.mockImplementationOnce(() => new Promise((resolve) => { resolveLoad = resolve }))
+    const first = renderHook(() => useProfile())
+    first.unmount()
+    await act(async () => resolveLoad(baseProfile))
+    expect(first.result.current.status).toBe('loading')
+
+    let rejectLoad: (reason: Error) => void = () => {}
+    getProfile.mockImplementationOnce(() => new Promise((_, reject) => { rejectLoad = reject }))
+    const second = renderHook(() => useProfile())
+    second.unmount()
+    await act(async () => rejectLoad(new Error('late')))
+    expect(second.result.current.status).toBe('loading')
+  })
+
+  it('rolls back a failed save made without an optimistic patch', async () => {
+    getProfile.mockResolvedValue(baseProfile)
+    updateProfile.mockRejectedValue(new Error('nope'))
+    const { result } = renderHook(() => useProfile())
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    await act(async () => {
+      await expect(result.current.save({ first_name: 'Sam' })).rejects.toThrow('nope')
+    })
+    expect(result.current.profile?.first_name).toBe('Pat')
+  })
+
+  it('does nothing when saving before the profile has loaded', async () => {
+    getProfile.mockReturnValue(new Promise(() => {}))
+    const { result } = renderHook(() => useProfile())
+    await act(() => result.current.save({ first_name: 'Sam' }))
+    expect(updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('keeps the profile when a save fails after the profile was cleared by a reload error', async () => {
+    getProfile.mockResolvedValueOnce(baseProfile)
+    let rejectSave: (reason: Error) => void = () => {}
+    updateProfile.mockImplementation(() => new Promise((_, reject) => { rejectSave = reject }))
+    const { result } = renderHook(() => useProfile())
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    let pending: Promise<void> = Promise.resolve()
+    act(() => {
+      pending = result.current.save({ marketing_consent: true }, { marketing_consent: true })
+      pending.catch(() => {})
+    })
+    getProfile.mockRejectedValueOnce(new Error('boom'))
+    act(() => result.current.reload())
+    await waitFor(() => expect(result.current.status).toBe('error'))
+    await act(async () => {
+      rejectSave(new Error('nope'))
+      await expect(pending).rejects.toThrow('nope')
+    })
+    expect(result.current.profile).toBeNull()
+  })
 })
