@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account: Linked banks accordion (desktop)</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--bg:#fff;--card:#fff;
+--acc:#0b7285;--acc-soft:#e1f4f8;--acc-tint:#a9dce6;--acc-ink:#0b7285;--on-acc:#fff;--neg:#8a2c2c;--ok:#0b7285;--warn:#92400e;--warn-bg:#fef3c7}
+.dark{--ink:#f2f2f4;--mute:#a1a1a8;--line:#2c2f3a;--soft:#1a1d29;--bg:#0b0e1a;--card:#12151f;--acc:#5cd0e6;--acc-soft:#10303a;--acc-tint:#1d5666;--acc-ink:#5cd0e6;--on-acc:#0b0e1a;--neg:#f2a3a3;--warn:#fcd34d;--warn-bg:#3a2a08}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d9dde3;color:var(--ink);line-height:1.45}
+button{font:inherit;color:inherit}a{color:var(--acc-ink)}
+.note{max-width:1100px;margin:16px auto;padding:0 16px;font-size:14px;color:#333}
+.frame{max-width:1100px;margin:0 auto 28px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frame>.cap{padding:6px 16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);background:var(--soft)}
+.shell{display:grid;grid-template-columns:200px 1fr;min-height:200px}
+.rail{padding:20px 12px;border-right:1px solid var(--line)}
+.rail a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:14px}
+.rail a[aria-current=page]{background:var(--acc-soft);color:var(--ink);font-weight:600}
+.main{padding:24px 28px 32px;min-width:0}
+h2{font-size:20px;margin:0}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.toprow .l{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.tbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--acc-ink);cursor:pointer;font-size:14px;border-radius:8px}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--acc-ink);text-decoration:none;font-size:14px;font-weight:500;border-radius:8px}
+:is(button,a):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bank{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.bank:has(>h3>button[aria-expanded=true]){border-color:var(--acc-tint)}
+.bank h3{margin:0;font-size:16px}
+.bank h3>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 18px;cursor:pointer}
+.bank h3>button:hover{background:var(--soft)}
+.bank h3>button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.mono{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:700;background:var(--acc-soft);color:var(--acc-ink);border:1px solid var(--acc-tint)}
+.who{flex:1;min-width:0}.who b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.tot{text-align:right;flex:none}.tot b{display:block;font-variant-numeric:tabular-nums;font-size:17px}.tot span{font-size:12px;color:var(--mute);font-weight:400}
+.neg{color:var(--neg)}
+.chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .2s}
+button[aria-expanded=true] .chev{transform:rotate(180deg)}
+.panel{border-top:1px solid var(--line)}.panel[hidden]{display:none}
+.acct{display:flex;align-items:center;gap:12px;padding:14px 18px 14px 72px;border-top:1px solid var(--line)}
+.acct:first-child{border-top:0}
+.acct .n{flex:1;min-width:0}.acct .n b{font-size:14px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .n span{font-size:12px;color:var(--mute)}.acct .mask{font-family:ui-monospace,Menlo,monospace}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--acc-soft);color:var(--acc-ink);white-space:nowrap}
+.acct .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.acct .amt span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.pfoot{display:flex;align-items:center;gap:8px;padding:12px 18px 14px 72px;background:var(--soft);font-size:13px;color:var(--mute);border-top:1px solid var(--line);flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.ann{font-size:12px;border:1px dashed var(--acc);color:var(--acc-ink);border-radius:8px;padding:2px 8px;background:var(--acc-soft)}
+.sk{height:64px;border-radius:16px;border:1px solid var(--line);margin-bottom:12px;background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;border:1px dashed var(--acc-tint);border-radius:20px;padding:44px 24px;background:var(--acc-soft)}
+.empty .ic{width:52px;height:52px;border-radius:16px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;margin:0 auto 12px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:12px;background:var(--acc);color:var(--on-acc);text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.err{color:var(--neg);font-size:14px}.ghost{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.trust{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);margin-top:16px;max-width:640px}
+.tbar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #ccc;padding:8px 16px;display:flex;gap:12px;justify-content:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="tbar"><span style="font-size:14px">Fake data only. Click a bank row, or Tab to it and press Enter or Space.</span></div>
+<div class="note"><b>Linked banks accordion.</b> Seven states, each drawn in a light frame followed by a dark frame. Multiple banks can be open at once. Dashed chips are annotations, not UI. Per-bank actions: none exist in the app today, so none are drawn. The page keeps only the existing "Link institution" action.</div>
+
+<div id="root"></div>
+
+<script>
+// Top-level names avoid window globals (top, parent, name, status, self, length, event).
+var BANKS=[
+ {name:"First Platypus Bank",accts:[["Everyday checking","0000","Checking","depository",4210.55,"Available"],["High-yield savings","1111","Savings","depository",12980.10,"Available"],["Rewards card","2222","Credit card","credit",-1310.43,"Current balance"]],sync:"Synced today, 9:14 am"},
+ {name:"Tartan Credit Union",accts:[["Share checking","3333","Checking","depository",1204.88,"Available"]],sync:"Synced yesterday"},
+ {name:"Northwind Investments",accts:[["Brokerage","4444","Investment","investment",58300.00,"Current balance"],["Roth IRA","5555","Investment","investment",21450.75,"Current balance"]],sync:"Synced today, 9:14 am"}
+];
+var LONG_BANK={name:"Regional Federal Employees Savings and Credit Cooperative of the Northern Territories",accts:[["Everyday Checking Plus Rewards Account Premier Edition","6666","Checking","depository",902.10,"Available"]],sync:"Synced today"};
+function money(n){var s=Math.abs(n).toLocaleString("en-US",{style:"currency",currency:"USD"});return n<0?"\u2212"+s:s}
+var uid=0;
+function bankGroup(b,isOpen,showStatus){
+ var id="b"+(++uid),net=b.accts.reduce(function(a,x){return a+x[4]},0),n=b.accts.length;
+ var rows=b.accts.map(function(a){return '<div class="acct"><div class="n"><b>'+a[0]+'</b><span><span class="mask">\u2022\u2022\u2022\u2022'+a[1]+'</span></span></div><span class="pill">'+a[2]+'</span><div class="amt'+(a[4]<0?' neg':'')+'">'+money(a[4])+'<span>'+a[5]+'</span></div></div>'}).join("");
+ var footer=showStatus?'<div class="pfoot"><span class="dot" aria-hidden="true"></span><span><b style="color:var(--ink)">Connected</b>, read-only through Plaid. '+b.sync+'.</span> <span class="ann">needs API field; omit if absent</span></div>':'<div class="pfoot"><span>Read-only link through Plaid. FinSight cannot move money.</span></div>';
+ return '<section class="bank"><h3><button type="button" id="'+id+'-h" aria-expanded="'+(isOpen?'true':'false')+'" aria-controls="'+id+'-p"><span class="mono" aria-hidden="true">'+b.name.charAt(0)+'</span><span class="who"><b title="'+b.name+'">'+b.name+'</b><span>'+n+' '+(n===1?'account':'accounts')+'</span></span><span class="tot"><b class="'+(net<0?'neg':'')+'">'+money(net)+'</b><span>Net balance</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3><div class="panel" id="'+id+'-p" role="region" aria-labelledby="'+id+'-h"'+(isOpen?'':' hidden')+'>'+rows+footer+'</div></section>'}
+function toolbar(count,allOpen){return '<div class="toprow"><div class="l"><span>'+count+' '+(count===1?'bank':'banks')+' linked</span>'+(count>=3?'<button class="tbtn" data-all="'+allOpen+'" type="button">'+(allOpen?'Collapse all':'Expand all')+'</button>':'')+'</div><a class="linkbtn" href="#">\u2295 Link institution</a></div>'}
+var ICON='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>';
+var TRUST='<p class="trust"><span aria-hidden="true">\uD83D\uDD12</span><span>FinSight reads balances and transactions through Plaid. It never sees your bank login and cannot move money. This demo uses sandbox data only.</span></p>';
+function frame(caption,isDark,inner){return '<div class="frame'+(isDark?' dark':'')+'"><div class="cap">'+caption+(isDark?' / dark':' / light')+'</div><div class="shell"><nav class="rail" aria-label="Account sections"><a href="#">General</a><a href="#" aria-current="page">Linked banks</a><a href="#">Appearance</a><a href="#">Privacy</a><a href="#">Security</a></nav><div class="main"><h2>Linked banks</h2>'+inner+'</div></div></div>'}
+var STATES=[
+ ["1. Three banks, first open (default)",function(){return toolbar(3,false)+bankGroup(BANKS[0],true,true)+bankGroup(BANKS[1],false,true)+bankGroup(BANKS[2],false,true)+TRUST}],
+ ["2. Single bank, one account (singular copy, no Expand all)",function(){return toolbar(1,false)+bankGroup(BANKS[1],true,true)+TRUST}],
+ ["3. Long names (truncate with ellipsis, full name in title and panel)",function(){return toolbar(2,false)+bankGroup(LONG_BANK,true,false)+bankGroup(BANKS[0],false,false)}],
+ ["4. Many banks (8), mostly collapsed, Expand all offered",function(){var h=toolbar(8,false);for(var i=0;i<8;i++){var b=BANKS[i%3];h+=bankGroup({name:b.name+(i>2?" "+(i+1):""),accts:b.accts,sync:b.sync},i===0,false)}return h}],
+ ["5. Loading",function(){return '<div role="status" aria-label="Loading your banks"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>'}],
+ ["6. Error",function(){return '<p class="err" role="alert">We could not load your linked banks.</p><button class="ghost" type="button">Retry</button>'}],
+ ["7. Nothing linked",function(){return '<div class="empty"><div class="ic" aria-hidden="true">'+ICON+'</div><h3 style="margin:0 0 6px;font-size:20px">Link a bank to see your accounts</h3><p style="color:var(--mute);margin:0 auto 18px;max-width:420px;font-size:14px">Connect an institution to view balances and account details here. Read-only; you can add more later.</p><a class="cta" href="#">Connect bank</a></div>'+TRUST}]
+];
+var html="";
+STATES.forEach(function(s){html+=frame(s[0],false,s[1]())+frame(s[0],true,s[1]())});
+document.getElementById("root").innerHTML=html;
+// ARIA disclosure: the button toggles aria-expanded and the panel's hidden attribute. Native buttons give Enter and Space.
+document.addEventListener("click",function(e){
+ var btn=e.target.closest("button[aria-expanded]");
+ if(btn){var wasOpen=btn.getAttribute("aria-expanded")==="true";btn.setAttribute("aria-expanded",String(!wasOpen));document.getElementById(btn.getAttribute("aria-controls")).hidden=wasOpen;return}
+ var all=e.target.closest("[data-all]");
+ if(all){var mainEl=all.closest(".main"),open=all.dataset.all!=="true";
+  mainEl.querySelectorAll("button[aria-expanded]").forEach(function(x){x.setAttribute("aria-expanded",String(open));document.getElementById(x.getAttribute("aria-controls")).hidden=!open});
+  all.dataset.all=String(open);all.textContent=open?"Collapse all":"Expand all"}});
+</script></body></html>
