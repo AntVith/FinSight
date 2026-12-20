@@ -157,7 +157,7 @@ export const AboutYouCtas = () => {
   if (visibleRows.length === 0) {
     // Keep the anchor alive so links to #about-you still land and skipped questions can be reopened.
     return (
-      <section id="about-you" aria-label="About you" className="rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+      <section id="about-you" aria-label="About you" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gray-900">
         <button type="button" onClick={() => setSkipped([])} className="text-sm text-brand-700 dark:text-brand-300 underline">
           About you: answer optional questions
         </button>
@@ -166,7 +166,7 @@ export const AboutYouCtas = () => {
   }
 
   return (
-    <section id="about-you" aria-label="About you" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
+    <section id="about-you" aria-label="About you" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gray-900">
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">About you</h2>
       <p className="text-sm text-slate-600 dark:text-gray-400">All optional. You can change or remove any answer at any time.</p>
       <ul className="divide-y divide-slate-200 dark:divide-white/10">
