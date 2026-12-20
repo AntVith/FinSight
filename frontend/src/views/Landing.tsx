@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { LandingAccountsFlow } from '../components/LandingAccountsFlow/LandingAccountsFlow'
 import { LandingCta } from '../components/LandingCta/LandingCta'
@@ -174,6 +174,12 @@ export const Landing = () => {
       <footer className="flex flex-col gap-2 bg-gray-100 px-5 py-6 text-xs text-gray-600 md:flex-row md:flex-wrap md:justify-between md:gap-6 md:px-[max(24px,calc(50%-540px))] md:py-7 dark:bg-gray-900 dark:text-gray-400">
         <span>&copy; {new Date().getFullYear()} FinSight</span>
         <span className="flex gap-4">
+          <Link to="/terms" className="hover:underline">
+            Terms
+          </Link>
+          <Link to="/privacy" className="hover:underline">
+            Privacy
+          </Link>
           <a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer noopener" className="hover:underline">
             View source
           </a>
