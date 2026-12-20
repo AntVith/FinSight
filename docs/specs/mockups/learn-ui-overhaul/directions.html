@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn overhaul: Path layout (desktop 1280)</title>
+<style>
+:root{--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--soft:#f1f5f9;--bg:#f8fafc;--card:#fff;
+--accent:#0b7285;--on-accent:#fff;--accent-strong:#0a5f6f;--accent-soft:#e1f4f8;--accent-tint:#a9dce6;--accent-ink:#0a5f6f;
+--warn:#92400e;--warn-bg:#fef3c7;--leaf:#1fa2b8;--trunk:#92400e}
+.dark{--ink:#f1f5f9;--mute:#9ca3af;--line:rgba(255,255,255,.1);--soft:#1f2937;--bg:#030712;--card:#111827;
+--accent:#5cd0e6;--on-accent:#06222a;--accent-strong:#86d6e6;--accent-soft:rgba(92,208,230,.1);--accent-tint:rgba(92,208,230,.3);--accent-ink:#86d6e6;--warn:#fde68a;--warn-bg:rgba(251,191,36,.15);--leaf:#5cd0e6;--trunk:#c08a52}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+button{font:inherit;color:inherit}a{color:var(--accent-ink)}
+h1,h2,h3,p{margin:0}
+.lab{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 32px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.lab b{font-size:13px}.note{font-size:13px;color:var(--mute);max-width:620px}
+.top{display:flex;align-items:center;gap:16px;padding:12px 32px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:18px}.logo i{font-style:normal;color:var(--accent-ink)}.sp{flex:1}
+.sub{display:flex;gap:6px;padding:8px 32px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sub span{padding:6px 14px;border-radius:99px;color:var(--mute);font-size:14px}.sub .cur{background:var(--accent);color:var(--on-accent)}
+.wrap{max-width:1216px;margin:0 auto;padding:20px 32px 56px}
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 18px;border:0;background:none;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:15px;border-radius:8px 8px 0 0;transition:color .15s,background .15s}
+.tab:hover{background:var(--soft)}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab small{font-size:12px;color:var(--mute);font-weight:400}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.ring{position:relative;width:28px;height:28px;flex:none}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.panel{padding-top:20px}.panel[hidden]{display:none}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.card h2{font-size:17px;font-weight:600;margin-bottom:2px}.mute{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent)}
+.bar{height:10px;background:var(--soft);border-radius:99px;position:relative}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px;transition:width .6s}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:20px;align-items:start;margin-top:20px}.stack{display:grid;gap:20px;min-width:0}
+/* hero (Path): gradient banner, journey on its own full-width row so labels never collide with other text */
+.hero{background:linear-gradient(135deg,var(--accent-soft),var(--card) 70%);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,19rem);grid-template-areas:"disc lv res" "jr jr jr";gap:20px 28px;align-items:center;padding:24px 28px}
+.hero .disc{grid-area:disc;width:128px;height:128px;border-radius:50%;background:var(--card);border:1px solid var(--accent-tint);display:grid;place-items:center}
+.hero .lv{grid-area:lv;min-width:0}.hero .lv h2{font-size:32px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.xp{font-size:16px;overflow-wrap:anywhere}
+.hero .res{grid-area:res;display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--accent-tint);min-width:0}
+.hero .res h3{font-size:17px;overflow-wrap:anywhere}
+.hero .jr{grid-area:jr;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:0;list-style:none}.badge{display:inline-flex;gap:6px;align-items:center;border:1px dashed var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mute)}
+.badge.on{border:1px solid var(--accent-tint);background:var(--accent-soft);color:var(--ink)}
+/* journey: bar, stops, then a label row with its own height (em based, grows with text size) */
+.journey{margin:0 16px}
+.jtrack{position:relative;height:30px}
+.jtrack .bar{position:absolute;left:0;right:0;top:11px;height:8px}
+.stop{position:absolute;top:0;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.stop.reached{border-color:var(--accent);background:var(--accent-soft)}.stop.now{box-shadow:0 0 0 4px var(--accent-tint)}
+.jlabels{position:relative;height:3.4em;margin-top:6px;font-size:.75rem}
+.jl{position:absolute;top:0;transform:translateX(-50%);text-align:center;line-height:1.3;color:var(--mute);white-space:nowrap;display:none}
+.jl.now{display:block;color:var(--ink);font-weight:600}
+.jl.first{transform:none;text-align:left}.jl.last{transform:none;text-align:right}
+.jl small{display:block;font-size:inherit;font-weight:400;color:var(--mute)}
+/* all five labels only when there is room; rem based so enlarged text drops back to the current label */
+@media (min-width:48rem){.jl{display:block}}
+@media (max-width:63.99rem){.hero{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"disc lv" "jr jr" "res res"}}
+@media (max-width:40rem){.hero{padding:18px}.hero .disc{width:88px;height:88px}.hero .lv h2{font-size:26px}}
+/* rows and path */
+.thead{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,var(--accent-soft),var(--card) 70%)}
+.thead>div{min-width:0}.thead h2{font-size:22px}.nums{display:flex;gap:16px 20px;align-items:center;flex-wrap:wrap}.nums .bar{width:min(200px,100%)}
+.nums .cnt{overflow-wrap:anywhere}
+.path{position:relative;margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.path::before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.path>li{position:relative;padding-left:52px}
+.node{position:absolute;left:0;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mute);font-weight:700;font-size:14px;box-shadow:0 0 0 4px var(--bg)}
+.node.done{left:4px;width:24px;height:24px;background:var(--accent);color:var(--on-accent)}
+.node.next{background:var(--accent);color:var(--on-accent)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .15s}
+.row:hover{border-color:var(--accent)}
+.row .g{flex:1;min-width:0;overflow-wrap:anywhere}.row b{font-weight:600}.row .go{color:var(--mute);flex:none}.row .x{white-space:nowrap;flex:none}
+.row.done{padding:8px 18px;background:transparent;border-color:transparent;font-size:14px;color:var(--mute)}.row.done:hover{background:var(--soft)}
+.row.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tag{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--accent-soft);color:var(--accent-ink);font-weight:600;white-space:nowrap;flex:none}
+.rel{font-size:12px;color:var(--accent-ink)}
+.list{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.list .row .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px;flex:none;color:var(--mute)}
+/* about / numbers: container restyle only, internals keep today's behavior */
+.q{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;cursor:pointer}.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.meter{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:4px 10px;align-items:center;margin:10px 0;font-size:14px}.meter .bar{height:8px}.meter .val{grid-column:1/-1;color:var(--mute);overflow-wrap:anywhere}
+.foot{margin-top:24px;color:var(--mute);font-size:13px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.annot{margin-top:28px;padding:14px 16px;border:1px dashed var(--accent-tint);border-radius:12px;font-size:13px;color:var(--mute);max-width:820px}
+@media (max-width:50rem){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="lab">
+ <b>Path layout</b><button class="chip" id="dk" aria-pressed="false">Dark</button>
+ <span class="note">Chosen direction. Resize the window to check the XP row and journey labels: no overlap or clipping from 320 to 1280.</span>
+</div>
+<div class="top"><span class="logo">Fin<i>Sight</i></span><span class="sp"></span><span class="mute">Demo data only</span></div>
+<div class="sub"><span>Overview</span><span>Transactions</span><span>Accounts</span><span>Budgets</span><span class="cur" aria-current="page">Learn</span></div>
+<main class="wrap">
+ <!-- No page title row: the tab strip is the first thing under the sub-nav, so nothing repeats "Learn". -->
+ <div class="tabs" role="tablist" aria-label="Learn sections" id="tablist"></div>
+ <div id="panels"></div>
+ <p class="foot">General education, not tax or legal advice.</p>
+ <div class="annot">Path layout: a gradient hero holds the level, tree, badges, and Continue; the milestone bar sits on its own full-width row under them so its labels never share space with the XP text. Lessons sit on a connected vertical path (still an ordered list; the line and nodes are decoration). Nothing is locked. Journey labels: all five show only when there is room (48rem and up); otherwise only the current level is labelled, and the full set is in the progressbar value text. Dark mode uses the lighter teal button with dark text.</div>
+</main>
+<script>
+const LV=['Sprout','Seedling','Sapling','Young tree','Money tree'],TH=[0,20,60,105,135],XP=50,LI=1;
+function plant(i,s){const L='var(--leaf)',T='var(--trunk)';const st=[
+`<path d="M32 54V38" stroke="${T}" stroke-width="3" stroke-linecap="round"/><ellipse cx="25" cy="35" rx="7" ry="4" fill="${L}" transform="rotate(-25 25 35)"/><ellipse cx="39" cy="35" rx="7" ry="4" fill="${L}" transform="rotate(25 39 35)"/>`,
+`<path d="M32 54V30" stroke="${T}" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="38" rx="8" ry="4.5" fill="${L}" transform="rotate(-25 24 38)"/><ellipse cx="40" cy="34" rx="8" ry="4.5" fill="${L}" transform="rotate(25 40 34)"/><ellipse cx="32" cy="26" rx="6" ry="4" fill="${L}"/>`,
+`<path d="M32 56V26" stroke="${T}" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="22" r="11" fill="${L}"/><circle cx="23" cy="30" r="7" fill="${L}"/><circle cx="41" cy="30" r="7" fill="${L}"/>`,
+`<path d="M32 58V30" stroke="${T}" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="20" r="14" fill="${L}"/><circle cx="20" cy="30" r="9" fill="${L}"/><circle cx="44" cy="30" r="9" fill="${L}"/>`,
+`<path d="M32 58V30" stroke="${T}" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="19" r="15" fill="${L}"/><circle cx="18" cy="30" r="10" fill="${L}"/><circle cx="46" cy="30" r="10" fill="${L}"/><circle cx="32" cy="14" r="5" fill="#facc15"/><circle cx="20" cy="28" r="4" fill="#facc15"/><circle cx="44" cy="28" r="4" fill="#facc15"/><circle cx="32" cy="30" r="4" fill="#facc15"/>`][i];
+return `<svg role="img" aria-label="${LV[i]}" width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="14" y="54" width="36" height="5" rx="2.5" fill="#a16207" opacity=".5"/>${st}</svg>`}
+function ring(d,t){const c=2*Math.PI*11;return `<span class="ring" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="11"/><circle class="fg" cx="15" cy="15" r="11" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-d/t)}"/></svg></span>`}
+const MF=[['Debit cards vs credit cards',10,'done'],['Checking, savings, and other account types',10,'done'],['Budgeting with the 50/30/20 rule',15,'done'],['Build your emergency fund',15,'done'],['Spot scams and protect your accounts',15,'next'],['How compound interest works',15,'todo']];
+const TP=[['What a Trump account is',20,'todo',1],['Trump accounts for children: seed money and contribution limit',15,'todo'],['Your tax-year checklist: what to gather',15,'todo'],['Deductions vs credits: the common ones',20,'todo']];
+let tab='you';
+const chev='<svg class="go" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
+const check='<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>';
+function resume(){return `<p class="eyebrow">Pick up where you left off</p><h3>Spot scams and protect your accounts</h3><p class="mute">Money foundations, 15 XP, 3 quiz questions</p><div><a class="btn" href="lesson.html">Continue</a></div>`}
+function journey(){const pct=t=>t/135*100;return `<div class="journey"><div class="jtrack"><div class="bar" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="135" aria-valuenow="${XP}" aria-valuetext="50 XP, 10 XP to Sapling"><i style="width:${pct(XP)}%"></i></div>${TH.map((t,i)=>`<div class="stop ${XP>=t?'reached':''} ${i==LI?'now':''}" style="left:${pct(t)}%" ${i==LI?'aria-current="step"':''}>${plant(i,22)}</div>`).join('')}</div><div class="jlabels" aria-hidden="true">${TH.map((t,i)=>`<span class="jl ${i==LI?'now':''} ${i==0?'first':''} ${i==4?'last':''}" style="${i==0?'left:-8px':i==4?'right:-8px':'left:'+pct(t)+'%'}">${LV[i]}<small>${t} XP</small></span>`).join('')}</div></div>`}
+const badges=`<ul class="badges" aria-label="Badges"><li class="badge on">${check} First lesson<span class="vh">, earned</span></li><li class="badge">Track finished<span class="vh">, not yet earned</span></li></ul>`;
+function hero(){return `<section class="card hero" aria-label="Your level"><div class="disc">${plant(LI,96)}</div><div class="lv"><h2>Seedling</h2><p class="xp">50 XP, 10 XP to Sapling</p>${badges}</div><div class="res">${resume()}</div><div class="jr">${journey()}</div></section>`}
+const about=`<section class="card" aria-label="About you" id="about-you"><h2>About you</h2><p class="mute">All optional. Used only to tailor Learn.</p><div class="q" style="margin-top:8px"><div><b>Monthly income range</b> <span class="mute">$4,000 to $6,000</span></div><div><a href="#">Edit</a>, <a href="#">Remove</a></div></div><div class="q"><b>Do you have children?</b><div class="chips" role="group" aria-label="Children"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip</a></div></div><div class="q"><b>Do you have student loans?</b><div class="chips" role="group" aria-label="Student loans"><button class="chip" aria-pressed="false">Yes</button><button class="chip" aria-pressed="false">No</button><a href="#">Skip</a></div></div></section>`;
+const picked=`<section class="card" aria-label="Picked for you"><h2>Picked for you</h2><ul class="list"><li><a class="row" href="lesson.html"><span class="n">7</span><span class="g"><b>What a Trump account is</b><br><span class="mute">20 XP, 3 quiz questions</span><br><span class="rel">Related to your answer</span></span>${chev}</a></li></ul></section>`;
+const numbers=`<section class="card" aria-label="Your numbers"><h2>Your numbers</h2><p class="mute">Your average monthly spending compared with a 50/30/20 split. Targets are approximate and based on your income range.</p><div class="meter"><span>Needs</span><div class="bar"><i style="width:78%"></i></div><span class="val">$1,947.00 of $2,500.00</span></div><div class="meter"><span>Wants</span><div class="bar"><i style="width:4%"></i></div><span class="val">$63.00 of $1,500.00</span></div><div class="meter"><span>Savings</span><div class="bar"><i style="width:100%"></i></div><span class="val">$2,990.00 of $1,000.00</span></div><p>Runway: 8.5 months of average spending</p></section>`;
+function youPanel(){return hero()+`<div class="grid"><div class="stack">${about}${picked}</div><div class="stack">${numbers}</div></div>`}
+function pathItem(l,i,off){const [t,x,s,r]=l;const n=off+i+1;
+ if(s==='done')return `<li><span class="node done" aria-hidden="true">${check}</span><a class="row done" href="lesson.html"><span class="g">${t}</span><span class="x">${x} XP earned</span><span class="vh">Completed</span></a></li>`;
+ return `<li><span class="node ${s==='next'?'next':''}" aria-hidden="true">${n}</span><a class="row ${s==='next'?'next':''}" href="lesson.html"><span class="g"><b>${t}</b><br><span class="mute">${x} XP, 3 quiz questions</span>${r?'<br><span class="rel">Related to your answer</span>':''}</span>${s==='next'?'<span class="tag">Up next</span>':''}${chev}</a></li>`}
+function trackPanel(name,blurb,L,off){const d=L.filter(l=>l[2]==='done').length,tx=L.reduce((a,l)=>a+l[1],0),ex=L.filter(l=>l[2]==='done').reduce((a,l)=>a+l[1],0);
+ const head=`<section class="card thead" aria-label="${name}"><div><h2>${name}</h2><p class="mute">${blurb}</p></div><div class="nums"><div><div class="mute cnt" style="margin-bottom:6px"><b style="color:var(--ink)">${d} of ${L.length}</b> lessons, ${ex} of ${tx} XP</div><div class="bar" role="progressbar" aria-label="${name} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(d/L.length*100)}"><i style="width:${d/L.length*100}%"></i></div></div><a class="btn" href="lesson.html">${d?'Continue':'Start'}</a></div></section>`;
+ return head+`<ol class="path" aria-label="Lessons">${L.map((l,i)=>pathItem(l,i,off)).join('')}</ol>`}
+const P={you:youPanel,mf:()=>trackPanel('Money foundations','The everyday basics: accounts, budgets, safety, and growth.',MF,0),tp:()=>trackPanel('Taxes and programs','What to gather at tax time and the programs worth knowing.',TP,6)};
+function render(){const tabs=[['you','You',`${plant(LI,26)}`,'<span class="pill">Seedling</span>'],['mf','Money foundations',ring(4,6),'<small>4/6</small><span class="vh">4 of 6 completed</span>'],['tp','Taxes and programs',ring(0,4),'<small>0/4</small><span class="vh">0 of 4 completed</span>']];
+ document.getElementById('tablist').innerHTML=tabs.map(([k,l,a,b])=>`<button class="tab" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}"><span aria-hidden="true" style="display:contents">${a}</span>${l}${b}</button>`).join('');
+ document.getElementById('panels').innerHTML=tabs.map(([k])=>`<section class="panel" role="tabpanel" id="p-${k}" aria-labelledby="t-${k}" tabindex="0" ${k===tab?'':'hidden'}>${k===tab?P[k]():''}</section>`).join('');
+ document.querySelectorAll('.chip[aria-pressed]').forEach(c=>{if(c.id!=='dk')c.onclick=()=>c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')})}
+document.getElementById('tablist').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t){tab=t.id.slice(2);render();document.getElementById('t-'+tab).focus()}});
+document.getElementById('tablist').addEventListener('keydown',e=>{const k=['you','mf','tp'],i=k.indexOf(tab);const m={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:2}[e.key];if(m===undefined)return;e.preventDefault();tab=k[(m+3)%3];render();document.getElementById('t-'+tab).focus()});
+document.getElementById('dk').onclick=function(){const on=document.documentElement.classList.toggle('dark');document.body.classList.toggle('dark',on);this.setAttribute('aria-pressed',on)};
+render();
+</script></body></html>

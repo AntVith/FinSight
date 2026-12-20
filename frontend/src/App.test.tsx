@@ -80,12 +80,48 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 
-  it('toggles the theme from the navbar', async () => {
+  it('toggles the theme from the account appearance tab only', async () => {
     const user = userEvent.setup()
-    renderAt('/')
-    await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }))
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument()
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    renderAt('/account/appearance')
+    expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Dark' }))
+    expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
     document.documentElement.classList.remove('dark')
+    localStorage.removeItem('finsight_theme')
+  })
+
+  it.each([
+    ['/account', 'General'],
+    ['/account/banks', 'Linked banks'],
+    ['/account/appearance', 'Appearance'],
+    ['/account/privacy', 'Privacy and consents'],
+    ['/account/security', 'Security'],
+  ])('renders %s with its tab heading for signed-in users', async (path, heading) => {
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    renderAt(path)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument()
+  })
+
+  it('redirects signed-out visitors from account pages to sign in', () => {
+    renderAt('/account/security')
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+  })
+
+  it('serves terms and privacy without signing in, with the marketing navbar', () => {
+    const { unmount } = renderAt('/terms')
+    expect(screen.getByRole('heading', { name: 'Terms of service' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument()
+    unmount()
+    renderAt('/privacy')
+    expect(screen.getByRole('heading', { name: 'Privacy policy' })).toBeInTheDocument()
+  })
+
+  it('redirects the old dashboard accounts path to the linked banks tab', async () => {
+    session.authenticatedUser = { id: 1, email: 'person@example.test' }
+    renderAt('/dashboard/accounts')
+    expect(await screen.findByRole('heading', { level: 2, name: 'Linked banks' })).toBeInTheDocument()
   })
 
   it('shows the dashboard sub navigation and signs out back to the landing page', async () => {
@@ -149,8 +185,8 @@ describe('App routing', () => {
     session.authenticatedUser = { id: 1, email: 'person@example.test' }
     renderAt('/dashboard')
     await screen.findByRole('heading', { level: 1, name: 'Overview' })
-    await user.click(screen.getByRole('link', { name: 'Accounts' }))
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Accounts' })
+    await user.click(screen.getByRole('link', { name: 'Transactions' }))
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Transactions' })
     expect(heading).not.toHaveFocus()
   })
 

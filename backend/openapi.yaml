@@ -770,7 +770,11 @@ paths:
         when `age_consent_personalization` is true, either sent in the same
         request or already stored; otherwise 400. Sending
         `age_consent_personalization: false` withdraws consent and clears stored
-        answers. `skipped: true` increments `profile_prompt_skip_count` (capped
+        answers. `marketing_consent`, `first_name`, `last_name` and `phone` are
+        also editable: names are trimmed and must not be blank or longer than 100
+        characters; `phone` is normalized to E.164, an empty string clears it, and
+        an invalid number returns 400 "enter a valid US or Canadian phone number".
+        `skipped: true` increments `profile_prompt_skip_count` (capped
         at 2) and stores nothing else; every other field in that request is
         ignored. The enum values are proposed and pending product approval.
       requestBody:
@@ -995,6 +999,17 @@ components:
             $ref: '#/components/schemas/FinancialGoal'
         age_consent_personalization:
           type: boolean
+        marketing_consent:
+          type: boolean
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          description: US or Canadian number in any common format; empty string clears it
         skipped:
           type: boolean
           description: When true, only the skip counter changes and other fields are ignored

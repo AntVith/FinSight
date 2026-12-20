@@ -59,7 +59,7 @@ describe('YourNumbersPanel', () => {
     vi.mocked(client.fetchInsightTrends).mockResolvedValue({ months: [] })
     renderPanel(null)
     expect(await screen.findByText('Sample figures, not your data')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /add your income/i })).toHaveAttribute('href', '/dashboard/learn?tab=you#about-you')
+    expect(screen.getByRole('link', { name: 'Add your income range to see your own targets' })).toHaveAttribute('href', '/dashboard/learn?tab=you#about-you')
   })
 
   it('asks to link an account, not to add income, when a band is set but no data exists', async () => {
@@ -78,7 +78,10 @@ describe('YourNumbersPanel', () => {
     renderPanel('4k_6k')
     expect(await screen.findByText(/2\.0 months of average spending/)).toBeInTheDocument()
     expect(screen.queryByText('Sample figures, not your data')).toBeNull()
-    expect(screen.getByText(/of about \$2,500\.00/)).toBeInTheDocument()
+    expect(screen.getByText(/of \$2,500\.00/)).toBeInTheDocument()
+    expect(screen.queryByText(/of about/)).toBeNull()
+    expect(screen.getByText(/^Your average monthly spending compared with a 50\/30\/20 split\./)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your numbers' })).toHaveClass('rounded-xl', 'shadow-sm', 'p-5')
     expect(screen.queryByRole('link', { name: /add your income/i })).toBeNull()
     expect(client.fetchAccounts).toHaveBeenCalledTimes(1)
     expect(client.fetchInsightTrends).toHaveBeenCalledTimes(1)

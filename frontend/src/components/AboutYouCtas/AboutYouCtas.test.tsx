@@ -27,6 +27,11 @@ describe('AboutYouCtas', () => {
     expect(screen.getByText('Do you have student loans?')).toBeInTheDocument()
   })
 
+  it('uses the card container style', () => {
+    renderCtas()
+    expect(screen.getByRole('region', { name: 'About you' })).toHaveClass('rounded-xl', 'shadow-sm', 'p-5')
+  })
+
   it('saves an income band through the context', async () => {
     const user = userEvent.setup()
     const value = renderCtas()

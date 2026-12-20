@@ -119,8 +119,6 @@ export const Register = () => {
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [countryCode, setCountryCode] = useState<'US' | 'CA'>('US')
   const [phoneInput, setPhoneInput] = useState('')
-  const [personalizationConsent, setPersonalizationConsent] = useState(false)
-  const [marketingConsent, setMarketingConsent] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -155,8 +153,9 @@ export const Register = () => {
         ...(phoneDigits ? { phone: `+1${phoneDigits}` } : {}),
         date_of_birth: dateOfBirth,
         terms_accepted: termsAccepted,
-        age_consent_personalization: personalizationConsent,
-        marketing_consent: marketingConsent,
+        // Defaults are applied silently; users change them under account privacy settings.
+        age_consent_personalization: true,
+        marketing_consent: false,
       })
       navigate('/dashboard', { replace: true })
     } catch (failure) {
@@ -291,8 +290,14 @@ export const Register = () => {
                   onChange={(event) => setTermsAccepted(event.target.checked)}
                 />
                 <span>
-                  I agree to the <span className="font-semibold">Terms of Service</span> and{' '}
-                  <span className="font-semibold">Privacy Policy</span>
+                  I agree to the{' '}
+                  <Link to="/terms" target="_blank" className="font-semibold underline">
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/privacy" target="_blank" className="font-semibold underline">
+                    Privacy Policy
+                  </Link>
                 </span>
               </label>
               {fieldErrors.terms && <span className={errorClass}>{fieldErrors.terms}</span>}
@@ -355,26 +360,6 @@ export const Register = () => {
               </span>
               {fieldErrors.phone && <span className={errorClass}>{fieldErrors.phone}</span>}
             </div>
-
-            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-200">
-              <input
-                type="checkbox"
-                checked={personalizationConsent}
-                className="mt-1"
-                onChange={(event) => setPersonalizationConsent(event.target.checked)}
-              />
-              <span>Use my age and optional answers to personalize insights</span>
-            </label>
-
-            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-200">
-              <input
-                type="checkbox"
-                checked={marketingConsent}
-                className="mt-1"
-                onChange={(event) => setMarketingConsent(event.target.checked)}
-              />
-              <span>Send me product news and offers</span>
-            </label>
 
             {formError && (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">

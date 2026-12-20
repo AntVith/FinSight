@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budgets month switcher</title>
+<style>
+.t{--ink:#1d1d1f;--mute:#555b66;--line:#8b929e;--soft:#eef0f3;--bg:#fff;--acc:#0b7285;--ring:#0b7285;--page:#f5f5f7}
+.t.d{--ink:#f3f4f6;--mute:#b6bcc8;--line:#7b8494;--soft:#1f2937;--bg:#111827;--acc:#22b3cc;--ring:#7fdcee;--page:#0b0f19}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8e8ec;color:#1d1d1f;line-height:1.45}
+.wrap{max-width:1216px;margin:0 auto;padding:24px 32px 64px}h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#555b66;margin:32px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:20px}.t{background:var(--page);color:var(--ink);border-radius:14px;padding:20px}
+.frame{background:var(--bg);border:1px solid var(--soft);border-radius:12px;padding:16px}.m390{width:390px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.sw{display:inline-flex;align-items:center;gap:8px}
+.sw button{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;justify-content:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sw button:hover:not([aria-disabled=true]){background:var(--soft)}
+.sw button:focus-visible,.sw button.focus{outline:3px solid var(--ring);outline-offset:2px}
+.sw button[aria-disabled=true]{background:var(--soft);color:var(--mute);border-style:dashed;cursor:not-allowed}
+.lbl{min-width:9.5rem;text-align:center;font-size:16px;font-weight:600}
+.help{font-size:13px;color:var(--mute);min-height:20px}.help b{color:var(--ink)}
+.side{font-size:14px;color:var(--mute)}
+.m390 .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.m390 .sw{width:100%;justify-content:space-between}.m390 .lbl{min-width:0;flex:1}.m390 .bar{display:block}.m390 .side{margin-top:8px}
+.before button{min-height:0;min-width:0;padding:6px 12px;border:1px solid #2a2f3a;background:#111827;color:#374151;border-radius:12px;font-size:14px}
+.ann{font-size:13px;color:var(--mute);margin-top:10px}.ann b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Budgets month switcher</h1>
+<p style="color:#555b66;margin:0">Spec: <code>docs/specs/learn-ui-polish.md</code>, problem 1. The controls are live: click Previous and Next, or Tab to them.</p>
+
+<h2>Today (the problem)</h2>
+<div class="g"><div class="t d"><div class="frame before"><div class="bar"><div class="sw"><button type="button">Previous</button><span class="lbl">December 2026</span><button type="button" disabled style="opacity:.5">Next</button></div><span class="side">Unbudgeted spend: $120.00</span></div></div>
+<p class="ann">Dark mode: dark text on a dark surface, no icon, no focus ring, Next dimmed with no reason. Approximation of the shipped markup.</p></div>
+<div class="t"><div class="frame before"><div class="bar"><div class="sw"><button type="button" style="color:#374151;background:#fff;border-color:#e5e7eb">Previous</button><span class="lbl">December 2026</span><button type="button" disabled style="opacity:.5;color:#374151;background:#fff;border-color:#e5e7eb">Next</button></div></div></div>
+<p class="ann">Light mode: readable, but the border is near invisible and nothing says why Next is dimmed.</p></div></div>
+
+<h2>Proposed: desktop, an earlier month (light, dark)</h2>
+<div class="g">
+<div class="t"><div class="frame"><div class="bar"><div class="sw" data-m="10"><button type="button" class="pv"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-describedby="h1"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><span class="side">Unbudgeted spend: $120.00</span></div><div class="help" id="h1"></div></div>
+<p class="ann"><b>Light.</b> 44px targets, 1px border at 3:1 or better against the surface, chevron plus text label, 3px focus ring offset 2px, month label is the largest text in the group.</p></div>
+<div class="t d"><div class="frame"><div class="bar"><div class="sw" data-m="10"><button type="button" class="pv"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-describedby="h2"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><span class="side">Unbudgeted spend: $120.00</span></div><div class="help" id="h2"></div></div>
+<p class="ann"><b>Dark.</b> Light text on the card surface, lighter border, same geometry.</p></div>
+</div>
+
+<h2>Proposed: latest month, and keyboard focus</h2>
+<div class="g">
+<div class="t"><div class="frame"><div class="bar"><div class="sw" data-m="11"><button type="button" class="pv"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-describedby="h3"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><span class="side">Unbudgeted spend: $120.00</span></div><div class="help" id="h3"></div></div>
+<p class="ann"><b>Latest month, light.</b> Next uses <code>aria-disabled="true"</code> (not <code>disabled</code>) so keyboard and screen reader users can reach it and hear the reason. Dashed border, muted fill, helper text "Latest month: nothing newer to show." Activating it does nothing.</p></div>
+<div class="t d"><div class="frame"><div class="bar"><div class="sw" data-m="11"><button type="button" class="pv focus"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-describedby="h4"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><span class="side">Unbudgeted spend: $120.00</span></div><div class="help" id="h4"></div></div>
+<p class="ann"><b>Latest month, dark, Previous focused.</b> The focus ring is visible against the dark surface.</p></div>
+</div>
+
+<h2>Proposed: mobile 390</h2>
+<div class="g">
+<div class="t"><div class="frame m390"><div class="bar"><div class="sw" data-m="11"><button type="button" class="pv" aria-label="Previous month"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-label="Next month" aria-describedby="h5"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="side">Unbudgeted spend: $120.00</div></div><div class="help" id="h5" style="text-align:center"></div></div>
+<p class="ann">At 390 the visible words give way to chevrons (the words stay as the accessible name), each button 44 by 44, month name flexible and centered, helper text below.</p></div>
+<div class="t d"><div class="frame m390"><div class="bar"><div class="sw" data-m="9"><button type="button" class="pv" aria-label="Previous month"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">Previous</span></button><span class="lbl" aria-live="polite"></span><button type="button" class="nx" aria-label="Next month" aria-describedby="h6"><span class="txt">Next</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="side">Unbudgeted spend: $120.00</div></div><div class="help" id="h6" style="text-align:center"></div></div>
+<p class="ann">Dark, mobile, an earlier month.</p></div>
+</div>
+
+<h2>Other views with the same pattern</h2>
+<div class="t"><div class="frame"><p style="margin:0">A search of <code>frontend/src</code> found no other previous or next month control. <code>DashboardBudgets.tsx</code> is the only instance. Recommendation: fix in place; extract a shared component only if a second use appears.</p></div></div>
+</div>
+<script>
+var N=["January","February","March","April","May","June","July","August","September","October","November","December"],LATEST=11;
+document.querySelectorAll('.sw[data-m]').forEach(function(sw){
+ var m=+sw.dataset.m,l=sw.querySelector('.lbl'),n=sw.querySelector('.nx'),p=sw.querySelector('.pv'),h=document.getElementById(n.getAttribute('aria-describedby'));
+ function r(){l.textContent=N[m]+" 2026";var lat=m===LATEST;n.setAttribute('aria-disabled',lat?'true':'false');
+  h.innerHTML=lat?"<b>Latest month:</b> nothing newer to show.":"&nbsp;";}
+ p.onclick=function(){if(m>0){m--;r()}};n.onclick=function(){if(m<LATEST){m++;r()}};r();});
+</script></body></html>

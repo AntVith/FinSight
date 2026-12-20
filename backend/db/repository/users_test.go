@@ -222,12 +222,13 @@ func TestProfileWritesWrapErrorsAndCapSkips(t *testing.T) {
 	}
 
 	mock.ExpectExec(`UPDATE finsight\.users\s+SET age_consent_personalization`).
-		WithArgs(5, true, "employed", "", "friend", pq.Array([]string{"save"})).
+		WithArgs(5, true, "employed", "", "friend", pq.Array([]string{"save"}), "Ada", "Tester", "+12125550103", true).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectQuery(`UPDATE finsight\.users\s+SET profile_prompt_skip_count`).WithArgs(5, 2).
 		WillReturnRows(sqlmock.NewRows([]string{"profile_prompt_skip_count"}).AddRow(2))
 	if err := SaveProfileState(ctx, 5, ProfileState{
 		AgeConsentPersonalization: true, EmploymentStatus: "employed", ReferralSource: "friend", FinancialGoals: []string{"save"},
+		FirstName: "Ada", LastName: "Tester", PhoneE164: "+12125550103", MarketingConsent: true,
 	}); err != nil {
 		t.Fatalf("SaveProfileState: %v", err)
 	}
