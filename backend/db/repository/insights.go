@@ -101,14 +101,15 @@ type InsightHistoryEntry struct {
 	CreatedAt   time.Time
 }
 
-// ListInsightHistory returns the user's latest insight per calendar month,
-// newest month first, capped at limit. Only the given user's rows are read.
+// ListInsightHistory returns every stored insight run for the user, newest
+// first, capped at limit. Runs in the same month are all listed so that each
+// sync that stored an insight is visible. Only the given user's rows are read.
 func ListInsightHistory(ctx context.Context, userID int, limit int) ([]InsightHistoryEntry, error) {
 	rows, err := db.DB.QueryContext(ctx, `
-		SELECT DISTINCT ON (period_start) id, period_start, period_end, COALESCE(summary, ''), created_at
+		SELECT id, period_start, period_end, COALESCE(summary, ''), created_at
 		FROM finsight.insights
 		WHERE user_id = $1
-		ORDER BY period_start DESC, created_at DESC, id DESC
+		ORDER BY created_at DESC, id DESC
 		LIMIT $2
 	`, userID, limit)
 	if err != nil {
