@@ -1,8 +1,10 @@
+import { FOCUS_RING } from '../../utils/focusRing'
+
 interface Props {
   completed: boolean
 }
 
-const stepBase = 'block border-t-4 pt-1.5 text-[13px]'
+const stepBase = `block border-t-4 pt-1.5 text-[13px] ${FOCUS_RING}`
 const reached = 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white'
 const upcoming = 'border-slate-300 text-slate-600 dark:border-gray-600 dark:text-gray-400'
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { LEARN_DISCLAIMER, tracks } from '../../content'
 import type { Lesson } from '../../types'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { learnTabPath, trackSlug } from '../../utils/learnTabs'
 import { LessonProgressSteps } from '../LessonProgressSteps/LessonProgressSteps'
 
@@ -24,7 +25,7 @@ const reviewedFormatter = new Intl.DateTimeFormat('en-US', {
 const formatReviewed = (isoDate: string): string => reviewedFormatter.format(new Date(isoDate))
 
 const crumbLink =
-  'inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-brand-800 hover:bg-slate-100 dark:text-brand-300 dark:hover:bg-gray-800'
+  `inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-brand-800 hover:bg-slate-100 dark:text-brand-300 dark:hover:bg-gray-800 ${FOCUS_RING}`
 const chip =
   'inline-flex items-center rounded-full border px-3 py-1 text-[13px] font-medium'
 const chipNeutral = `${chip} border-slate-300 bg-slate-100 text-slate-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100`
@@ -85,11 +86,11 @@ export const LessonHeader = ({ lesson, completed, headingRef }: Props) => {
 
       <p className="text-[13px] text-slate-600 dark:text-gray-400">
         Tax year {lesson.taxYear} · Last reviewed {formatReviewed(lesson.lastReviewed)} ·{' '}
-        <a href="#sources" className="text-brand-800 underline dark:text-brand-300">
+        <a href="#sources" className={`rounded-sm text-brand-800 underline dark:text-brand-300 ${FOCUS_RING}`}>
           Sources ({lesson.sources.length})
         </a>
       </p>
-      <p className="rounded-lg bg-slate-100 px-3 py-2 text-[13px] text-slate-600 dark:bg-gray-800 dark:text-gray-400">
+      <p className="rounded-lg border border-slate-400 bg-slate-100 px-3 py-2 text-[13px] text-slate-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-400">
         {LEARN_DISCLAIMER}
       </p>
 

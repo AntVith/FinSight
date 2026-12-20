@@ -86,7 +86,7 @@ export const DashboardBudgets = () => {
             type="button"
             aria-label="Previous month"
             onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))}
-            className={`${switcherButtonClass} border-gray-400 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800`}
+            className={`${switcherButtonClass} border-gray-500 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800`}
           >
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -107,8 +107,8 @@ export const DashboardBudgets = () => {
             }}
             className={`${switcherButtonClass} ${
               isCurrentMonth
-                ? 'cursor-not-allowed border-dashed border-gray-400 bg-gray-100 text-gray-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300'
-                : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800'
+                ? 'cursor-not-allowed border-dashed border-gray-500 bg-gray-100 text-gray-600 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300'
+                : 'border-gray-500 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800'
             }`}
           >
             <span className="hidden sm:inline">Next</span>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 import type { Lesson, QuizQuestion } from '../../types'
+import { FOCUS_RING } from '../../utils/focusRing'
 import type { LevelProgress } from '../../utils/learnLevels'
 import { LearnContinueButton } from '../LearnContinueButton/LearnContinueButton'
 import { LevelIcon } from '../LevelIcon/LevelIcon'
@@ -28,8 +29,6 @@ interface Props {
   /** Renders the answer options for a question that still needs another try. */
   renderChoices: (questionIndex: number) => ReactNode
 }
-
-const FOCUS_RING = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
 
 const CheckIcon = () => (
   <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
@@ -78,6 +77,8 @@ export const LessonResults = ({
   const addedFraction = earnedXp && next ? Math.max(0, fractionToNext - baseFraction) : 0
   const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
   const showLevelBar = passed && !saveFailed
+  // A level-up that lands exactly on the threshold has no progress into the new level yet, so say so instead of "0 of N XP".
+  const justReachedLevel = earnedXp && reachedLevelName !== null && xp === level.minXp
 
   const heading = !passed
     ? `${correctCount} of ${total} correct`
@@ -129,14 +130,16 @@ export const LessonResults = ({
               <div className="flex flex-wrap justify-between gap-x-2">
                 <span>
                   <b>{level.name}</b>
-                  {next ? ` · ${xp - level.minXp} of ${levelSpan} XP` : ` · ${xp} XP`}
+                  {justReachedLevel ? ' · just reached' : next ? ` · ${xp - level.minXp} of ${levelSpan} XP` : ` · ${xp} XP`}
                 </span>
                 <span>{next ? `${next.minXp - xp} XP to ${next.name}` : 'Top level reached'}</span>
               </div>
               <div
                 role="img"
                 aria-label={
-                  next
+                  justReachedLevel
+                    ? `Level progress: ${level.name} just reached, ${levelSpan} XP to ${next?.name}`
+                    : next
                     ? `Level progress: ${xp - level.minXp} of ${levelSpan} XP to ${next.name}${addedFraction > 0 ? `, ${lessonXp} XP added just now` : ''}`
                     : 'Level progress: top level reached'
                 }

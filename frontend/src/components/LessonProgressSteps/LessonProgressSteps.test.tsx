@@ -17,4 +17,11 @@ describe('LessonProgressSteps', () => {
     expect(screen.getByRole('link', { name: '1 Read' })).not.toHaveAttribute('aria-current')
     expect(screen.getAllByRole('link')).toHaveLength(3)
   })
+
+  it('gives every step link a focus-visible ring', () => {
+    render(<LessonProgressSteps completed />)
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).toHaveClass('focus-visible:outline-3', 'dark:focus-visible:outline-cyan-300')
+    }
+  })
 })

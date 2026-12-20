@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import type { Lesson, QuizQuestion } from '../../types'
+import { FOCUS_RING } from '../../utils/focusRing'
 import type { LevelProgress } from '../../utils/learnLevels'
 import { LessonResults } from '../LessonResults/LessonResults'
 
@@ -74,7 +75,7 @@ export const LessonQuiz = ({
           <label key={option} className="flex min-h-11 items-center gap-2 text-slate-800 dark:text-gray-200">
             <input
               type="radio"
-              className="accent-brand-600 dark:accent-brand-500 dark:[color-scheme:dark]"
+              className={`accent-brand-600 dark:accent-brand-500 dark:[color-scheme:dark] ${FOCUS_RING}`}
               name={`quiz-${questionIndex}`}
               checked={selections[questionIndex] === optionIndex}
               onChange={() => select(questionIndex, optionIndex)}
@@ -125,7 +126,7 @@ export const LessonQuiz = ({
           type="button"
           disabled={!allAnswered || (checkedSelections !== null && !changedSinceCheck)}
           onClick={check}
-          className="min-h-11 rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          className={`min-h-11 rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 disabled:opacity-50 ${FOCUS_RING}`}
         >
           {checkedSelections === null ? 'Check answers' : 'Check answers again'}
         </button>

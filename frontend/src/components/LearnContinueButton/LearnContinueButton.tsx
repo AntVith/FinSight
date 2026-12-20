@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { FOCUS_RING } from '../../utils/focusRing'
+
 interface Props {
   to: string
   label: string
@@ -22,7 +24,7 @@ export const LearnContinueButton = ({ to, label, labelSuffix, variant = 'primary
   <Link
     to={to}
     state={state}
-    className={`inline-flex min-h-11 w-auto shrink-0 items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${VARIANT_CLASSES[variant]}`}
+    className={`inline-flex min-h-11 w-auto shrink-0 items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold ${FOCUS_RING} ${VARIANT_CLASSES[variant]}`}
   >
     {label}
     {labelSuffix && <span className="max-sm:sr-only">{labelSuffix}</span>}

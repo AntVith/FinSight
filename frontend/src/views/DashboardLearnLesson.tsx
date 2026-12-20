@@ -7,6 +7,7 @@ import { LearnContinueButton } from '../components/LearnContinueButton/LearnCont
 import { LessonQuiz } from '../components/LessonQuiz/LessonQuiz'
 import { lessons, renderLessonBody, tracks } from '../content'
 import { useLearn } from '../context/LearnContext'
+import { FOCUS_RING } from '../utils/focusRing'
 import { YOU_TAB, learnTabPath, nextLessonAfter, trackSlug } from '../utils/learnTabs'
 
 const CALCULATOR_BY_LESSON: Record<string, 'budget' | 'growth'> = {
@@ -72,7 +73,7 @@ export const DashboardLearnLesson = () => {
       {status === 'error' && (
         <p role="alert" className="rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
           We could not load your saved progress, so completion may not be remembered.{' '}
-          <button type="button" onClick={reload} className="underline">
+          <button type="button" onClick={reload} className={`underline ${FOCUS_RING}`}>
             Try again
           </button>
         </p>
@@ -111,7 +112,7 @@ export const DashboardLearnLesson = () => {
         ) : (
           <a
             href="#quiz"
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 max-sm:w-full max-sm:justify-center"
+            className={`inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white hover:bg-brand-800 max-sm:w-full max-sm:justify-center ${FOCUS_RING}`}
           >
             Go to the quiz
           </a>

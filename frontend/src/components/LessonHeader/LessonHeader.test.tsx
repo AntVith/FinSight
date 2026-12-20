@@ -71,4 +71,17 @@ describe('LessonHeader', () => {
     renderHeader(0)
     expect(screen.getByRole('list', { name: 'Lesson progress' })).toBeInTheDocument()
   })
+
+  it('gives the breadcrumb and Sources links a focus-visible ring and the note a border', () => {
+    renderHeader(0)
+    const links = [
+      screen.getByRole('link', { name: 'Learn' }),
+      screen.getByRole('link', { name: tracks.find((track) => track.id === lessons[0].track)?.title ?? '' }),
+      screen.getByRole('link', { name: /Sources/ }),
+    ]
+    for (const link of links) {
+      expect(link).toHaveClass('focus-visible:outline-3', 'dark:focus-visible:outline-cyan-300')
+    }
+    expect(screen.getByText(LEARN_DISCLAIMER)).toHaveClass('border', 'border-slate-400')
+  })
 })
