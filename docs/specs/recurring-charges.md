@@ -59,3 +59,7 @@ Each must be testable by a command, a test, or a concrete manual check.
 
 ## Decisions (human, 2026-12-17)
 All open questions are resolved by accepting the recommended defaults above. Cross-spec rule: income and transfers are excluded from spend everywhere; budgets include pending transactions (live pace), insight history excludes them (stable history), via one shared monthly aggregation with an include-pending parameter. Seed data may be extended through `go run ./cmd/seeddemo` only. Migrations and financial-data reads still need explicit approval before implementation.
+
+## Engineering design
+- The detection engine is designed and sliced in `money-weather.md` (slice MW1) and is built once. This spec's own endpoint and Subscriptions card are not part of the current five-feature set; if scheduled, they add a thin `GET /api/recurring` handler and a card on top of MW1 (size M).
+- Note for that work: the API shape above includes `currency`, but transactions carry no currency column. Either return a constant `USD` or derive it from accounts; no migration.
