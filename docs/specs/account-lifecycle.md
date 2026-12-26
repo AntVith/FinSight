@@ -117,3 +117,121 @@ Other risks:
 2. If Plaid stays unavailable, should deletion keep blocking (proposed) or proceed and leave the connection to be cleaned up by hand?
 3. Delete account placement: Privacy tab (proposed, matches `account-polish.md`) or Security tab?
 4. Should sign out of all devices keep this device signed in instead? Proposed: no, "all" includes this one.
+
+## Engineering design
+
+Line references are at base SHA f454116.
+
+### Spec notes and corrections
+- `POST /api/auth/logout-all` should be `POST /api/account/logout-all`. The client interceptor matches paths containing `/api/auth/logout` as public and non-refreshing (`frontend/src/api/client.ts:70-74`, `:124`), which the proposed name would match.
+- Migrations: confirmed none. `items`, `transactions`, `insights`, `refresh_tokens`, `accounts`, `budgets`, `learn_progress` and `learn_profile` all reference `users` with `ON DELETE CASCADE` (migrations `001`-`004`, `006`).
+- Criterion 13 needs `BearerMiddleware` to confirm the subject user still exists; a signature and expiry check alone cannot satisfy it.
+- The field error list needs one more entry for passwords over 72 bytes (the bcrypt input limit).
+- Deletion depends on `bank-unlink-reconnect.md` slices B1 (status column, migration 008) and B2 (connection removal).
+
+### Current state
+| Area | Where |
+| --- | --- |
+| Public auth routes | `backend/api/http.go:73-85` |
+| Auth service, password rules, middleware, refresh, logout | `backend/internal/auth/service.go:23`, `:92`, `:154`, `:192`, `:230`, `:253` |
+| Password hashing | `backend/internal/auth/password.go:9-20` |
+| Refresh token repository (revoke all exists) | `backend/db/repository/refreshtokens.go:61-72` |
+| Terms version | `backend/internal/auth/register.go:15`, `frontend/src/content/legal.ts:7` |
+| Security tab | `frontend/src/views/AccountSecurity.tsx:5-33` |
+| Privacy tab | `frontend/src/views/AccountPrivacy.tsx:49-178` |
+| Session context, token store | `frontend/src/context/AuthContext.tsx:45-132`, `frontend/src/auth/tokenStore.ts` |
+
+### Architecture
+- `internal/auth`: `ChangePassword`, `LogoutAll`, `VerifyPassword`; the middleware gains a user existence check.
+- `internal/account` (new): `Delete` orchestrates password check, connection removal through `internal/banks`, then user deletion.
+- `db/repository`: `ChangePasswordAndRotate` (one transaction: update hash, revoke all, insert the new refresh token), `UserExists`, `DeleteUser`.
+- `api`: `backend/api/account_handlers.go`, inside the `BearerMiddleware` group, using the shared `rejectDemoUser` helper and per-user limiters.
+- Frontend: `AuthContext` gains `applyRenewedSession` and `endSessionLocally`; components never touch the token store. All calls go through `client.ts`.
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant API
+  participant Acct as internal/account
+  participant Plaid
+  participant DB
+  UI->>API: DELETE /api/account {password}
+  API->>Acct: Delete(userID, password)
+  Acct->>DB: verify password
+  loop each linked bank
+    Acct->>Plaid: /item/remove
+  end
+  alt all removed or already gone
+    Acct->>DB: DELETE user (cascades everything)
+    API-->>UI: 204
+  else temporary failure
+    Acct->>DB: mark removed banks relink_required
+    API-->>UI: 502 bank_removal_failed
+  end
+```
+
+### API contract
+All require a bearer token, answer `403 demo_read_only` for the demo account, and return errors as `{"error": string, "code": string}`. A wrong password is `400`, never `401`.
+
+| Method and path | Request | Success | Errors |
+| --- | --- | --- | --- |
+| `PUT /api/account/password` | `{current_password, new_password}` | `200 {access_token, refresh_token, token_type, expires_in}` | `400 invalid_current_password`, `password_too_short`, `password_too_long`, `password_unchanged`; `401`, `403`, `429`, `500` |
+| `POST /api/account/logout-all` | none | `204` | `401`, `403`, `500` |
+| `DELETE /api/account` | `{password}` | `204` | `400 invalid_current_password`; `401`, `403`, `429`, `502 bank_removal_failed`, `500` |
+
+- Password change and deletion are limited per authenticated user (proposed 5 attempts per 15 minutes, shared) with `Retry-After`.
+- "Confirm new password" and the typed `DELETE` are client checks.
+- Both handlers cap the request body, including on `DELETE`.
+
+### Data model
+No migration and no new tables.
+
+### Edge cases and failure ordering
+- Password change is atomic: hash update, revocation and the new refresh token commit together or not at all. Revocation and refresh rotation serialise on the user row, so no session issued concurrently survives a revoke-all.
+- If the success response is lost, the password has changed and the user signs in again.
+- Deletion order: password, then every Plaid removal, then the database delete. A wrong password makes no Plaid call. The sequence is detached from client cancellation (`context.WithoutCancel` plus timeouts).
+- Partial Plaid failure: the account and data stay. Banks already removed are marked `relink_required`; a retry treats them as gone.
+- Database delete failure after removals: same marking, `500`, retry completes.
+- A bank linked while deletion runs: the insert fails on the foreign key and the exchange path removes the new Item (slice B5).
+- Background insight generation for a deleted user fails on the foreign key and only logs.
+- The middleware answers `401` when the user is gone and `500` when the lookup fails, so an outage does not sign users out. The other tab then fails to refresh and reaches `/login` through the existing interceptor.
+- Email reuse works because the row is removed, not flagged.
+- Frontend: after logout-all, navigate to `/login` with router state, then clear the context (same ordering as `AccountSecurity.tsx:10-14`). After deletion, navigate to `/` with router state, clear the session, `finsight.last_synced_at`, `finsight_last_sync` and the last-visit entry, and replace the state so the message shows once.
+
+### Security and logging requirements
+- Require the current password for password change and deletion; compare with bcrypt.
+- Derive the user from the token only; no user id in any path or body.
+- Enforce the demo refusal on the server for all three routes.
+- Logs hold the user id, operation and outcome. Passwords, hashes, tokens and request bodies are never logged or echoed.
+- Tokens stay in `sessionStorage`; requests use the existing axios instance.
+
+### Implementation slices
+| Slice | Size | Criteria | Depends on | Gates |
+| --- | --- | --- | --- | --- |
+| L1 password and logout-all API | M | 1-5, 15, 18 | none | auth, token handling |
+| L2 existing-user check in middleware | S | 13 | none | auth |
+| L3 delete account API | M | 8-11, 13-16, 18 | B1, B2, L2 | auth, Plaid, financial data deletion, production data |
+| L4 Security tab UI | M | 1-6, 15, 18 | L1, P0 | auth (`AuthContext`) |
+| L5 delete account UI | M | 7, 8, 10, 12, 15, 18 | L3, P0 | auth (`AuthContext`), production data |
+| L6 terms and privacy wording | S | 17 | L1, L3, L4, L5 | auth code (`termsVersion`) |
+
+- **L1** Files: `backend/internal/auth/{service.go,password.go}`, `backend/db/repository/{users.go,refreshtokens.go}`, `backend/api/{account_handlers.go,demo_policy.go,http.go}`, `backend/openapi.yaml`, `README.md`. Tests: old password fails and new works; each field error; other refresh tokens rejected and the new one accepted; concurrent refresh and revoke; demo `403`; `429`.
+- **L2** Files: `backend/internal/auth/service.go`, `backend/db/repository/users.go`. Tests: deleted user `401`, lookup error `500`, existing user passes; update sqlmock expectations in existing API tests.
+- **L3** Files: `backend/internal/account/delete.go`, `backend/db/repository/{users.go,items.go}`, `backend/api/{account_handlers.go,http.go}`, `openapi.yaml`, `README.md`. Tests: database-backed seed of two fake users and every user table, fake Plaid; zero rows remain for one, the other is unchanged; wrong password makes no Plaid call; temporary failure keeps the account; already gone completes; email can register again.
+- **L4** Files: `frontend/src/views/AccountSecurity.tsx`, `frontend/src/components/ChangePasswordForm/ChangePasswordForm.tsx`, `components/SignOutEverywhere/SignOutEverywhere.tsx`, `context/AuthContext.tsx`, `api/client.ts`, `types/index.ts`, `utils/apiError.ts`, `views/Login.tsx` (status line). Tests: field errors, disabled button, cancel and Escape send nothing, success paths, demo disabled, `429` copy.
+- **L5** Files: `frontend/src/views/{AccountPrivacy.tsx,Landing.tsx}`, `components/DeleteAccount/DeleteAccount.tsx`, `context/AuthContext.tsx`, `api/client.ts`, `types/index.ts`. Tests: button gating, non-dismissible while working, each error, storage cleared, message once.
+- **L6** Files: `frontend/src/content/legal.ts`, `backend/internal/auth/register.go`, and the tests that assert the version (`register_test.go`, `signup_test.go`, `Terms.test.tsx`, `AccountPrivacy.test.tsx`). Proposed version `v2-sandbox`, with `LEGAL_LAST_UPDATED` set to the release date. Tests: signup records the new version.
+
+L1 and L2 both edit `service.go` and `users.go`; build them in sequence.
+
+### Rollout
+- No migration, env var or dependency change. Deploy backend and frontend from the same promotion; new routes are additive.
+- Release L6 with or after L3 and L5 so the wording never runs ahead of the feature.
+- Exercise deletion only with throwaway fake accounts.
+
+### Open questions (designed to product's proposed default)
+1. Other devices end within the access token lifetime (15 minutes by default). Immediate sign-out would need a session version column and a migration.
+2. A temporary Plaid failure keeps blocking deletion; there is no manual override.
+3. Delete account sits on the Privacy tab.
+4. Sign out of all devices includes this one.
+5. Existing users are not asked to accept the new terms version; is that acceptable? The Privacy tab shows the current constant, not the stored accepted version.

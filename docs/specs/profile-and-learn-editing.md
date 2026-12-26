@@ -45,12 +45,11 @@ Account profile answers (yearly income range and so on) and Learn answers (month
 ### Demo account
 - General: answers are read-only, no save button, note "The demo account is read-only."
 - Learn: "Reset progress" and "Remove all answers" are not shown.
-- The server rejects profile changes, progress reset and Learn answer removal from the demo account.
 
 ## Proposed API behavior (user point of view)
 | Request | Behavior |
 | --- | --- |
-| `PUT /api/profile` | An answer sent as `null` is cleared; an answer left out is unchanged; `financial_goals: []` clears goals. Today `null` leaves the answer unchanged, so this is a contract change to record in `backend/openapi.yaml`. `403` for the demo account. |
+| `PUT /api/profile` | An answer sent as `null` is cleared; an answer left out is unchanged; `financial_goals: []` clears goals. Today `null` leaves the answer unchanged, so this is a contract change to record in `backend/openapi.yaml`. |
 | `DELETE /api/learn/progress` | Existing. Clears all completed lessons. |
 | `DELETE /api/learn/profile` | Existing. Removes all Learn answers. |
 
@@ -76,7 +75,7 @@ Account profile answers (yearly income range and so on) and Learn answers (month
 12. Given either Learn dialog, when the user presses "Cancel" or Escape, then no request is sent.
 13. Given a reset or removal fails, when the request returns, then the data on screen is unchanged, the failure message shows, and no success message shows.
 14. Given no completed lessons or no Learn answers, when the You tab renders, then the matching button is absent.
-15. Given the demo account, when General and Learn render, then controls are as described above and the server rejects the three write requests with `403`.
+15. Given the demo account, when General and Learn render, then controls are as described above.
 16. Given keyboard only use at 390px in light and dark themes, when the new controls are used, then every control is labelled and reachable, and dialogs trap and restore focus.
 
 ## Risks
@@ -92,3 +91,79 @@ Other risks:
 ## Open questions
 1. After a user clears every answer, should the Finish your profile prompt return? Proposed: no; treat it as dismissed. If reappearing is fine, drop criterion 9.
 2. Is "Reset progress" wanted for all users, or is it mainly a testing aid that should be left out of the interface? Proposed: offer it, with the confirmation.
+
+## Engineering design
+
+Line references are at base SHA f454116.
+
+### Spec notes and corrections
+- Criterion 9 needs a backend rule: the prompt shows while skips are under 2 and no answer is stored (`backend/api/profile_handlers.go:65-66`). Clearing the last answer must therefore set the skip count to the maximum. No migration is needed.
+- The Learn actions already exist in context (`frontend/src/context/LearnContext.tsx:92-121`) but report failure through `saveError` without returning a result. The dialogs need a success or failure value.
+- `financial_goals: []` is already accepted by validation; only the `null` handling is new for the three single-value answers.
+
+### Current state
+| Area | Where |
+| --- | --- |
+| Profile routes and handler | `backend/api/http.go:107-108`, `backend/api/profile_handlers.go:98-191` |
+| Validation and merge | `backend/internal/profile/validate.go:72-126` |
+| Single statement save | `backend/db/repository/users.go:242-258` |
+| Learn delete routes | `backend/api/http.go:112`, `:114`; `backend/api/learn.go:122-133`, `:196-207` |
+| General tab, read-only answers and the line to remove | `frontend/src/views/AccountGeneral.tsx:178-212` |
+| Option labels and goal limit | `frontend/src/components/FinishProfileModal/profileLabels.ts` |
+| Request type, profile hook | `frontend/src/types/index.ts:173-186`, `frontend/src/hooks/useProfile.ts:23-79` |
+| Learn You tab | `frontend/src/components/LearnYouTab/LearnYouTab.tsx` |
+
+### Architecture
+- `api`: decode the four answer fields with a named optional type that distinguishes absent, `null` and a value (for example `optionalString{Set bool; Value *string}`). Other fields keep today's behavior.
+- `internal/profile`: `Validate` maps an explicit `null` to the empty value. Consent is required only when setting a non-empty answer; clearing is always allowed. It reports whether this update removed the last answer.
+- `db/repository`: `SaveProfileState` raises `profile_prompt_skip_count` to the maximum in the same statement when that flag is set.
+- Frontend: a new `ProfileAnswersForm` component using `useProfile().save`; a shared `ConfirmDialog` built on `useFocusTrap` and `useScrollLock`, also used by the bank and account specs.
+
+### API contract
+| Method and path | Request | Success | Errors |
+| --- | --- | --- | --- |
+| `PUT /api/profile` | partial body; `employment_status`, `income_range`, `referral_source`: value, `null` (clear) or omitted; `financial_goals`: array, `[]` or `null` (clear), or omitted | `200` profile envelope | `400` invalid value or consent required, `401`, `500` |
+| `DELETE /api/learn/progress` | none | `204` | `401`, `500` |
+| `DELETE /api/learn/profile` | none | `204` | `401`, `500` |
+
+`null` for `first_name`, `last_name`, `phone` and the consent flags stays "unchanged"; an empty `phone` string still clears the phone. `""` is not a valid answer value. Record the semantics in `backend/openapi.yaml`.
+
+### Data model
+No migration. Cleared answers are stored as SQL `NULL` in the existing columns.
+
+### Edge cases
+- Existing callers: the prompt omits unset fields (`FinishProfileModal.tsx` `buildPayload`), and Privacy and name or phone saves send only their own keys, so their behavior is unchanged. Tests pin this.
+- Turning personalization off keeps its current behavior, including the prompt rule.
+- Clearing only some answers leaves the skip count alone.
+- A stored goal order differing from the checkbox order is not a change: compare as sets and send options in list order.
+- After a save, the form resets from the returned profile; a failed save keeps the edits and sends nothing further.
+- The General tab has two forms; saving one must not discard unsaved edits in the other.
+- Learn reset and answer removal are idempotent and independent of each other and of profile answers.
+- A lesson finished in another tab after a reset shows up again on the next load.
+
+### Security and logging requirements
+- Writes use the authenticated user id only.
+- Logs carry the operation and error only, never answer values or request bodies.
+
+### Implementation slices
+| Slice | Size | Criteria | Depends on | Gates |
+| --- | --- | --- | --- | --- |
+| P0 shared `ConfirmDialog` | S | 12, 16 | none | none |
+| P1 profile clear semantics | M | 3, 4, 9, 15 | none | none |
+| P2 editable answers on General | M | 1-9, 15, 16 | P1 | none |
+| P3 Learn reset and remove buttons | M | 10-16 | P0, P1 | none |
+
+- **P0** Files: `frontend/src/components/ConfirmDialog/ConfirmDialog.tsx`. Props: title, body, confirm label, busy label, destructive, busy, error, `onConfirm`, `onCancel`, optional children and confirm disabled. Tests: Cancel has default focus, Escape cancels only when idle, focus trapped and restored, buttons disabled while busy.
+- **P1** Files: `backend/api/profile_handlers.go`, `backend/internal/profile/validate.go`, `backend/db/repository/users.go`, `backend/openapi.yaml`, `README.md`. Tests: absent, `null` and value per field; clearing without consent; last answer cleared hides the prompt; other callers unchanged.
+- **P2** Files: `frontend/src/views/AccountGeneral.tsx`, `components/ProfileAnswersForm/ProfileAnswersForm.tsx`, `types/index.ts` (`| null` on the answer fields). Tests: saved values shown, only changed fields sent, "Not set", goals cleared and limit of 5, Discard, failure keeps edits, consent off note and Privacy link, demo read-only.
+- **P3** Files: `frontend/src/components/LearnYouTab/LearnYouTab.tsx`, `components/AboutYouCtas/AboutYouCtas.tsx`, `context/LearnContext.tsx` (`resetProgress` and `clearProfile` resolve to a boolean). Tests: button visibility, cancel sends nothing, success messages, failure leaves data, demo hidden.
+
+P0 and P1 can run in parallel; then P2 and P3 can run in parallel (disjoint files).
+
+### Rollout
+- The `null` change affects only clients that send `null`; the current frontend does not. Ship P1 before P2.
+- No migration, env var or dependency change.
+
+### Open questions (designed to product's proposed default)
+1. After every answer is cleared, the prompt does not return.
+2. "Reset progress" is offered to all non-demo users, with confirmation.

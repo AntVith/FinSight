@@ -131,3 +131,149 @@ Other risks:
 2. May engineering add a migration for connection status (and institution identifier)? Without it, the badge lasts only for the current page session.
 3. Should "Delete past insights" be offered anywhere as a separate, opt-in action? Proposed: not now; the decision to keep insights on unlink stands.
 4. For engineering (researcher): where is insight history shown, and does it remain reachable when no bank is linked? Kept insights should stay viewable in that state.
+
+## Engineering design
+
+Line references are at base SHA f454116.
+
+### Spec notes and corrections
+- The exchange route is `POST /api/link/exchange` (`backend/api/http.go:95`), not `/api/plaid/exchange-token`. The link token route is `GET /api/link/token`.
+- Open question 4, answered: insight history renders only inside `DashboardOverview` (`frontend/src/views/DashboardOverview.tsx:148`), and that view returns `OverviewEmptyState` when there are no transactions (`:98`). Slice B6 renders history in the empty branch too.
+- Criterion 6 needs a frontend change: the Overview spending chart prefers the latest insight's `TopCategories` (`DashboardOverview.tsx:62-71`). Because insights are kept, the chart must derive from the ledger (current month, settled rows; all rows when the month is empty).
+- "Nothing was removed" holds when the Plaid call fails. If Plaid removal succeeds and the database delete then fails, the connection is gone while the rows remain. The bank is marked `relink_required` and a retry completes the unlink. Product may want a second message for this rare case.
+- "Leaves no extra connection behind" at the limit or on a duplicate means exchanging the public token and then calling `/item/remove`, since the Item already exists at Plaid when Link succeeds.
+
+### Current state
+| Area | Where |
+| --- | --- |
+| Routes (link, sync, items, accounts) | `backend/api/http.go:90-103` |
+| Exchange handler: limit, exchange, save, account sync | `backend/api/http.go:256-343` |
+| Sync handler: cooldown, loop over items, async insight | `backend/api/http.go:345-437` |
+| Items response (`id`, `institution_name`, `linked_at`) | `backend/api/http.go:473-503` |
+| Item repository, limit of 3 | `backend/db/repository/items.go:16-154` |
+| Plaid wrapper, error classification | `backend/internal/plaid/plaid.go:37-138` |
+| Account and transaction sync | `backend/internal/accounts/accounts.go:15`, `backend/internal/transactions/transactions.go:17` |
+| Linked banks view (groups accounts by institution name) | `frontend/src/views/AccountBanks.tsx:18-26` |
+| Plaid Link hook | `frontend/src/hooks/usePlaidLink.ts:17-77` |
+| Update data error copy | `frontend/src/views/Dashboard.tsx:199-219` |
+| Cascades: items to accounts and transactions | migrations `001`, `003` |
+
+SDK check (`plaid-go/v20` v20.1.0, module cache): `NewItemRemoveRequest` and `PlaidApi.ItemRemove`; `NewItemGetRequest` and `PlaidApi.ItemGet`; `LinkTokenCreateRequest.SetAccessToken` (update mode, with `products` left unset); `Item.GetInstitutionId`, also reachable through `AccountsGetResponse.GetItem()`. `react-plaid-link` 4.1.1 supports update mode through the same `usePlaidLink({ token, onSuccess, onExit })` with an update mode token; `onExit` receives a `PlaidLinkError` or null.
+
+### Architecture
+- `internal/plaid`: add `RemoveItem`, `CreateUpdateLinkToken`, `GetItemError`, and an accounts fetch that also returns the institution id. `ErrorDetails` gains `ConnectionStatus()` and `IsAlreadyRemoved()`.
+- `internal/banks` (new): domain logic for unlink, sync-all, reconnect and link admission. Unlink removal is exported for account deletion (`account-lifecycle.md`).
+- `db/repository`: all item queries filter by both `id` and `user_id`. A listing function returns no tokens and performs no decryption.
+- `api`: thin handlers in a new `backend/api/items_handlers.go`, inside the `BearerMiddleware` group.
+- Frontend: `AccountBanks` joins `/api/items` with `/api/accounts` on `item_id` (not institution name).
+
+Status mapping:
+| Plaid `error_code` | Sync and reconnect status | On unlink |
+| --- | --- | --- |
+| `ITEM_LOGIN_REQUIRED` | `reconnect_required` | remove normally |
+| `ITEM_NOT_FOUND`, `INVALID_ACCESS_TOKEN` | `relink_required` | treat as already removed |
+| anything else, network error | unchanged, outcome `failed` | keep data, `502` |
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant API
+  participant Banks as internal/banks
+  participant Plaid
+  participant DB
+  UI->>API: DELETE /api/items/{id}
+  API->>Banks: Unlink(userID, itemID)
+  Banks->>DB: load item by id and user_id
+  Banks->>Plaid: /item/remove
+  alt removed or already gone
+    Banks->>DB: DELETE item (cascades accounts, transactions)
+    API-->>UI: 204
+  else temporary failure
+    API-->>UI: 502 bank_unavailable
+  end
+```
+
+### API contract
+All routes require a bearer token. Errors are `{"error": string, "code": string}`. Item routes answer `404 not_found` for an id that is missing or owned by someone else, and `403 demo_read_only` for the demo account.
+
+| Method and path | Request | Success | Errors |
+| --- | --- | --- | --- |
+| `GET /api/items` | none | `200 [{id, institution_name, linked_at, status}]`, status `ok`, `reconnect_required`, `relink_required` | `401`, `500` |
+| `DELETE /api/items/{id}` | none | `204` | `400` bad id, `401`, `403`, `404`, `502 bank_unavailable`, `500` |
+| `POST /api/items/{id}/link-token` | none | `200 {link_token}` | `403`, `404`, `409 relink_required`, `429`, `502` |
+| `POST /api/items/{id}/reconnected` | none | `200 {status: "ok", updated: bool}` | `403`, `404`, `409 reconnect_required` or `relink_required`, `429`, `502` |
+| `POST /api/transactions/sync` | none | `202 {status, results: [{item_id, institution_name, outcome}]}`, outcome `updated`, `reconnect_required`, `relink_required`, `failed` | `400` no banks, `409 reconnect_required` with `results` (none updated, at least one needs sign-in), `429`, `500` with `results` (all temporary) |
+| `GET /api/link/token` | none | `200 {link_token}` | adds `409 link_limit_reached` |
+| `POST /api/link/exchange` | `{public_token, institution_name}` | `200 {status}` | `409 already_linked` with `institution_name`, `409 link_limit_reached`, `403`, `429`, `502` |
+
+- The sync cooldown is consumed only when at least one bank updates. `reconnected` updates its one bank regardless of the cooldown, under its own per-user limiter (proposed 10 per hour, shared with `link-token`).
+- `reconnected` does not trust the client: it confirms through `/item/get` that the Item has no error, clears the status, then syncs. `updated: false` drives "reconnected, but we could not update it yet". Insight regeneration runs in the background as sync does today.
+- The `public_token` returned by update mode is discarded and never exchanged.
+
+### Data model and migration
+Migration `backend/db/migrations/008_item_status.sql`:
+
+```sql
+ALTER TABLE finsight.items
+    ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'ok'
+        CHECK (status IN ('ok', 'reconnect_required', 'relink_required'));
+
+ALTER TABLE finsight.items
+    ADD COLUMN IF NOT EXISTS institution_id text;
+```
+
+Existing rows start `ok` and get their real status at the next update. `institution_id` is filled for new links and backfilled during sync; until then duplicate detection falls back to a case-insensitive institution name match. No unique index, so a second login at one institution stays possible.
+
+Duplicate rule: same institution, and at least one new account matches an existing one on non-empty mask, type and subtype. The duplicate check runs before the limit check.
+
+### Edge cases and failure ordering
+- Unlink: Plaid first, database second. A client disconnect must not abort the pair (`context.WithoutCancel` plus a timeout). A repeat request after success answers `404`; the UI treats that as already unlinked and reloads.
+- Unlink during an update: foreign keys reject late writes for the removed item; that bank is dropped from the results without failing the others.
+- A stored token that cannot be read gives outcome `failed` for that bank only; listing still works.
+- Exchange: exchange, fetch accounts, decide, then save. Any rejection or failure after the exchange calls `/item/remove` on the new Item. The limit of 3 is enforced atomically in the insert transaction (lock the user row, count, insert).
+- Reconnect keeps the same item row, cursor and account ids, so upserts on `plaid_transaction_id` add no duplicates.
+- Last bank unlinked: insights and history stay readable; budgets are untouched.
+
+### Security and logging requirements
+- Every item lookup, update and delete is scoped by the authenticated `user_id`.
+- The demo account is refused server-side on unlink, link token, reconnect and linking, through one shared helper (`rejectDemoUser` in `backend/api/demo_policy.go`).
+- Access tokens stay encrypted at rest, are decrypted only for the Plaid call, and never appear in responses or logs.
+- Logs carry the database item id, the outcome and `plaid.DescribeError` output only; no tokens, account names, masks or transaction data.
+- Tests use `internal/plaid/plaidtest` and fake data only.
+
+### Implementation slices
+Every slice that changes a route updates `backend/openapi.yaml`. Paths below are relative to the repo root.
+
+| Slice | Size | Criteria | Depends on | Gates |
+| --- | --- | --- | --- | --- |
+| B1 status storage and listing | M | 1, 10 | none | migration, financial data, Plaid |
+| B2 unlink | M | 4, 5, 7, 8, 9, 19 | B1 | Plaid, financial data deletion, production data |
+| B3 per-bank update | M | 10, 11, 12 | B1 | Plaid, financial data |
+| B4 reconnect API | M | 9, 13, 15, 19 | B1, B3 | Plaid, token handling |
+| B5 duplicates and limit | M | 16, 17, 18 | B1 | Plaid, financial data |
+| B6 Linked banks and unlink UI | M | 1-6, 19, 20 | B1, B2, P0 (`ConfirmDialog`) | Plaid flows, financial data |
+| B7 reconnect UI and notices | M | 10-15, 20 | B3, B4, B6 | Plaid flows, `usePlaidLink` |
+| B8 Connect messages | S | 16, 18 | B5, B6 | Plaid flows, `usePlaidLink` |
+
+- **B1** Files: `backend/db/migrations/008_item_status.sql`, `backend/db/repository/items.go`, `backend/api/http.go` (move `getItemsHandler`), `backend/api/items_handlers.go`, `backend/openapi.yaml`, `README.md`. Tests: `items_test.go` (scoping, default status, no decryption in listing), handler test for the response shape, migration applied twice in the database-backed test.
+- **B2** Files: `backend/internal/plaid/plaid.go`, `backend/internal/banks/unlink.go`, `backend/db/repository/items.go`, `backend/api/{items_handlers.go,demo_policy.go,http.go}`, `openapi.yaml`. Tests: fake Plaid for success, already gone, temporary failure; other user `404`; demo `403`; database-backed cascade leaving other banks and insights unchanged.
+- **B3** Files: `backend/internal/banks/sync.go`, `backend/internal/plaid/plaid.go`, `backend/db/repository/items.go`, `backend/api/http.go`, `openapi.yaml`. Tests: A, B, C with B failing; all needing sign-in (`409`, cooldown free); all temporary; status set and cleared; unreadable token isolated.
+- **B4** Files: `backend/internal/plaid/plaid.go`, `backend/internal/banks/reconnect.go`, `backend/api/{items_handlers.go,http.go}`, `openapi.yaml`. Tests: update token request carries the access token and no products; repaired, still broken, sync failed after repair; `404`, `403`, `429`; no duplicate transactions.
+- **B5** Files: `backend/internal/banks/link.go`, `backend/internal/plaid/plaid.go`, `backend/db/repository/{items.go,accounts.go}`, `backend/api/http.go`, `openapi.yaml`, `backend/cmd/seeddemo/main.go` if the save signature changes. Tests: duplicate, second login, limit, concurrent saves, `/item/remove` called on every rejection.
+- **B6** Files: `frontend/src/views/{AccountBanks.tsx,DashboardOverview.tsx}`, `frontend/src/components/LinkedBankSection/LinkedBankSection.tsx`, `frontend/src/components/OverviewEmptyState/OverviewEmptyState.tsx` (if history is slotted there), `frontend/src/hooks/useLinkedBanks.ts`, `frontend/src/api/client.ts`, `frontend/src/types/index.ts`, `frontend/src/utils/spendingFromTransactions.ts`. Tests: list with an accountless bank, dialog copy, last-bank line, success and failure, demo view, history with an empty ledger, chart ignores removed bank totals.
+- **B7** Files: `frontend/src/hooks/usePlaidLink.ts` (add `usePlaidReconnect`; one instance mounted at a time), `LinkedBankSection.tsx`, `views/{AccountBanks.tsx,Dashboard.tsx}`, `components/SyncNotice/SyncNotice.tsx`, `api/client.ts`, `types/index.ts`. Tests: success, exit, failure, partial update; each notice variant; no reconnect button for `relink_required`.
+- **B8** Files: `frontend/src/hooks/usePlaidLink.ts` (surface error codes), `components/LinkButton/LinkButton.tsx`, `views/Connect.tsx`. Tests: limit shown before Link opens; already linked message and link.
+
+B2 to B5 share `http.go`, `plaid.go` and `items.go`, so build them in sequence. P0 and B1 can run in parallel.
+
+### Rollout
+- Migration is additive and applied at boot; an older binary keeps working against it.
+- The sync response only gains fields and keeps `409 reconnect_required`, so backend and frontend can deploy in either order for existing screens.
+- Verify in Plaid sandbox only; a sign-in failure can be forced with `/sandbox/item/reset_login`. No new env vars or dependencies.
+
+### Open questions (designed to product's proposed default)
+1. Duplicate rule blocks on matching accounts, with no "Link anyway".
+2. Migration 008 needs human approval.
+3. No "Delete past insights" action.
+4. Is treating `INVALID_ACCESS_TOKEN` as already removed acceptable? It can also indicate mismatched Plaid environment credentials.
+5. `reconnected` updates one bank synchronously (25 second timeout) so it can report the outcome, as the current update does; it may exceed the one second guideline in `CLAUDE.md`.
