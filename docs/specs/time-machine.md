@@ -66,3 +66,39 @@ M (about 1 to 2 days).
 ## Open questions
 - Should the goal have a name and icon (trip, laptop, emergency fund)? Proposed: not in v1.
 - Should sliders also allow spending more? Proposed: reductions only.
+
+## Engineering design
+
+### Reused code
+- Ledger from `DashboardOutletContext` (`frontend/src/views/Dashboard.tsx:13`); no request on slider moves (criterion 5).
+- `isSpendOutflow` (`utils/spendingFromTransactions.ts:10`), Plaid sign (`Amount > 0` is money out), PascalCase fields, `Date.slice(0, 10)`.
+- `formatCategoryName`, `formatCurrency`, `usePrefersReducedMotion`, `utils/chartColors.ts` (added by money-river MR2).
+- Explore tab and `ledgerLoadFailed` come from money-river slice X0. If time-machine ships first, X0 moves here unchanged.
+
+### Architecture (frontend only)
+`ledger -> utils/timeMachine.ts -> components/TimeMachine/TimeMachine.tsx (native range inputs + Recharts LineChart with a ReferenceLine for the goal month)`. Native `<input type="range">` with `aria-valuetext` is preferred over adding more uses of a slider library: keyboard support is built in.
+
+```ts
+export interface CategoryBaseline { category: string; monthlyAverage: number }
+export interface SpendBaseline { days: number; isShortHistory: boolean; categories: CategoryBaseline[] } // top 5
+export const computeBaseline: (ledger: Transaction[]) => SpendBaseline | null   // null under 14 days
+export const monthlyExtra: (baseline: SpendBaseline, reductions: Record<string, number>) => number
+export const projectSavings: (extraPerMonth: number, months: 12 | 24 | 60) => { month: number; total: number }[]
+export type GoalOutcome = { kind: 'reached'; month: number } | { kind: 'unreachable' } | { kind: 'beyond' }
+export const goalOutcome: (goal: number, extraPerMonth: number, months: number) => GoalOutcome
+export const parseGoal: (raw: string) => number | null                          // 1 to 1,000,000
+```
+- Window: the 90 calendar days ending at the newest posted transaction date, inclusive. `days = min(90, newest - earliest posted + 1)`. Average = total / days * 30.4.
+- Goal month = `ceil(goal / extraPerMonth)`, computed in cents.
+- Presets set one slider and are hidden when their category is outside the top 5.
+
+### Slices
+| Slice | Size | Criteria | Depends | Files | Tests |
+|---|---|---|---|---|---|
+| TM1 math | S | 1 to 4, 6, 8 | none | `utils/timeMachine.ts`, `types/index.ts` | 90 and 45 day windows, under 14 days, 300 at 50 percent, goal month 7, zero extra, beyond range, invalid goals, exclusions |
+| TM2 view | M | 5, 7, 9, 10, 11 | X0, TM1 | `components/TimeMachine/TimeMachine.tsx`, `views/DashboardExplore.tsx` | slider updates figures with no request, keyboard and value text, Reset, invalid goal keeps previous, empty, loading, error |
+
+### Human gates and risks
+- Financial data gate: applies (display-only reads are covered by `CLAUDE.md`). No migration, dependency, env var, auth or Plaid change.
+- "The goal flag slides" is a `ReferenceLine` re-render; smooth motion needs chart animation, which is off with reduced motion. Check it does not restart on every slider tick.
+- A goal reached beyond the chart range has no marker; only the copy changes.
